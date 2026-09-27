@@ -1,4 +1,12 @@
-import { REFERENCE_LANGUAGES, SPEEDS, defaultGroupByLanguage, defaultVoiceByLanguage, SPOKEN_GROUP, toWrittenLang, voiceForSelection } from './tts-reference'
+import {
+  REFERENCE_LANGUAGES,
+  SPEEDS,
+  defaultGroupByLanguage,
+  defaultVoiceByLanguage,
+  SPOKEN_GROUP,
+  toWrittenLang,
+  voiceForSelection,
+} from './tts-reference'
 import { getI18nContext, type Locale, type I18nStore } from './i18n.svelte'
 
 const STORAGE_KEY = 'tts:web-settings'
@@ -6,7 +14,8 @@ const SAVE_DEBOUNCE_MS = 300
 const MIN_CONCURRENCY = 1
 const MAX_CONCURRENCY = 8
 
-export type UiTheme = 'dark' | 'light' | 'ember' | 'sepia' | 'nebula' | 'sky' | 'forest' | 'midnight' | 'mint' | 'lavender'
+export type UiTheme =
+  'dark' | 'light' | 'ember' | 'sepia' | 'nebula' | 'sky' | 'forest' | 'midnight' | 'mint' | 'lavender'
 
 export interface SettingsHandle {
   readonly locale: Locale
@@ -71,7 +80,6 @@ export function useSettings(provided?: I18nStore): SettingsHandle {
     }
     saveTimer = setTimeout(flushSettingsSave, SAVE_DEBOUNCE_MS)
   })
-
 
   $effect(() => {
     if (typeof document === 'undefined') {

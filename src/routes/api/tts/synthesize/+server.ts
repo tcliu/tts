@@ -59,7 +59,11 @@ export const POST: RequestHandler = async event => {
   const synthesisRate = CANONICAL_SYNTHESIS_RATE
   const key = synthesisCacheKey(text, voice, synthesisRate)
   const startedAt = Date.now()
-  logAccess({ event, action: 'tts_synthesize_start', details: { key, voice, rate, synthesis_rate: synthesisRate, text_length: text.length } })
+  logAccess({
+    event,
+    action: 'tts_synthesize_start',
+    details: { key, voice, rate, synthesis_rate: synthesisRate, text_length: text.length },
+  })
 
   try {
     const cached = await getCachedSynthesis(key)

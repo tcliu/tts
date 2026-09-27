@@ -67,9 +67,7 @@ export function lastDocUrl(): string {
 
 function hasHistoryApi(): boolean {
   return (
-    browser &&
-    typeof window.history?.pushState === 'function' &&
-    typeof window.history?.replaceState === 'function'
+    browser && typeof window.history?.pushState === 'function' && typeof window.history?.replaceState === 'function'
   )
 }
 

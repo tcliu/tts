@@ -114,9 +114,14 @@ export async function upsertUserDocument(
   }
   const db = await getDb()
   return db.transaction(async query => {
-    const existing = await query<{ id: string }>('select id from user_documents where user_id = $1 and id = $2', [userId, document.id])
+    const existing = await query<{ id: string }>('select id from user_documents where user_id = $1 and id = $2', [
+      userId,
+      document.id,
+    ])
     if (existing.rows.length === 0) {
-      const count = await query<{ count: number }>('select count(*) as count from user_documents where user_id = $1', [userId])
+      const count = await query<{ count: number }>('select count(*) as count from user_documents where user_id = $1', [
+        userId,
+      ])
       if (Number(count.rows[0]?.count ?? 0) >= MAX_DOCUMENTS_PER_USER) {
         throw new DocumentQuotaError()
       }

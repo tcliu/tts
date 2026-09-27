@@ -25,7 +25,8 @@ export function charOffsetAtPosition(
 ): number {
   if (!meta || !segment) return 0
   const boundaries = highlightBoundaries(meta)
-  const active = boundaries.length > 0 && at < (boundaries[0]?.at ?? 0) ? boundaries[0] : activeBoundaryAt(boundaries, at)
+  const active =
+    boundaries.length > 0 && at < (boundaries[0]?.at ?? 0) ? boundaries[0] : activeBoundaryAt(boundaries, at)
   if (active?.text) {
     return active.offset
   }

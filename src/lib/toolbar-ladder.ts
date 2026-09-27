@@ -80,9 +80,7 @@ export function menuFor(band: ToolbarBand['name'], mode: ToolbarMode): PanelActi
   if (index < 0) {
     throw new Error(`Unknown toolbar band: ${band}`)
   }
-  const inline = new Set(
-    TOOLBAR_BANDS.slice(0, index + 1).flatMap(entry => INLINE_AT_BAND[mode][entry.name]),
-  )
+  const inline = new Set(TOOLBAR_BANDS.slice(0, index + 1).flatMap(entry => INLINE_AT_BAND[mode][entry.name]))
   return ALL_ACTIONS[mode].filter(action => !inline.has(action))
 }
 

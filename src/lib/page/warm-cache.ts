@@ -1,6 +1,10 @@
 import { RESYNC_DEBOUNCE_MS } from '$lib/use-metadata.svelte'
 
-export function createWarmCacheController(deps: { getContent: () => string; getDocId: () => string | null; warmFromCache: () => void }) {
+export function createWarmCacheController(deps: {
+  getContent: () => string
+  getDocId: () => string | null
+  warmFromCache: () => void
+}) {
   let lastContent: string | null = null
   let lastDocId: string | null | undefined = undefined
   let timer: ReturnType<typeof setTimeout> | null = null

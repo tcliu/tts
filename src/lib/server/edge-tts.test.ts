@@ -10,12 +10,7 @@ describe('normalizeForChineseVoice', () => {
   })
 
   it('leaves text without Japanese variants untouched', () => {
-    const samples = [
-      '',
-      'Hello world.',
-      '老李 每天也會來到公園的這座古色古香的 茶館,',
-      'глинвейн глинвейн',
-    ]
+    const samples = ['', 'Hello world.', '老李 每天也會來到公園的這座古色古香的 茶館,', 'глинвейн глинвейн']
     for (const sample of samples) {
       expect(normalizeForChineseVoice(sample)).toBe(sample)
     }

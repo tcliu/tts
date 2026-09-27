@@ -25,10 +25,7 @@ function segment(overrides?: Partial<SynthesizedSegment>): SynthesizedSegment {
   }
 }
 
-async function withStore<T>(
-  mode: IDBTransactionMode,
-  run: (store: IDBObjectStore) => IDBRequest<T>,
-): Promise<T> {
+async function withStore<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION)
     req.onupgradeneeded = () => {
@@ -74,7 +71,12 @@ describe('tts-client-idb', () => {
   it('round-trips a segment and strips storage-only fields', async () => {
     const mod = await loadModule()
     const dirty = { junk: 'leak', ...segment() } as SynthesizedSegment & { junk?: string }
-    await mod.putPersistedSegment('k1', dirty, { docId: 'doc-a', text: 'Hello', voiceId: 'en-US-AriaNeural', rate: 1.25 })
+    await mod.putPersistedSegment('k1', dirty, {
+      docId: 'doc-a',
+      text: 'Hello',
+      voiceId: 'en-US-AriaNeural',
+      rate: 1.25,
+    })
 
     const restored = await mod.getPersistedSegment('k1')
     expect(restored).not.toBeNull()

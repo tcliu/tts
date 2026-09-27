@@ -1,6 +1,12 @@
 import { json } from '@sveltejs/kit'
 import type { RequestHandler } from './$types'
-import { DocumentQuotaError, DocumentValidationError, deleteUserDocument, listUserDocuments, upsertUserDocument } from '$lib/server/documents'
+import {
+  DocumentQuotaError,
+  DocumentValidationError,
+  deleteUserDocument,
+  listUserDocuments,
+  upsertUserDocument,
+} from '$lib/server/documents'
 import { getRequestIp, logEvent } from '$lib/server/logging'
 
 function toWire(document: { id: string; name: string; content: string; updatedAt: number }) {

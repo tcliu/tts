@@ -1,11 +1,7 @@
 import { json } from '@sveltejs/kit'
 import type { RequestHandler } from './$types'
 import { isAdminSession } from '$lib/server/admin-auth'
-import {
-  clearServerCache,
-  deleteServerCacheEntries,
-  loadServerCacheOverview,
-} from '$lib/server/tts-cache'
+import { clearServerCache, deleteServerCacheEntries, loadServerCacheOverview } from '$lib/server/tts-cache'
 import { getRequestIp, logEvent } from '$lib/server/logging'
 import type { ServerCacheEntry, ServerCacheStats } from '$lib/server/tts-cache'
 
@@ -43,7 +39,10 @@ export const DELETE: RequestHandler = async event => {
   const keys = Array.isArray(bodyKeys)
     ? bodyKeys.filter((key): key is string => typeof key === 'string')
     : typeof queryKeys === 'string' && queryKeys
-      ? queryKeys.split(',').map(key => key.trim()).filter(Boolean)
+      ? queryKeys
+          .split(',')
+          .map(key => key.trim())
+          .filter(Boolean)
       : null
 
   if (keys === null) {

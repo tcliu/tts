@@ -72,7 +72,10 @@ describe('admin-properties', () => {
   it('prefers environment over defaults and file over environment', async () => {
     process.env.TTS_RATE_LIMIT_MAX = '120'
     expect(getRateLimitMax()).toBe(120)
-    expect(listProperties().find(p => p.key === 'tts_rate_limit_max')).toMatchObject({ value: 120, source: 'environment' })
+    expect(listProperties().find(p => p.key === 'tts_rate_limit_max')).toMatchObject({
+      value: 120,
+      source: 'environment',
+    })
 
     await setPropertyValues([{ key: 'tts_rate_limit_max', value: 30 }])
     expect(getRateLimitMax()).toBe(30)
@@ -103,7 +106,10 @@ describe('admin-properties', () => {
     expect(getRateLimitMax()).toBe(30)
     await deletePropertyValue('tts_rate_limit_max')
     expect(getRateLimitMax()).toBe(120)
-    expect(listProperties().find(p => p.key === 'tts_rate_limit_max')).toMatchObject({ value: 120, source: 'environment' })
+    expect(listProperties().find(p => p.key === 'tts_rate_limit_max')).toMatchObject({
+      value: 120,
+      source: 'environment',
+    })
   })
 
   it('falls back to defaults when the file holds corrupt JSON', async () => {

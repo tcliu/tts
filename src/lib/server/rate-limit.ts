@@ -27,7 +27,8 @@ let gcTimer: ReturnType<typeof setInterval> | undefined
 function ensureGc() {
   if (gcTimer) return
   gcTimer = setInterval(gc, WINDOW_MS)
-  if (typeof gcTimer === 'object' && gcTimer != null && 'unref' in gcTimer) (gcTimer as unknown as { unref(): void }).unref()
+  if (typeof gcTimer === 'object' && gcTimer != null && 'unref' in gcTimer)
+    (gcTimer as unknown as { unref(): void }).unref()
 }
 
 export function isRateLimited(ip: string): boolean {

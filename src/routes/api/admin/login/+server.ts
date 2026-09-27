@@ -35,7 +35,10 @@ export const POST: RequestHandler = async ({ request, cookies, getClientAddress 
   }
   const ttlMs = rememberMe ? ADMIN_SESSION_REMEMBER_TTL_MS : ADMIN_SESSION_TTL_MS
   cookies.set(ADMIN_SESSION_COOKIE, createSessionToken(ttlMs), {
-    httpOnly: true, sameSite: 'strict', secure: isProdRuntime(), path: '/',
+    httpOnly: true,
+    sameSite: 'strict',
+    secure: isProdRuntime(),
+    path: '/',
     maxAge: rememberMe ? ADMIN_SESSION_REMEMBER_MAX_AGE : ADMIN_SESSION_MAX_AGE,
   })
   logEvent({ ip, action: 'admin_login', details: { username: adminUsername, remember_me: rememberMe } })

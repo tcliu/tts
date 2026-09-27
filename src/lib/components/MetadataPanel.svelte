@@ -35,7 +35,7 @@
     return {
       destroy() {
         wordContainers.delete(sentenceOffset)
-      }
+      },
     }
   }
 
@@ -100,7 +100,9 @@
 
 <section
   aria-label={i18n.t('info.label')}
-  class="flex min-h-0 min-w-0 {!isDocked || expanded ? 'flex-1' : 'w-[32%] min-w-[18rem]'} flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+  class="flex min-h-0 min-w-0 {!isDocked || expanded
+    ? 'flex-1'
+    : 'w-[32%] min-w-[18rem]'} flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-950/60 p-3">
   <div class="flex min-h-0 w-full flex-1 flex-col gap-2">
     <div class="flex flex-none items-center gap-2">
       <label class="relative block flex-1">
@@ -110,7 +112,7 @@
           bind:value={() => metadata.search, v => metadata.setSearch(v)}
           placeholder={i18n.t('metadata.search')}
           aria-label={i18n.t('metadata.search')}
-          class="w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-sm text-slate-100 placeholder:text-slate-500 outline-none transition motion-reduce:transition-none focus-visible:border-cyan-500" />
+          class="w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-sm text-slate-100 transition outline-none placeholder:text-slate-500 focus-visible:border-cyan-500 motion-reduce:transition-none" />
       </label>
       <Button
         variant="ghost"
@@ -130,7 +132,9 @@
         ariaLabel={i18n.t('playback.followSentence')}
         tooltip={i18n.t('playback.followSentence')}
         onClick={() => (metadata.followSentence = !metadata.followSentence)}
-        className={metadata.followSentence ? 'border border-cyan-500/50 bg-cyan-500/10 text-cyan-200' : 'border border-slate-700 text-slate-400 hover:text-slate-200'}>
+        className={metadata.followSentence
+          ? 'border border-cyan-500/50 bg-cyan-500/10 text-cyan-200'
+          : 'border border-slate-700 text-slate-400 hover:text-slate-200'}>
         {#snippet icon()}
           <FollowIcon className="h-4 w-4" />
         {/snippet}
@@ -171,7 +175,9 @@
       {/if}
     </div>
     {#if metadata.rows.length === 0}
-      <p class="text-xs text-slate-400">{metadata.search.trim() ? i18n.t('metadata.noResults') : i18n.t('metadata.noMetadata')}</p>
+      <p class="text-xs text-slate-400">
+        {metadata.search.trim() ? i18n.t('metadata.noResults') : i18n.t('metadata.noMetadata')}
+      </p>
     {:else}
       <div bind:this={tableBodyRef} tabindex="-1" class="min-h-0 flex-1 overflow-auto outline-none">
         <table class="w-full table-fixed border-collapse text-sm">
@@ -194,13 +200,15 @@
                     onClick={toggleExpandAll}
                     className="text-slate-400 hover:text-slate-200">
                     {#snippet icon()}
-                      <ChevronDownSmallIcon className={`h-3 w-3 transition-transform motion-reduce:transition-none ${allVisibleExpanded ? '' : '-rotate-90'}`} />
+                      <ChevronDownSmallIcon
+                        className={`h-3 w-3 transition-transform motion-reduce:transition-none ${allVisibleExpanded ? '' : '-rotate-90'}`} />
                     {/snippet}
                   </Button>
                 {/if}
               </th>
               <th scope="col" class="w-6 px-1 py-1 font-medium" aria-label={i18n.t('table.play')}></th>
-              <th scope="col" class="px-2 py-1 font-medium" aria-label={i18n.t('table.sentence')}>{i18n.t('table.number')}</th>
+              <th scope="col" class="px-2 py-1 font-medium" aria-label={i18n.t('table.sentence')}
+                >{i18n.t('table.number')}</th>
               <th scope="col" class="px-2 py-1 font-medium">{i18n.t('table.offset')}</th>
               <th scope="col" class="px-2 py-1 font-medium">{i18n.t('table.lang')}</th>
               <th scope="col" class="px-2 py-1 font-medium">{i18n.t('table.text')}</th>
@@ -215,26 +223,29 @@
                 tabindex="0"
                 aria-label={`${i18n.t('metadata.playSegment')} ${row.sentenceIndex + 1}`}
                 onclick={() => playback.playFromSegment(row.segmentIndex, row.offset)}
-                onkeydown={(event) => {
+                onkeydown={event => {
                   if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault()
                     playback.playFromSegment(row.segmentIndex, row.offset)
                   }
                 }}
-                class="cursor-pointer border-t border-slate-800 align-top focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-inset {row.active ? 'bg-cyan-500/15 text-cyan-100' : 'text-slate-300 hover:bg-slate-800/60'}">
+                class="cursor-pointer border-t border-slate-800 align-top focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:outline-none focus-visible:ring-inset {row.active
+                  ? 'bg-cyan-500/15 text-cyan-100'
+                  : 'text-slate-300 hover:bg-slate-800/60'}">
                 <td class="px-1 py-1 text-center">
                   {#if row.hasWords}
                     <button
                       type="button"
                       aria-label={isExpanded(row) ? i18n.t('sentences.collapse') : i18n.t('sentences.expand')}
                       aria-expanded={isExpanded(row)}
-                      onclick={(event) => {
+                      onclick={event => {
                         event.stopPropagation()
                         toggleRow(row)
                       }}
-                      onpointerdown={(e) => e.preventDefault()}
-                      class="inline-flex h-6 w-6 items-center justify-center rounded text-slate-400 outline-none transition motion-reduce:transition-none hover:bg-slate-800 hover:text-slate-200 focus-visible:ring-2 focus-visible:ring-cyan-500">
-                      <ChevronDownSmallIcon className={`h-3 w-3 transition-transform motion-reduce:transition-none ${isExpanded(row) ? '' : '-rotate-90'}`} />
+                      onpointerdown={e => e.preventDefault()}
+                      class="inline-flex h-6 w-6 items-center justify-center rounded text-slate-400 transition outline-none hover:bg-slate-800 hover:text-slate-200 focus-visible:ring-2 focus-visible:ring-cyan-500 motion-reduce:transition-none">
+                      <ChevronDownSmallIcon
+                        className={`h-3 w-3 transition-transform motion-reduce:transition-none ${isExpanded(row) ? '' : '-rotate-90'}`} />
                     </button>
                   {/if}
                 </td>
@@ -242,12 +253,12 @@
                   <button
                     type="button"
                     aria-label={`${i18n.t('metadata.playSegment')} ${row.sentenceIndex + 1}`}
-                    onclick={(event) => {
+                    onclick={event => {
                       event.stopPropagation()
                       playback.playSentence(row.segmentIndex, row.offset)
                     }}
-                    onpointerdown={(e) => e.preventDefault()}
-                    class="inline-flex h-6 w-6 items-center justify-center rounded text-cyan-400 outline-none transition motion-reduce:transition-none hover:bg-cyan-500/10 hover:text-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-500">
+                    onpointerdown={e => e.preventDefault()}
+                    class="inline-flex h-6 w-6 items-center justify-center rounded text-cyan-400 transition outline-none hover:bg-cyan-500/10 hover:text-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-500 motion-reduce:transition-none">
                     <SpeakerIcon className="h-3.5 w-3.5" />
                   </button>
                 </td>
@@ -279,7 +290,10 @@
                           </thead>
                         </table>
                       </div>
-                      <div tabindex="-1" class="max-h-64 overflow-auto outline-none" use:attachWordContainer={row.offset}>
+                      <div
+                        tabindex="-1"
+                        class="max-h-64 overflow-auto outline-none"
+                        use:attachWordContainer={row.offset}>
                         <table class="w-full table-fixed border-collapse text-xs">
                           <colgroup>
                             {#each WORD_COLS as cls}
@@ -294,23 +308,25 @@
                                 data-active={word.active}
                                 aria-label={`${i18n.t('sentences.playWord')} ${word.text}`}
                                 onclick={() => playback.playFromSegment(word.segmentIndex, word.offset)}
-                                onkeydown={(event) => {
+                                onkeydown={event => {
                                   if (event.key === 'Enter' || event.key === ' ') {
                                     event.preventDefault()
                                     playback.playFromSegment(word.segmentIndex, word.offset)
                                   }
                                 }}
-                                class="cursor-pointer border-t border-slate-800/60 align-top focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-inset {word.active ? 'bg-cyan-500/15 text-cyan-100' : 'text-slate-300 hover:bg-slate-800/60'}">
+                                class="cursor-pointer border-t border-slate-800/60 align-top focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:outline-none focus-visible:ring-inset {word.active
+                                  ? 'bg-cyan-500/15 text-cyan-100'
+                                  : 'text-slate-300 hover:bg-slate-800/60'}">
                                 <td class="px-1 py-1">
                                   <button
                                     type="button"
                                     aria-label={`${i18n.t('sentences.playWord')} ${word.text}`}
-                                    onclick={(event) => {
+                                    onclick={event => {
                                       event.stopPropagation()
                                       playback.playWord(word.segmentIndex, word.offset)
                                     }}
-                                    onpointerdown={(e) => e.preventDefault()}
-                                    class="inline-flex h-5 w-5 items-center justify-center rounded text-cyan-400 outline-none transition motion-reduce:transition-none hover:bg-cyan-500/10 hover:text-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-500">
+                                    onpointerdown={e => e.preventDefault()}
+                                    class="inline-flex h-5 w-5 items-center justify-center rounded text-cyan-400 transition outline-none hover:bg-cyan-500/10 hover:text-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-500 motion-reduce:transition-none">
                                     <SpeakerIcon className="h-3 w-3" />
                                   </button>
                                 </td>

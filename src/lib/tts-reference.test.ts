@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { activeHighlightRange, parseEdgeMetadata, splitHighlightRanges, splitTtsSegments, toWrittenLang } from './tts-reference'
+import {
+  activeHighlightRange,
+  parseEdgeMetadata,
+  splitHighlightRanges,
+  splitTtsSegments,
+  toWrittenLang,
+} from './tts-reference'
 
 describe('toWrittenLang', () => {
   it('collapses spoken aliases onto their written language', () => {
@@ -56,9 +62,13 @@ describe('splitTtsSegments', () => {
   })
 
   it('reattaches a leading bracket from a CJK run to the wrapped Latin run', () => {
-    expect(splitTtsSegments('或是他們兄弟音質真有點像、《We Don\'t Wanna Make It Without You》與《祝你愉快》現在聽').map(s => ({ text: s.text, lang: s.lang }))).toEqual([
+    expect(
+      splitTtsSegments("或是他們兄弟音質真有點像、《We Don't Wanna Make It Without You》與《祝你愉快》現在聽").map(
+        s => ({ text: s.text, lang: s.lang }),
+      ),
+    ).toEqual([
       { text: '或是他們兄弟音質真有點像、', lang: 'zh' },
-      { text: '《We Don\'t Wanna Make It Without You》', lang: 'en' },
+      { text: "《We Don't Wanna Make It Without You》", lang: 'en' },
       { text: '與《祝你愉快》現在聽', lang: 'zh' },
     ])
   })
@@ -147,7 +157,9 @@ describe('splitHighlightRanges', () => {
 
   it('keeps short ambiguous ascii words like French le out of ga highlight ranges', () => {
     const text = '美顔で le jardin'
-    expect(splitHighlightRanges(text).map(range => ({ text: text.slice(range.start, range.end), lang: range.lang }))).toEqual([
+    expect(
+      splitHighlightRanges(text).map(range => ({ text: text.slice(range.start, range.end), lang: range.lang })),
+    ).toEqual([
       { text: '美顔で ', lang: 'ja' },
       { text: 'le ', lang: 'en' },
       { text: 'jardin', lang: 'en' },

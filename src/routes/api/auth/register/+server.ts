@@ -25,7 +25,11 @@ export const POST: RequestHandler = async ({ request, getClientAddress, cookies 
   const password = typeof body.password === 'string' ? body.password : ''
   if (username.trim().toLowerCase() === getAdminUsername().toLowerCase()) {
     await recordLoginAttempt(ip)
-    logEvent({ ip, action: 'user_register_failed', details: { username: username.trim().toLowerCase(), error: 'registration_failed' } })
+    logEvent({
+      ip,
+      action: 'user_register_failed',
+      details: { username: username.trim().toLowerCase(), error: 'registration_failed' },
+    })
     return json({ error: 'registration_failed' }, { status: 400 })
   }
 
@@ -35,7 +39,11 @@ export const POST: RequestHandler = async ({ request, getClientAddress, cookies 
   } catch (error) {
     const message = error instanceof Error ? error.message : 'failed_to_create_user'
     await recordLoginAttempt(ip)
-    logEvent({ ip, action: 'user_register_failed', details: { username: username.trim().toLowerCase(), error: message } })
+    logEvent({
+      ip,
+      action: 'user_register_failed',
+      details: { username: username.trim().toLowerCase(), error: message },
+    })
     // Short passwords are input validation, safe to surface; duplicates stay
     // generic so account existence cannot be enumerated.
     if (message === 'password_too_short') {

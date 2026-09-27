@@ -50,10 +50,17 @@ export const POST: RequestHandler = async ({ request, getClientAddress, cookies 
     }
     const ttlMs = rememberMe ? ADMIN_SESSION_REMEMBER_TTL_MS : ADMIN_SESSION_TTL_MS
     cookies.set(ADMIN_SESSION_COOKIE, createSessionToken(ttlMs), {
-      httpOnly: true, sameSite: 'strict', secure: isProdRuntime(), path: '/',
+      httpOnly: true,
+      sameSite: 'strict',
+      secure: isProdRuntime(),
+      path: '/',
       maxAge: rememberMe ? ADMIN_SESSION_REMEMBER_MAX_AGE : ADMIN_SESSION_MAX_AGE,
     })
-    logEvent({ ip, action: 'admin_login', details: { username: adminUsername, remember_me: rememberMe, via: 'user-auth' } })
+    logEvent({
+      ip,
+      action: 'admin_login',
+      details: { username: adminUsername, remember_me: rememberMe, via: 'user-auth' },
+    })
     return json({ admin: true })
   }
 
@@ -65,7 +72,10 @@ export const POST: RequestHandler = async ({ request, getClientAddress, cookies 
   }
   const ttlMs = rememberMe ? USER_SESSION_REMEMBER_TTL_MS : USER_SESSION_TTL_MS
   cookies.set(USER_SESSION_COOKIE, createUserSessionToken(user.id, ttlMs), {
-    httpOnly: true, sameSite: 'strict', secure: isProdRuntime(), path: '/',
+    httpOnly: true,
+    sameSite: 'strict',
+    secure: isProdRuntime(),
+    path: '/',
     maxAge: rememberMe ? USER_SESSION_REMEMBER_MAX_AGE : USER_SESSION_MAX_AGE,
   })
   logEvent({ ip, action: 'user_login', details: { username: user.username, remember_me: rememberMe } })

@@ -1,10 +1,6 @@
 import { hasNonEmptySelection, trimmedContentRange } from './selection-scope'
 import type { TtsSegment } from '../tts/segment'
-import {
-  highlightBoundaries,
-  locateBoundaryStartWithinOrBefore,
-  locateSegmentStartByCharOffset,
-} from './boundaries'
+import { highlightBoundaries, locateBoundaryStartWithinOrBefore, locateSegmentStartByCharOffset } from './boundaries'
 import type { SegmentMeta } from './types'
 
 export interface SessionDeps {
@@ -27,11 +23,19 @@ export interface PlaybackDeps {
   setPlaybackEnded: (v: boolean) => void
   stopPlayback: () => void
   runPlayback: (segments: TtsSegment[], offset: number, index: number, at: number) => Promise<void>
-  locateCaretBoundaryAtOrBefore: (boundaries: import('../tts/segment').TtsBoundary[], base: number, offset: number) => number
+  locateCaretBoundaryAtOrBefore: (
+    boundaries: import('../tts/segment').TtsBoundary[],
+    base: number,
+    offset: number,
+  ) => number
 }
 
 export interface EditorDeps {
-  getEditor: () => { getCaretPosition?: () => number | null; getSelectionRange?: () => { from: number; to: number } | null; clearPlaybackHighlight?: () => void } | null
+  getEditor: () => {
+    getCaretPosition?: () => number | null
+    getSelectionRange?: () => { from: number; to: number } | null
+    clearPlaybackHighlight?: () => void
+  } | null
   getContent: () => string
 }
 
@@ -146,7 +150,11 @@ export function createSelectionSync(deps: SelectionSyncDeps) {
       deps.session.resetSession()
       return
     }
-    function handleCaretSync(caretOffset: number, resumeRange: { from: number; to: number } | null, contentStr: string) {
+    function handleCaretSync(
+      caretOffset: number,
+      resumeRange: { from: number; to: number } | null,
+      contentStr: string,
+    ) {
       const segments = deps.session.ensureSegments(contentStr)
       if (segments.length === 0) {
         deps.session.resetSession()
@@ -173,7 +181,11 @@ export function createSelectionSync(deps: SelectionSyncDeps) {
       const absoluteBase = segments[start.index]?.indexStart ?? 0
       const boundaries = highlightBoundaries(meta)
       if (boundaries.length === 0) return
-      deps.session.setResumePosition(start.index, deps.playback.locateCaretBoundaryAtOrBefore(boundaries, absoluteBase, caretOffset), false)
+      deps.session.setResumePosition(
+        start.index,
+        deps.playback.locateCaretBoundaryAtOrBefore(boundaries, absoluteBase, caretOffset),
+        false,
+      )
     }
 
     if (range && hasNonEmptySelection(range)) {
@@ -203,5 +215,12 @@ export function createSelectionSync(deps: SelectionSyncDeps) {
     syncSelectionStart(null)
   }
 
-  return { syncSelectionStart, scheduleSeekFromSelection, scheduleSeekFromCaret, seekToSelectionRange, seekToCaretOffset, invalidatePendingSeek }
+  return {
+    syncSelectionStart,
+    scheduleSeekFromSelection,
+    scheduleSeekFromCaret,
+    seekToSelectionRange,
+    seekToCaretOffset,
+    invalidatePendingSeek,
+  }
 }

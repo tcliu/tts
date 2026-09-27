@@ -53,11 +53,26 @@ import {
 import { createPlaybackEngine } from './playback/engine'
 import { createScopedPlayback } from './playback/scoped'
 import type { SettingsHandle } from './use-settings.svelte'
-import { activeBoundaryAt, highlightBoundaries, locateBoundaryStartWithinOrBefore, locateSegmentStartByCharOffset, trimWhitespaceRange } from './playback/boundaries'
+import {
+  activeBoundaryAt,
+  highlightBoundaries,
+  locateBoundaryStartWithinOrBefore,
+  locateSegmentStartByCharOffset,
+  trimWhitespaceRange,
+} from './playback/boundaries'
 import { readAudioDuration } from './playback/audio-helpers'
 import { formatClock, RESUME_EPSILON } from './playback/timing'
 
-export { formatClock, RESUME_EPSILON, readAudioDuration, trimWhitespaceRange, activeBoundaryAt, highlightBoundaries, locateSegmentStartByCharOffset, locateBoundaryStartWithinOrBefore }
+export {
+  formatClock,
+  RESUME_EPSILON,
+  readAudioDuration,
+  trimWhitespaceRange,
+  activeBoundaryAt,
+  highlightBoundaries,
+  locateSegmentStartByCharOffset,
+  locateBoundaryStartWithinOrBefore,
+}
 
 export type CodeEditorHandle = {
   getSelectionText: () => string
@@ -163,11 +178,19 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
   const playAudioBlob = createAudioPlayer({
     i18n: deps.i18n,
     getCurrentAudio: () => currentAudio,
-    setCurrentAudio: value => { currentAudio = value },
+    setCurrentAudio: value => {
+      currentAudio = value
+    },
     getCurrentAudioUrl: () => currentAudioUrl,
-    setCurrentAudioUrl: value => { currentAudioUrl = value },
-    setPlaybackElapsed: value => { playbackElapsed = value },
-    setPlaybackDuration: value => { playbackDuration = value },
+    setCurrentAudioUrl: value => {
+      currentAudioUrl = value
+    },
+    setPlaybackElapsed: value => {
+      playbackElapsed = value
+    },
+    setPlaybackDuration: value => {
+      playbackDuration = value
+    },
   })
   let activeInfoOffset = $state(-1)
   let activeInfoKind = $state<'sentence' | 'word' | null>(null)
@@ -194,7 +217,10 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
   // in src/lib/playback/selection-scope.ts. Keeping them local preserves the
   // existing call sites while the helpers themselves live in a dedicated module
   // per references/svelte.md composable extraction.
-  function buildReusableScopedSegments(scoped: { from: number; to: number }, content: string): ReusableScopedSegment[] | null {
+  function buildReusableScopedSegments(
+    scoped: { from: number; to: number },
+    content: string,
+  ): ReusableScopedSegment[] | null {
     return buildReusableScopedSegmentsImpl(scoped, content, {
       peekCachedSynthesis,
       resolveEffectiveVoice,
@@ -497,7 +523,11 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
     totalSegments = segments.length
   }
 
-  function finishPlaybackRun(options?: { resetResume?: boolean; clearActiveInfo?: boolean; updateSynthesizedCount?: boolean }) {
+  function finishPlaybackRun(options?: {
+    resetResume?: boolean
+    clearActiveInfo?: boolean
+    updateSynthesizedCount?: boolean
+  }) {
     currentController = null
     isPlaying = false
     if (options?.clearActiveInfo ?? true) {
@@ -563,21 +593,12 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
     session.resumeSelection = updateHighlightForPosition(clampedIndex, clampedAt) ?? session.resumeSelection
   }
 
-  function locateCaretBoundaryAtOrBefore(
-    boundaries: TtsBoundary[],
-    absoluteBase: number,
-    caretOffset: number,
-  ): number {
+  function locateCaretBoundaryAtOrBefore(boundaries: TtsBoundary[], absoluteBase: number, caretOffset: number): number {
     return locateCaretBoundaryAtOrBeforeImpl(boundaries, absoluteBase, caretOffset)
   }
 
   function charOffsetAtPosition(index: number, at: number): number {
-    return charOffsetAtPositionImpl(
-      segmentMetaMap[index],
-      session.segments[index],
-      at,
-      segmentDurationAt(index),
-    )
+    return charOffsetAtPositionImpl(segmentMetaMap[index], session.segments[index], at, segmentDurationAt(index))
   }
 
   function resumeTimeForCharOffset(index: number, charOffset: number): number {
@@ -590,7 +611,10 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
     )
   }
 
-  function sessionMatchesEditor(editor: { getSelectionRange: () => { from: number; to: number } | null }, content: string): boolean {
+  function sessionMatchesEditor(
+    editor: { getSelectionRange: () => { from: number; to: number } | null },
+    content: string,
+  ): boolean {
     if (session.segments.length === 0 || session.sourceContent !== content) {
       return false
     }
@@ -626,33 +650,59 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
       getSegmentMetaMap: () => segmentMetaMap,
       getTaskGeneration: () => taskGeneration,
       getCurrentController: () => currentController,
-      setCurrentController: v => { currentController = v },
+      setCurrentController: v => {
+        currentController = v
+      },
     },
     progress: {
       getIsPlaying: () => isPlaying,
-      setIsPlaying: v => { isPlaying = v },
+      setIsPlaying: v => {
+        isPlaying = v
+      },
       getActiveInfoOffset: () => activeInfoOffset,
-      setActiveInfoOffset: v => { activeInfoOffset = v },
+      setActiveInfoOffset: v => {
+        activeInfoOffset = v
+      },
       getActiveInfoKind: () => activeInfoKind,
-      setActiveInfoKind: v => { activeInfoKind = v },
+      setActiveInfoKind: v => {
+        activeInfoKind = v
+      },
       getLastStatusReason: () => lastStatusReason,
-      setLastStatusReason: v => { lastStatusReason = v },
+      setLastStatusReason: v => {
+        lastStatusReason = v
+      },
       getCurrentSegmentIndex: () => currentSegmentIndex,
-      setCurrentSegmentIndex: v => { currentSegmentIndex = v },
+      setCurrentSegmentIndex: v => {
+        currentSegmentIndex = v
+      },
       getTotalSegments: () => totalSegments,
-      setTotalSegments: v => { totalSegments = v },
+      setTotalSegments: v => {
+        totalSegments = v
+      },
       getPlaybackElapsed: () => playbackElapsed,
-      setPlaybackElapsed: v => { playbackElapsed = v },
+      setPlaybackElapsed: v => {
+        playbackElapsed = v
+      },
       getPlaybackDuration: () => playbackDuration,
-      setPlaybackDuration: v => { playbackDuration = v },
+      setPlaybackDuration: v => {
+        playbackDuration = v
+      },
       getMeasuredTotal: () => measuredTotal,
-      setMeasuredTotal: v => { measuredTotal = v },
+      setMeasuredTotal: v => {
+        measuredTotal = v
+      },
       getPlayedDuration: () => playedDuration,
-      setPlayedDuration: v => { playedDuration = v },
+      setPlayedDuration: v => {
+        playedDuration = v
+      },
       getSynthesizedCount: () => synthesizedCount,
-      setSynthesizedCount: v => { synthesizedCount = v },
+      setSynthesizedCount: v => {
+        synthesizedCount = v
+      },
       getMetadataAvailable: () => metadataAvailable,
-      setMetadataAvailable: v => { metadataAvailable = v },
+      setMetadataAvailable: v => {
+        metadataAvailable = v
+      },
     },
     voice: {
       getEffectiveSegmentLang: effectiveSegmentLang,
@@ -811,26 +861,60 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
 
   const isolatedPlayer = createIsolatedPlayer({
     state: {
-      setController: v => { currentController = v },
-      setIsPlaying: v => { isPlaying = v },
-      setPlaybackEnded: v => { playbackEnded = v },
-      setLastStatusReason: v => { lastStatusReason = v },
-      setActiveInfoOffset: v => { activeInfoOffset = v },
-      setActiveInfoKind: v => { activeInfoKind = v },
-      setCurrentSegmentIndex: v => { currentSegmentIndex = v },
-      setTotalSegments: v => { totalSegments = v },
-      setPlaybackElapsed: v => { playbackElapsed = v },
-      setPlaybackDuration: v => { playbackDuration = v },
-      setMetadataAvailable: v => { metadataAvailable = v },
-      setStatusMessage: v => { statusMessage = v },
-      setResumeSelection: v => { session.resumeSelection = v },
+      setController: v => {
+        currentController = v
+      },
+      setIsPlaying: v => {
+        isPlaying = v
+      },
+      setPlaybackEnded: v => {
+        playbackEnded = v
+      },
+      setLastStatusReason: v => {
+        lastStatusReason = v
+      },
+      setActiveInfoOffset: v => {
+        activeInfoOffset = v
+      },
+      setActiveInfoKind: v => {
+        activeInfoKind = v
+      },
+      setCurrentSegmentIndex: v => {
+        currentSegmentIndex = v
+      },
+      setTotalSegments: v => {
+        totalSegments = v
+      },
+      setPlaybackElapsed: v => {
+        playbackElapsed = v
+      },
+      setPlaybackDuration: v => {
+        playbackDuration = v
+      },
+      setMetadataAvailable: v => {
+        metadataAvailable = v
+      },
+      setStatusMessage: v => {
+        statusMessage = v
+      },
+      setResumeSelection: v => {
+        session.resumeSelection = v
+      },
     },
     context: {
-      get sessionOffset() { return session.offset },
-      get effectiveSpeed() { return effectiveSpeed },
-      get cacheScopeId() { return deps.getCacheScopeId() },
+      get sessionOffset() {
+        return session.offset
+      },
+      get effectiveSpeed() {
+        return effectiveSpeed
+      },
+      get cacheScopeId() {
+        return deps.getCacheScopeId()
+      },
       i18n: deps.i18n,
-      get sessionSegmentsLength() { return session.segments.length },
+      get sessionSegmentsLength() {
+        return session.segments.length
+      },
     },
     audio: {
       playAudioBlob,
@@ -934,35 +1018,63 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
       getSession: () => session,
       getSegmentMetaMap: () => segmentMetaMap,
       getCurrentController: () => currentController,
-      setCurrentController: v => { currentController = v },
+      setCurrentController: v => {
+        currentController = v
+      },
     },
     control: {
       getIsPlaying: () => isPlaying,
-      setIsPlaying: v => { isPlaying = v },
+      setIsPlaying: v => {
+        isPlaying = v
+      },
       getPlaybackEnded: () => playbackEnded,
-      setPlaybackEnded: v => { playbackEnded = v },
+      setPlaybackEnded: v => {
+        playbackEnded = v
+      },
       getLastStatusReason: () => lastStatusReason,
-      setLastStatusReason: v => { lastStatusReason = v },
+      setLastStatusReason: v => {
+        lastStatusReason = v
+      },
       getActiveInfoOffset: () => activeInfoOffset,
-      setActiveInfoOffset: v => { activeInfoOffset = v },
+      setActiveInfoOffset: v => {
+        activeInfoOffset = v
+      },
       getActiveInfoKind: () => activeInfoKind,
-      setActiveInfoKind: v => { activeInfoKind = v },
+      setActiveInfoKind: v => {
+        activeInfoKind = v
+      },
       getCurrentSegmentIndex: () => currentSegmentIndex,
-      setCurrentSegmentIndex: v => { currentSegmentIndex = v },
+      setCurrentSegmentIndex: v => {
+        currentSegmentIndex = v
+      },
       getTotalSegments: () => totalSegments,
-      setTotalSegments: v => { totalSegments = v },
+      setTotalSegments: v => {
+        totalSegments = v
+      },
       getPlaybackElapsed: () => playbackElapsed,
-      setPlaybackElapsed: v => { playbackElapsed = v },
+      setPlaybackElapsed: v => {
+        playbackElapsed = v
+      },
       getPlaybackDuration: () => playbackDuration,
-      setPlaybackDuration: v => { playbackDuration = v },
+      setPlaybackDuration: v => {
+        playbackDuration = v
+      },
       getMeasuredTotal: () => measuredTotal,
-      setMeasuredTotal: v => { measuredTotal = v },
+      setMeasuredTotal: v => {
+        measuredTotal = v
+      },
       getPlayedDuration: () => playedDuration,
-      setPlayedDuration: v => { playedDuration = v },
+      setPlayedDuration: v => {
+        playedDuration = v
+      },
       getMetadataAvailable: () => metadataAvailable,
-      setMetadataAvailable: v => { metadataAvailable = v },
+      setMetadataAvailable: v => {
+        metadataAvailable = v
+      },
       getStatusMessage: () => statusMessage,
-      setStatusMessage: v => { statusMessage = v },
+      setStatusMessage: v => {
+        statusMessage = v
+      },
     },
     editor: {
       getEditor: () => deps.getEditor(),
@@ -1011,7 +1123,9 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
       getIsPlaying: () => isPlaying,
       isSuppressed: isSelectionSyncSuppressed,
       getPlaybackEnded: () => playbackEnded,
-      setPlaybackEnded: value => { playbackEnded = value },
+      setPlaybackEnded: value => {
+        playbackEnded = value
+      },
       stopPlayback,
       runPlayback,
       locateCaretBoundaryAtOrBefore,
@@ -1091,11 +1205,17 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
       getMetaMap: () => segmentMetaMap,
       getOffset: () => session.offset,
       getLangOverrides: () => session.langOverrides,
-      setLangOverrides: v => { session.langOverrides = v },
+      setLangOverrides: v => {
+        session.langOverrides = v
+      },
       getVoiceSelections: () => session.voiceSelections,
-      setVoiceSelections: v => { session.voiceSelections = v },
+      setVoiceSelections: v => {
+        session.voiceSelections = v
+      },
       getSpeed: () => session.speed,
-      setSpeed: v => { session.speed = v },
+      setSpeed: v => {
+        session.speed = v
+      },
       getTaskGeneration: () => taskGeneration,
     },
     playback: {
@@ -1104,16 +1224,30 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
       getPlaybackEnded: () => playbackEnded,
       getCurrentAudio: () => currentAudio,
       getPlaybackElapsed: () => playbackElapsed,
-      setPlaybackElapsed: v => { playbackElapsed = v },
+      setPlaybackElapsed: v => {
+        playbackElapsed = v
+      },
       getResumeIndex: () => session.resumeIndex,
       getResumeTime: () => session.resumeTime,
-      setResumeTime: v => { session.resumeTime = v },
+      setResumeTime: v => {
+        session.resumeTime = v
+      },
       getSwitchGeneration: () => voiceSwitchGeneration,
-      setSwitchGeneration: v => { voiceSwitchGeneration = v },
-      setSwitching: v => { voiceSwitching = v },
-      setLastStatusReason: v => { lastStatusReason = v },
-      setStatusMessage: v => { statusMessage = v },
-      setMetadataAvailable: v => { metadataAvailable = v },
+      setSwitchGeneration: v => {
+        voiceSwitchGeneration = v
+      },
+      setSwitching: v => {
+        voiceSwitching = v
+      },
+      setLastStatusReason: v => {
+        lastStatusReason = v
+      },
+      setStatusMessage: v => {
+        statusMessage = v
+      },
+      setMetadataAvailable: v => {
+        metadataAvailable = v
+      },
     },
     voice: {
       getEffectiveSegmentLang: effectiveSegmentLang,
@@ -1132,7 +1266,13 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
     i18n: deps.i18n,
     defaultSpeed: deps.settings.speed,
   })
-  const { resynthesizeSegment, overrideSegmentLanguage, overrideSegmentVoice, recordSessionVoiceOverride, setPlaybackSpeed } = voiceSwitch
+  const {
+    resynthesizeSegment,
+    overrideSegmentLanguage,
+    overrideSegmentVoice,
+    recordSessionVoiceOverride,
+    setPlaybackSpeed,
+  } = voiceSwitch
 
   return {
     get isPlaying() {
@@ -1226,7 +1366,7 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
       return segmentMetaMap
     },
     get currentSessionSegment() {
-      return positionSegmentIndex >= 0 ? session.segments[positionSegmentIndex] ?? null : null
+      return positionSegmentIndex >= 0 ? (session.segments[positionSegmentIndex] ?? null) : null
     },
     initStatus,
     onLocaleChanged,

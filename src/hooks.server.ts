@@ -10,9 +10,7 @@ export const handle: Handle = async ({ event, resolve }) => {
   if (userId !== null) {
     const user = await findUserById(userId)
     event.locals.user =
-      user && user.status === 'active'
-        ? { id: user.id, username: user.username, email: user.email }
-        : null
+      user && user.status === 'active' ? { id: user.id, username: user.username, email: user.email } : null
   } else {
     event.locals.user = null
   }

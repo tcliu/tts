@@ -25,7 +25,6 @@ export interface MetadataHandle {
 
 export const RESYNC_DEBOUNCE_MS = 500
 
-
 export function useMetadata(deps: MetadataDeps): MetadataHandle {
   let metaSearch = $state('')
   let metaStale = $state(false)
@@ -51,7 +50,12 @@ export function useMetadata(deps: MetadataDeps): MetadataHandle {
 
   const activeWordBoundary = $derived.by(() => {
     if (activeSeg < 0) return null
-    return activeWordBoundaryFor(playback.segments[activeSeg], activeInfoOffset, activeInfoKind, playback.playbackElapsed)
+    return activeWordBoundaryFor(
+      playback.segments[activeSeg],
+      activeInfoOffset,
+      activeInfoKind,
+      playback.playbackElapsed,
+    )
   })
 
   // Heavy build (segmentation, range matching, sort) depends only on the
@@ -112,7 +116,8 @@ export function useMetadata(deps: MetadataDeps): MetadataHandle {
     const remaining = container.scrollHeight - elBottom
     const headerHeight = container.querySelector('thead')?.offsetHeight ?? 0
     const target = remaining <= container.clientHeight ? container.scrollHeight : Math.max(0, elTop - headerHeight)
-    const reduceMotion = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const reduceMotion =
+      typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
     container.scrollTo({ top: target, behavior: reduceMotion ? 'auto' : 'smooth' })
   }
 

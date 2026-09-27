@@ -43,9 +43,7 @@ describe('tts-cache', () => {
   })
 
   it('uses the same server cache key across playback rates', () => {
-    expect(synthesisCacheKey('Hello', 'en-US-AriaNeural', 1)).toBe(
-      synthesisCacheKey('Hello', 'en-US-AriaNeural', 3),
-    )
+    expect(synthesisCacheKey('Hello', 'en-US-AriaNeural', 1)).toBe(synthesisCacheKey('Hello', 'en-US-AriaNeural', 3))
   })
 
   it('returns the computed etag from setCachedSynthesis so callers avoid rehashing', async () => {

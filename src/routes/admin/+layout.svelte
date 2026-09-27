@@ -36,7 +36,6 @@
   const settings = useSettings()
   const i18n = getI18nContext()
 
-
   const themeLabels = $derived<Record<UiTheme, string>>({
     dark: i18n.t('theme.dark'),
     ember: i18n.t('theme.ember'),
@@ -51,7 +50,11 @@
   })
 
   const themeOptions = $derived(
-    THEME_MENU_OPTIONS.map(option => ({ value: option.value, label: themeLabels[option.value], icon: THEME_ICONS[option.value] })),
+    THEME_MENU_OPTIONS.map(option => ({
+      value: option.value,
+      label: themeLabels[option.value],
+      icon: THEME_ICONS[option.value],
+    })),
   )
 
   function selectLanguage(value: Locale) {
@@ -169,12 +172,20 @@
           <span>{option.label}</span>
         {/snippet}
       </Menu>
-      <Button size="sm" ariaLabel={i18n.t('admin.backToEditor')} tooltip={i18n.t('admin.backToEditor')} onClick={() => goto(lastDocUrl())}>
+      <Button
+        size="sm"
+        ariaLabel={i18n.t('admin.backToEditor')}
+        tooltip={i18n.t('admin.backToEditor')}
+        onClick={() => goto(lastDocUrl())}>
         {#snippet icon()}
           <DocumentIcon />
         {/snippet}
       </Button>
-      <Button size="sm" ariaLabel={i18n.t('admin.signOut')} tooltip={i18n.t('admin.signOut')} onClick={() => void authState.handleLogout()}>
+      <Button
+        size="sm"
+        ariaLabel={i18n.t('admin.signOut')}
+        tooltip={i18n.t('admin.signOut')}
+        onClick={() => void authState.handleLogout()}>
         {#snippet icon()}
           <SignOutIcon />
         {/snippet}

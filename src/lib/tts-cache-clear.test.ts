@@ -9,7 +9,11 @@ function key(text: string, voice: string, rate: number) {
 describe('isScopeInvalidatedByClearedKeys', () => {
   it('returns false for null or blank scope', () => {
     expect(isScopeInvalidatedByClearedKeys(null, ['k'], [], { resolveVoiceEdge: () => 'en-US-AriaNeural' })).toBe(false)
-    expect(isScopeInvalidatedByClearedKeys({ text: '   ', lang: 'en' }, ['k'], [], { resolveVoiceEdge: () => 'en-US-AriaNeural' })).toBe(false)
+    expect(
+      isScopeInvalidatedByClearedKeys({ text: '   ', lang: 'en' }, ['k'], [], {
+        resolveVoiceEdge: () => 'en-US-AriaNeural',
+      }),
+    ).toBe(false)
   })
 
   it('matches by trimmed text regardless of surrounding whitespace', () => {
@@ -42,13 +46,21 @@ describe('isScopeInvalidatedByClearedKeys', () => {
     const sessionKey = key('Hola', sessionVoice, 1)
     const defaultKey = key('Hola', defaultVoice, 1)
     // session voice key matches when resolver returns session voice
-    expect(isScopeInvalidatedByClearedKeys(scope, [sessionKey], [], { resolveVoiceEdge: () => sessionVoice })).toBe(true)
+    expect(isScopeInvalidatedByClearedKeys(scope, [sessionKey], [], { resolveVoiceEdge: () => sessionVoice })).toBe(
+      true,
+    )
     // default voice key does NOT match when resolver is session voice
-    expect(isScopeInvalidatedByClearedKeys(scope, [defaultKey], [], { resolveVoiceEdge: () => sessionVoice })).toBe(false)
+    expect(isScopeInvalidatedByClearedKeys(scope, [defaultKey], [], { resolveVoiceEdge: () => sessionVoice })).toBe(
+      false,
+    )
   })
 
   it('is a no-op for non-involved keys', () => {
     const scope = { text: 'Hello', lang: 'en' }
-    expect(isScopeInvalidatedByClearedKeys(scope, ['other'], [{ key: 'k', text: 'Hello' }], { resolveVoiceEdge: () => 'en-US-AriaNeural' })).toBe(false)
+    expect(
+      isScopeInvalidatedByClearedKeys(scope, ['other'], [{ key: 'k', text: 'Hello' }], {
+        resolveVoiceEdge: () => 'en-US-AriaNeural',
+      }),
+    ).toBe(false)
   })
 })

@@ -83,7 +83,11 @@ export interface PersistedSynthesisMeta {
   rate?: number
 }
 
-function toPersistedRecord(key: string, segment: SynthesizedSegment, meta?: PersistedSynthesisMeta): PersistedSynthesisRecord {
+function toPersistedRecord(
+  key: string,
+  segment: SynthesizedSegment,
+  meta?: PersistedSynthesisMeta,
+): PersistedSynthesisRecord {
   return {
     ...segment,
     key,
@@ -114,9 +118,7 @@ export async function getPersistedSegment(key: string): Promise<SynthesizedSegme
   const conn = await openDb()
   if (!conn) return null
   try {
-    const record = await requestDone(
-      conn.transaction(STORE, 'readonly').objectStore(STORE).get(key),
-    )
+    const record = await requestDone(conn.transaction(STORE, 'readonly').objectStore(STORE).get(key))
     if (!record) return null
     return toSynthesizedSegment(record as PersistedSynthesisRecord)
   } catch {
@@ -149,7 +151,9 @@ export async function getPersistedCacheStats(): Promise<PersistedCacheStats> {
     const records = await getAllRecords(conn)
     const segments = records.length
     const documents = new Set(
-      records.map(record => record.docId).filter((docId): docId is string => typeof docId === 'string' && docId.length > 0),
+      records
+        .map(record => record.docId)
+        .filter((docId): docId is string => typeof docId === 'string' && docId.length > 0),
     ).size
     return {
       segments,
@@ -209,7 +213,11 @@ export async function deletePersistedSegments(keys: string[]): Promise<void> {
   }
 }
 
-export async function putPersistedSegment(key: string, segment: SynthesizedSegment, meta?: PersistedSynthesisMeta): Promise<void> {
+export async function putPersistedSegment(
+  key: string,
+  segment: SynthesizedSegment,
+  meta?: PersistedSynthesisMeta,
+): Promise<void> {
   const conn = await openDb()
   if (!conn) return
   try {

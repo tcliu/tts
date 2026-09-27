@@ -94,7 +94,8 @@ export function verifySessionToken(token: string | null | undefined): boolean {
   const [body, signature] = parts
   if (!body || !signature) return false
   const expected = createHmac('sha256', sessionSecret()).update(body).digest('base64url')
-  if (signature.length !== expected.length || !timingSafeEqual(Buffer.from(signature), Buffer.from(expected))) return false
+  if (signature.length !== expected.length || !timingSafeEqual(Buffer.from(signature), Buffer.from(expected)))
+    return false
   try {
     const payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8')) as { exp?: unknown; cred?: unknown }
     return typeof payload.exp === 'number' && payload.exp > Date.now() && payload.cred === credentialFingerprint()
@@ -108,10 +109,9 @@ export function isAdminSession(event: Pick<RequestEvent, 'cookies'>): boolean {
 }
 
 export async function isLoginRateLimited(ip: string): Promise<boolean> {
-  const result = await (await getDb()).query<{ count: number; reset_at: number }>(
-    'select count, reset_at from login_attempts where ip = $1',
-    [ip],
-  )
+  const result = await (
+    await getDb()
+  ).query<{ count: number; reset_at: number }>('select count, reset_at from login_attempts where ip = $1', [ip])
   const bucket = result.rows[0]
   return !!bucket && Date.now() < Number(bucket.reset_at) && Number(bucket.count) >= LOGIN_MAX_ATTEMPTS
 }

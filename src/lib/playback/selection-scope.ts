@@ -64,12 +64,20 @@ export function isPartialWordSelection(
   if (covering.length === 0) return false
   const firstSeg = covering[0]
   const lastSeg = covering[covering.length - 1]
-  const firstIdx = sessionSegments.findIndex(s => s.indexStart === firstSeg.indexStart && s.indexEnd === firstSeg.indexEnd && s.text === firstSeg.text)
-  const lastIdx = sessionSegments.findIndex(s => s.indexStart === lastSeg.indexStart && s.indexEnd === lastSeg.indexEnd && s.text === lastSeg.text)
+  const firstIdx = sessionSegments.findIndex(
+    s => s.indexStart === firstSeg.indexStart && s.indexEnd === firstSeg.indexEnd && s.text === firstSeg.text,
+  )
+  const lastIdx = sessionSegments.findIndex(
+    s => s.indexStart === lastSeg.indexStart && s.indexEnd === lastSeg.indexEnd && s.text === lastSeg.text,
+  )
   const firstMeta = firstIdx >= 0 ? segmentMetaMap[firstIdx] : undefined
   const lastMeta = lastIdx >= 0 ? segmentMetaMap[lastIdx] : undefined
 
-  const checkInsideWord = (absOffset: number, seg: ReturnType<typeof splitTtsSegments>[number], meta: { wordBoundaries?: TtsBoundary[] } | undefined): boolean => {
+  const checkInsideWord = (
+    absOffset: number,
+    seg: ReturnType<typeof splitTtsSegments>[number],
+    meta: { wordBoundaries?: TtsBoundary[] } | undefined,
+  ): boolean => {
     if (!meta?.wordBoundaries || meta.wordBoundaries.length === 0) {
       const prev = absOffset > 0 ? content[absOffset - 1] : ''
       const curr = absOffset < content.length ? content[absOffset] : ''
@@ -92,7 +100,10 @@ export function buildReusableScopedSegments(
   scoped: { from: number; to: number },
   content: string,
   deps: {
-    peekCachedSynthesis: (text: string, voiceEdge: string) => { boundaries: TtsBoundary[]; wordBoundaries?: TtsBoundary[]; spokenEnd?: number } | null
+    peekCachedSynthesis: (
+      text: string,
+      voiceEdge: string,
+    ) => { boundaries: TtsBoundary[]; wordBoundaries?: TtsBoundary[]; spokenEnd?: number } | null
     resolveEffectiveVoice: (lang: string) => { edge: string } | undefined
     sessionSegments: ReturnType<typeof splitTtsSegments>
     fullSegments: TtsSegment[]

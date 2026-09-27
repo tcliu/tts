@@ -49,11 +49,7 @@ export function createAudioPlayer(deps: AudioPlaybackDeps) {
         }
       }
       const spokenDuration = () =>
-        spokenEnd != null
-          ? Math.max(0, spokenEnd - spokenStart)
-          : Number.isFinite(audio.duration)
-            ? audio.duration
-            : 0
+        spokenEnd != null ? Math.max(0, spokenEnd - spokenStart) : Number.isFinite(audio.duration) ? audio.duration : 0
       const cancelResolve = () => {
         if (settled) return
         settled = true
@@ -140,16 +136,19 @@ export function createAudioPlayer(deps: AudioPlaybackDeps) {
         reject(new Error(deps.i18n.t('playback.failed')))
       }
 
-      audio.play().then(() => {
-        if (!rafId && !settled) {
-          rafId = requestAnimationFrame(tick)
-        }
-      }).catch(error => {
-        if (settled) return
-        settled = true
-        cleanup()
-        reject(error)
-      })
+      audio
+        .play()
+        .then(() => {
+          if (!rafId && !settled) {
+            rafId = requestAnimationFrame(tick)
+          }
+        })
+        .catch(error => {
+          if (settled) return
+          settled = true
+          cleanup()
+          reject(error)
+        })
     })
   }
 }

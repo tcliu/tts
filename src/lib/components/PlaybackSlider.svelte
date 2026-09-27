@@ -17,7 +17,7 @@
 
 <div class="flex-none">
   <div class="flex items-center gap-3">
-    <span class="w-11 flex-none select-none text-xs font-mono text-slate-400">{formatClock(displayValue)}</span>
+    <span class="w-11 flex-none font-mono text-xs text-slate-400 select-none">{formatClock(displayValue)}</span>
     <div class="relative flex min-w-0 flex-1 items-center">
       <div
         class={`pointer-events-none absolute inset-x-2 top-1/2 h-2 -translate-y-1/2 overflow-hidden rounded-full bg-slate-800 ${disabled ? 'opacity-50' : ''}`}>
@@ -31,11 +31,12 @@
         value={String(displayValue)}
         aria-label={seekLabel}
         aria-valuetext={`${formatClock(displayValue)} / ${formatClock(totalDuration)}`}
-        disabled={disabled}
+        {disabled}
         oninput={onInput}
         onchange={onCommit}
         class="relative h-4 min-w-0 flex-1 cursor-pointer appearance-none bg-transparent accent-cyan-500 outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 disabled:cursor-default disabled:opacity-50" />
     </div>
-    <span class="w-11 flex-none select-none text-right text-xs font-mono text-slate-400">{formatClock(totalDuration)}</span>
+    <span class="w-11 flex-none text-right font-mono text-xs text-slate-400 select-none"
+      >{formatClock(totalDuration)}</span>
   </div>
 </div>

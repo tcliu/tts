@@ -5,8 +5,7 @@ export const MAX_UPLOAD_BYTES = 1024 * 1024
 const NON_TEXT_PATTERN = /[\u0000-\u0008\u000B\u000E-\u001F\u007F\uFFFD]/
 
 export type UploadReadResult =
-  | { ok: true; text: string }
-  | { ok: false; reason: 'too-large' | 'read-failed' | 'binary' }
+  { ok: true; text: string } | { ok: false; reason: 'too-large' | 'read-failed' | 'binary' }
 
 export async function readTextFile(file: File): Promise<UploadReadResult> {
   // Cheap pre-filter on raw bytes so oversized picks never get decoded.

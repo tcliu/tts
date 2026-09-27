@@ -179,7 +179,9 @@ export async function fetchAdminProperties(): Promise<AdminProperty[]> {
   return body.properties.map(mapProperty)
 }
 
-export async function updateAdminProperties(properties: Array<{ key: string; value: number | null }>): Promise<AdminProperty[]> {
+export async function updateAdminProperties(
+  properties: Array<{ key: string; value: number | null }>,
+): Promise<AdminProperty[]> {
   const body = await send<{ properties: WireProperty[] }>(`/properties`, 'PUT', { properties })
   return body.properties.map(mapProperty)
 }
@@ -188,7 +190,10 @@ export async function resetAdminProperty(key: string): Promise<AdminProperty[]> 
   return updateAdminProperties([{ key, value: null }])
 }
 
-export async function fetchAdminServerCache(): Promise<{ stats: AdminServerCacheStats; entries: AdminServerCacheEntry[] }> {
+export async function fetchAdminServerCache(): Promise<{
+  stats: AdminServerCacheStats
+  entries: AdminServerCacheEntry[]
+}> {
   const body = await get<{ stats: AdminServerCacheStats; entries: WireCacheEntry[] }>(`/synthesis-cache`)
   return { stats: body.stats, entries: body.entries.map(mapCacheEntry) }
 }

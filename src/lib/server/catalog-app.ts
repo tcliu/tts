@@ -1,11 +1,11 @@
 // Static app props for GET /api/info (project-catalog scanner).
 // One prop per response field; the route serves them as-is.
-export const CATALOG_APP_ID = 'tts';
-export const CATALOG_APP_NAME = 'TTS';
-export const CATALOG_APP_ICON: string | null = '🔊';
-export const CATALOG_APP_DESCRIPTION = 'Text-to-Speech web app with voice selection, speed control, and edge caching.';
-export const CATALOG_APP_FRAMEWORK = 'sveltekit';
-export const CATALOG_APP_REPO: string | null = 'tts';
-export const CATALOG_APP_STATUS = 'Active';
-export const CATALOG_APP_TAGS: string[] = ['tts', 'audio'];
-export const CATALOG_APP_URL: string | null = null;
+export const CATALOG_APP_ID = 'tts'
+export const CATALOG_APP_NAME = 'TTS'
+export const CATALOG_APP_ICON: string | null = '🔊'
+export const CATALOG_APP_DESCRIPTION = 'Text-to-Speech web app with voice selection, speed control, and edge caching.'
+export const CATALOG_APP_FRAMEWORK = 'sveltekit'
+export const CATALOG_APP_REPO: string | null = 'tts'
+export const CATALOG_APP_STATUS = 'Active'
+export const CATALOG_APP_TAGS: string[] = ['tts', 'audio']
+export const CATALOG_APP_URL: string | null = null

@@ -52,7 +52,9 @@
 <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
   {#if propertiesState.loadError || applyError || resetError}
     <p class="rounded-lg border border-rose-700 bg-rose-950/50 px-3 py-2 text-sm text-rose-200" role="alert">
-      {applyError || resetError || (propertiesState.loadError ? adminErrorMessage(propertiesState.loadError, i18n) : '')}
+      {applyError ||
+        resetError ||
+        (propertiesState.loadError ? adminErrorMessage(propertiesState.loadError, i18n) : '')}
     </p>
   {/if}
   <section aria-label={i18n.t('admin.propertiesActions')} class="flex flex-none flex-wrap items-center gap-1.5">
@@ -94,15 +96,18 @@
   </section>
   <div
     tabindex="-1"
-    class="min-h-0 min-w-0 overflow-y-auto overflow-x-hidden rounded-xl border border-slate-800 bg-slate-950/50">
+    class="min-h-0 min-w-0 overflow-x-hidden overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/50">
     {#each propertiesState.properties as property, i}
       {@const label = propertyLabel(property)}
-      <div class="grid min-w-0 grid-cols-1 items-center gap-2 p-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] {i > 0 ? 'border-t border-slate-800' : ''}">
+      <div
+        class="grid min-w-0 grid-cols-1 items-center gap-2 p-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] {i > 0
+          ? 'border-t border-slate-800'
+          : ''}">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-sm font-medium text-slate-100">{label}</span>
             <span
-              class="rounded-full border px-2 py-0.5 text-xs font-medium uppercase tracking-wide {property.source ===
+              class="rounded-full border px-2 py-0.5 text-xs font-medium tracking-wide uppercase {property.source ===
               'file'
                 ? 'border-cyan-700 bg-cyan-950/50 text-cyan-200'
                 : property.source === 'environment'
@@ -112,8 +117,11 @@
             </span>
           </div>
           <p class="mt-0.5 text-xs text-slate-400">{propertyDescription(property)}</p>
-          <p class="mt-0.5 truncate text-xs text-slate-400" title={`${property.key} (${i18n.t('admin.env')} ${property.envKey})`}>
-            {property.key} ({i18n.t('admin.env')} {property.envKey})
+          <p
+            class="mt-0.5 truncate text-xs text-slate-400"
+            title={`${property.key} (${i18n.t('admin.env')} ${property.envKey})`}>
+            {property.key} ({i18n.t('admin.env')}
+            {property.envKey})
           </p>
         </div>
         <div class="flex min-w-0 items-center gap-2">

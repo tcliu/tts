@@ -1,4 +1,11 @@
-import { detectTtsLanguage, SEGMENT_CJK_RE, SINGLE_CJK_RE, PUNCT_KEEP_RE, PUNCT_ONLY_RE, minimumLength } from '../detect'
+import {
+  detectTtsLanguage,
+  SEGMENT_CJK_RE,
+  SINGLE_CJK_RE,
+  PUNCT_KEEP_RE,
+  PUNCT_ONLY_RE,
+  minimumLength,
+} from '../detect'
 
 // Hoisted: the char loop below runs per code unit, so inline literal regexes
 // pay call overhead millions of times on large documents.
@@ -167,7 +174,11 @@ export function mergeBracketedCjkPrefixes(runs: { text: string; lang: string; st
   for (let i = 0; i < merged.length - 1; i += 1) {
     const current = merged[i]
     const next = merged[i + 1]
-    if (current.lang === 'en' && next.lang !== 'en' && /^[\[(<{\u300c\u300e\u3010][\d\s]+$/.test(current.text.trimStart())) {
+    if (
+      current.lang === 'en' &&
+      next.lang !== 'en' &&
+      /^[\[(<{\u300c\u300e\u3010][\d\s]+$/.test(current.text.trimStart())
+    ) {
       next.text = current.text + next.text
       next.start = current.start
       merged.splice(i, 1)
@@ -186,4 +197,3 @@ export function refineEnglishRuns(runs: { text: string; lang: string; start: num
     return run
   })
 }
-

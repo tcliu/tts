@@ -189,7 +189,9 @@ export function validatePropertyValue(key: string, value: unknown): number {
   return parsed
 }
 
-export async function setPropertyValues(updates: Array<{ key: string; value: number | null }>): Promise<AdminProperty[]> {
+export async function setPropertyValues(
+  updates: Array<{ key: string; value: number | null }>,
+): Promise<AdminProperty[]> {
   const current = { ...readFileValues() }
   for (const update of updates) {
     assertKnownPropertyKey(update.key)

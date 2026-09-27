@@ -43,7 +43,13 @@ export async function synthesizeEdgeTts(
   text: string,
   edgeVoice: string,
   rate = 1,
-): Promise<{ audio: Uint8Array; boundaries: TtsBoundary[]; wordBoundaries: TtsBoundary[]; spokenStart?: number; spokenEnd?: number }> {
+): Promise<{
+  audio: Uint8Array
+  boundaries: TtsBoundary[]
+  wordBoundaries: TtsBoundary[]
+  spokenStart?: number
+  spokenEnd?: number
+}> {
   if (!EDGE_VOICE_RE.test(edgeVoice)) throw new Error('Unknown voice')
   const ratePercent = `${Math.round((rate - 1) * 100)}%`
   // zh voice lexicons lack Japanese-exclusive kanji variants; synthesize the
@@ -181,7 +187,8 @@ export async function synthesizeEdgeTts(
         wordBoundaries.sort((a, b) => a.at - b.at)
         const spokenStart = wordSpanStart ?? boundaries[0]?.at
         const lastBoundary = boundaries.length > 0 ? boundaries[boundaries.length - 1] : undefined
-        const spokenEnd = wordSpanEnd ?? (lastBoundary ? (lastBoundary.at ?? 0) + (lastBoundary.duration ?? 0) : undefined)
+        const spokenEnd =
+          wordSpanEnd ?? (lastBoundary ? (lastBoundary.at ?? 0) + (lastBoundary.duration ?? 0) : undefined)
         settle(() => resolve({ audio: output, boundaries, wordBoundaries, spokenStart, spokenEnd }))
       }
     })

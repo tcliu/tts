@@ -139,7 +139,12 @@ describe('useDocuments server sync', () => {
     const remote = [{ id: 'b', name: 'B', content: 'b', updatedAt: 2 }]
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response(JSON.stringify({ documents: [{ id: 'b', name: 'B', content: 'b', updated_at: 2 }] }), { status: 200 })),
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ documents: [{ id: 'b', name: 'B', content: 'b', updated_at: 2 }] }), {
+            status: 200,
+          }),
+      ),
     )
     const documents = useDocuments()
     documents.hydrate()
@@ -160,7 +165,12 @@ describe('useDocuments server sync', () => {
       vi.fn(async (url: string, init?: RequestInit) => {
         calls.push({ url, init })
         if (init?.method === 'PUT') {
-          const body = JSON.parse(String(init.body)) as { id: string; name: string; content: string; updated_at: number }
+          const body = JSON.parse(String(init.body)) as {
+            id: string
+            name: string
+            content: string
+            updated_at: number
+          }
           return new Response(JSON.stringify({ document: body }), { status: 200 })
         }
         return new Response(JSON.stringify({ documents: [] }), { status: 200 })
@@ -199,7 +209,12 @@ describe('useDocuments sync tracking', () => {
   it('marks fetched server ids as synced', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response(JSON.stringify({ documents: [{ id: 'a', name: 'A', content: 'a', updated_at: 1 }] }), { status: 200 })),
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ documents: [{ id: 'a', name: 'A', content: 'a', updated_at: 1 }] }), {
+            status: 200,
+          }),
+      ),
     )
     const documents = useDocuments()
     documents.hydrate()
@@ -214,7 +229,12 @@ describe('useDocuments sync tracking', () => {
   it('clears synced ids when sync is disabled', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response(JSON.stringify({ documents: [{ id: 'a', name: 'A', content: 'a', updated_at: 1 }] }), { status: 200 })),
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ documents: [{ id: 'a', name: 'A', content: 'a', updated_at: 1 }] }), {
+            status: 200,
+          }),
+      ),
     )
     const documents = useDocuments()
     documents.hydrate()
@@ -242,7 +262,12 @@ describe('useDocuments sign-in push-up and sign-out prune', () => {
       'fetch',
       vi.fn(async (_url: string, init?: RequestInit) => {
         if (init?.method === 'PUT') {
-          const body = JSON.parse(String(init.body)) as { id: string; name: string; content: string; updated_at: number }
+          const body = JSON.parse(String(init.body)) as {
+            id: string
+            name: string
+            content: string
+            updated_at: number
+          }
           puts.push(body)
           return new Response(JSON.stringify({ document: body }), { status: 200 })
         }
@@ -339,7 +364,12 @@ describe('useDocuments sign-in push-up and sign-out prune', () => {
   it('drops server-only docs on sign-out but keeps local docs', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response(JSON.stringify({ documents: [{ id: 'srv', name: 'Srv', content: 's', updated_at: 1 }] }), { status: 200 })),
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ documents: [{ id: 'srv', name: 'Srv', content: 's', updated_at: 1 }] }), {
+            status: 200,
+          }),
+      ),
     )
     const documents = useDocuments()
     documents.hydrate()

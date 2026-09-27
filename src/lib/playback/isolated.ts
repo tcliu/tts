@@ -93,14 +93,16 @@ export function createIsolatedPlayer(deps: IsolatedDeps) {
       return true
     }
 
-    const wordBoundary = kind === 'word' ? meta.wordBoundaries?.find(b => meta.baseOffset + b.offset === charOffset) : undefined
+    const wordBoundary =
+      kind === 'word' ? meta.wordBoundaries?.find(b => meta.baseOffset + b.offset === charOffset) : undefined
     if (wordBoundary) {
       const raw = wordBoundary.text ?? ''
       if (raw.trim()) {
         setIsolatedSelection(wordBoundary.offset, wordBoundary.offset + raw.length)
       } else {
         const fallbackRange =
-          meta.ranges.find(r => wordBoundary.offset >= r.start && wordBoundary.offset < r.end) ?? meta.ranges[meta.ranges.length - 1]
+          meta.ranges.find(r => wordBoundary.offset >= r.start && wordBoundary.offset < r.end) ??
+          meta.ranges[meta.ranges.length - 1]
         if (fallbackRange) {
           setIsolatedSelection(fallbackRange.start, fallbackRange.end)
         }
@@ -117,7 +119,8 @@ export function createIsolatedPlayer(deps: IsolatedDeps) {
           const end = meta.boundaries[boundaryIndex + 1]?.offset ?? meta.text.length
           if (!setIsolatedSelection(start, end)) {
             const fallbackRange =
-              meta.ranges.find(r => boundary.offset >= r.start && boundary.offset < r.end) ?? meta.ranges[meta.ranges.length - 1]
+              meta.ranges.find(r => boundary.offset >= r.start && boundary.offset < r.end) ??
+              meta.ranges[meta.ranges.length - 1]
             if (fallbackRange) {
               setIsolatedSelection(fallbackRange.start, fallbackRange.end)
             }
@@ -154,11 +157,17 @@ export function createIsolatedPlayer(deps: IsolatedDeps) {
     }
 
     try {
-      const synth = await getCachedSynthesis(fragmentText, resolvedVoice.edge, context.effectiveSpeed, controller.abort.signal, context.cacheScopeId)
+      const synth = await getCachedSynthesis(
+        fragmentText,
+        resolvedVoice.edge,
+        context.effectiveSpeed,
+        controller.abort.signal,
+        context.cacheScopeId,
+      )
       if (controller.cancelled) return true
       const duration = await readAudioDuration(synth.blob, controller.abort.signal)
       if (controller.cancelled) return true
-      state.setMetadataAvailable((synth.boundaries.length > 0 || (synth.wordBoundaries?.length ?? 0) > 0))
+      state.setMetadataAvailable(synth.boundaries.length > 0 || (synth.wordBoundaries?.length ?? 0) > 0)
       state.setPlaybackDuration(duration)
       const spokenStart = synth.spokenStart ?? 0
       const spokenEnd = kind === 'word' ? undefined : synth.spokenEnd

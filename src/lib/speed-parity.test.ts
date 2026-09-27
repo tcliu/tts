@@ -52,7 +52,11 @@ describe('speed value parity across sync points', () => {
     // The server validates `rate` against `SPEEDS` (the canonical list) rather
     // than re-declaring the values, so checking the symbol plus an `includes`
     // call pattern is the right sync-point test here.
-    expect(serverSource, 'the synthesize handler must import SPEEDS').toMatch(/import .* SPEEDS .* from .*tts-reference/)
-    expect(serverSource, 'the synthesize handler must reject rates outside SPEEDS').toMatch(/SPEEDS[\s\S]{0,80}\.includes\(rate\)/)
+    expect(serverSource, 'the synthesize handler must import SPEEDS').toMatch(
+      /import .* SPEEDS .* from .*tts-reference/,
+    )
+    expect(serverSource, 'the synthesize handler must reject rates outside SPEEDS').toMatch(
+      /SPEEDS[\s\S]{0,80}\.includes\(rate\)/,
+    )
   })
 })

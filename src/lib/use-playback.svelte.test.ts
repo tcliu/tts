@@ -130,7 +130,10 @@ function createPlayback() {
   return createPlaybackHost(createDeps())
 }
 
-function createSelectionEditor(selection: { from: number; to: number } | null, onSetSelection?: (from: number, to: number) => void): CodeEditorHandle {
+function createSelectionEditor(
+  selection: { from: number; to: number } | null,
+  onSetSelection?: (from: number, to: number) => void,
+): CodeEditorHandle {
   return {
     getSelectionText: () => '',
     getSelectionRange: () => selection,
@@ -380,7 +383,7 @@ describe('usePlayback stop', () => {
         highlight = null
       },
       focus: () => {},
-    hasFocus: () => false,
+      hasFocus: () => false,
     }
     const { playback, dispose } = createPlaybackHost(createDeps(content, editor))
 
@@ -528,13 +531,11 @@ describe('usePlayback stop', () => {
       focus: () => {},
       hasFocus: () => false,
     }
-    vi.mocked(peekCachedSynthesis).mockImplementation((text) => {
+    vi.mocked(peekCachedSynthesis).mockImplementation(text => {
       if (text !== content) return null
       return {
         blob: new Blob(['audio'], { type: 'audio/mpeg' }),
-        boundaries: [
-          { offset: 0, at: 0, text: content },
-        ],
+        boundaries: [{ offset: 0, at: 0, text: content }],
         wordBoundaries: [
           { offset: 0, at: 0, text: 'First' },
           { offset: 6, at: 0.4, text: 'second' },
@@ -571,7 +572,7 @@ describe('usePlayback stop', () => {
     const selectionStart = content.indexOf(selectionText)
     const selection = { from: selectionStart, to: selectionStart + selectionText.length }
     const editor = createSelectionEditor(selection)
-    vi.mocked(peekCachedSynthesis).mockImplementation((text) => {
+    vi.mocked(peekCachedSynthesis).mockImplementation(text => {
       if (text !== content) return null
       return {
         blob: new Blob(['audio'], { type: 'audio/mpeg' }),
@@ -594,7 +595,7 @@ describe('usePlayback stop', () => {
     await vi.waitFor(() => expect(playback.isPlaying).toBe(true))
     await vi.waitFor(() => expect(playback.totalDuration).toBeGreaterThan(0))
 
-    expect(playback.totalDuration).toBeCloseTo((1.6 + 0.25) - 0.8, 5)
+    expect(playback.totalDuration).toBeCloseTo(1.6 + 0.25 - 0.8, 5)
 
     playback.stopPlayback()
     await finished
@@ -609,16 +610,19 @@ describe('usePlayback stop', () => {
     const { playback, dispose } = createPlaybackHost(createDeps(content, editor))
 
     playback.primeSession(segments, 0)
-    playback.recordSegment(0, createSegmentMeta(0, segments[0], {
-      boundaries: [{ offset: 0, at: 0.1, text: content }],
-      wordBoundaries: [
-        { offset: 0, at: 0.1, text: 'the' },
-        { offset: 4, at: 0.21, text: 'city' },
-      ],
-      spokenStart: 0.1,
-      spokenEnd: 1.5,
-      duration: 1.4,
-    }))
+    playback.recordSegment(
+      0,
+      createSegmentMeta(0, segments[0], {
+        boundaries: [{ offset: 0, at: 0.1, text: content }],
+        wordBoundaries: [
+          { offset: 0, at: 0.1, text: 'the' },
+          { offset: 4, at: 0.21, text: 'city' },
+        ],
+        spokenStart: 0.1,
+        spokenEnd: 1.5,
+        duration: 1.4,
+      }),
+    )
 
     vi.mocked(getCachedSynthesis).mockImplementationOnce(async () => ({
       blob: new Blob(['audio'], { type: 'audio/mpeg' }),
@@ -664,23 +668,26 @@ describe('usePlayback stop', () => {
     const { playback, dispose } = createPlaybackHost(createDeps(content, editor))
 
     playback.primeSession(segments, 0)
-    playback.recordSegment(0, createSegmentMeta(0, segments[0], {
-      boundaries: [
-        { offset: 0, at: 0, text: 'First' },
-        { offset: 'First sentence here. '.length, at: 1.2, text: 'Second' },
-      ],
-      wordBoundaries: [
-        { offset: 0, at: 0, text: 'First' },
-        { offset: 6, at: 0.3, text: 'sentence' },
-        { offset: 15, at: 0.6, text: 'here.' },
-        { offset: 21, at: 1.2, text: 'Second' },
-        { offset: 28, at: 1.5, text: 'sentence' },
-        { offset: 37, at: 1.8, text: 'there.' },
-      ],
-      spokenStart: 0,
-      spokenEnd: 2.4,
-      duration: 2.4,
-    }))
+    playback.recordSegment(
+      0,
+      createSegmentMeta(0, segments[0], {
+        boundaries: [
+          { offset: 0, at: 0, text: 'First' },
+          { offset: 'First sentence here. '.length, at: 1.2, text: 'Second' },
+        ],
+        wordBoundaries: [
+          { offset: 0, at: 0, text: 'First' },
+          { offset: 6, at: 0.3, text: 'sentence' },
+          { offset: 15, at: 0.6, text: 'here.' },
+          { offset: 21, at: 1.2, text: 'Second' },
+          { offset: 28, at: 1.5, text: 'sentence' },
+          { offset: 37, at: 1.8, text: 'there.' },
+        ],
+        spokenStart: 0,
+        spokenEnd: 2.4,
+        duration: 2.4,
+      }),
+    )
 
     const finished = playback.playSentence(0, segments[0].indexStart)
     await vi.waitFor(() => expect(playback.isPlaying).toBe(true))
@@ -714,16 +721,19 @@ describe('usePlayback stop', () => {
     const { playback, dispose } = createPlaybackHost(createDeps(content, editor))
 
     playback.primeSession(segments, 0)
-    playback.recordSegment(0, createSegmentMeta(0, segments[0], {
-      boundaries: [
-        { offset: 0, at: 0, text: 'First' },
-        { offset: 'First sentence here. '.length, at: 1.2, text: 'Second' },
-      ],
-      wordBoundaries: [],
-      spokenStart: 0,
-      spokenEnd: 2.4,
-      duration: 2.4,
-    }))
+    playback.recordSegment(
+      0,
+      createSegmentMeta(0, segments[0], {
+        boundaries: [
+          { offset: 0, at: 0, text: 'First' },
+          { offset: 'First sentence here. '.length, at: 1.2, text: 'Second' },
+        ],
+        wordBoundaries: [],
+        spokenStart: 0,
+        spokenEnd: 2.4,
+        duration: 2.4,
+      }),
+    )
 
     vi.mocked(getCachedSynthesis).mockImplementationOnce(async () => ({
       blob: new Blob(['audio'], { type: 'audio/mpeg' }),
@@ -765,14 +775,17 @@ describe('usePlayback stop', () => {
     const { playback, dispose } = createPlaybackHost(createDeps(content, editor))
 
     playback.primeSession(segments, 0)
-    playback.recordSegment(0, createSegmentMeta(0, segments[0], {
-      lang: 'zh',
-      boundaries: [{ offset: 0, at: 0, text: content }],
-      wordBoundaries: [],
-      spokenStart: 0,
-      spokenEnd: 2,
-      duration: 2,
-    }))
+    playback.recordSegment(
+      0,
+      createSegmentMeta(0, segments[0], {
+        lang: 'zh',
+        boundaries: [{ offset: 0, at: 0, text: content }],
+        wordBoundaries: [],
+        spokenStart: 0,
+        spokenEnd: 2,
+        duration: 2,
+      }),
+    )
 
     const finished = playback.playSentence(0, segments[0].indexStart)
     await vi.waitFor(() => expect(playback.isPlaying).toBe(true))
@@ -917,12 +930,15 @@ describe('usePlayback stop', () => {
 
     playback.primeSession(segments, 0, null)
     playback.recordSegment(0, createSegmentMeta(0, segments[0]))
-    playback.recordSegment(1, createSegmentMeta(1, segments[1], {
-      boundaries: SECOND_SEGMENT_BOUNDARIES,
-      wordBoundaries: SECOND_SEGMENT_BOUNDARIES,
-      spokenEnd: 1,
-      duration: 1,
-    }))
+    playback.recordSegment(
+      1,
+      createSegmentMeta(1, segments[1], {
+        boundaries: SECOND_SEGMENT_BOUNDARIES,
+        wordBoundaries: SECOND_SEGMENT_BOUNDARIES,
+        spokenEnd: 1,
+        duration: 1,
+      }),
+    )
 
     playback.syncSelectionStart(null)
     expect(playback.totalDuration).toBeCloseTo(2.5, 5)
@@ -1022,9 +1038,7 @@ describe('usePlayback stop', () => {
     })
 
     it('reports correct totals after a multi-segment completion', async () => {
-      const { playback, dispose } = createPlaybackHost(
-        createDeps('First paragraph here.\n\nSecond paragraph here.'),
-      )
+      const { playback, dispose } = createPlaybackHost(createDeps('First paragraph here.\n\nSecond paragraph here.'))
       // two paragraphs -> two segments, each with a 2.2s spoken span
       const finished = playback.startPlayback()
       await vi.waitFor(() => expect(playback.isPlaying).toBe(true))
@@ -1155,7 +1169,7 @@ describe('usePlayback stop', () => {
       },
       clearSelection: () => {},
       focus: () => {},
-    hasFocus: () => false,
+      hasFocus: () => false,
     }
     const { playback, dispose } = createPlaybackHost(createDeps('First paragraph here.', editor))
     echo = (from, to) => playback.syncSelectionStart({ from, to })
@@ -1180,12 +1194,15 @@ describe('usePlayback stop', () => {
     const segments = splitTtsSegments('First paragraph here.\n\nSecond paragraph here.')
     playback.primeSession(segments, 0)
     playback.recordSegment(0, createSegmentMeta(0, segments[0]))
-    playback.recordSegment(1, createSegmentMeta(1, segments[1], {
-      boundaries: SECOND_SEGMENT_BOUNDARIES,
-      wordBoundaries: SECOND_SEGMENT_BOUNDARIES,
-      spokenEnd: 1,
-      duration: 1,
-    }))
+    playback.recordSegment(
+      1,
+      createSegmentMeta(1, segments[1], {
+        boundaries: SECOND_SEGMENT_BOUNDARIES,
+        wordBoundaries: SECOND_SEGMENT_BOUNDARIES,
+        spokenEnd: 1,
+        duration: 1,
+      }),
+    )
 
     // Before any playback the position sits at the first segment.
     expect(playback.positionSegmentIndex).toBe(0)
@@ -1206,7 +1223,7 @@ describe('usePlayback stop', () => {
   it('warmFromCache surfaces only cached segments without playing', () => {
     const content = 'First paragraph here.\n\nSecond paragraph here.'
     const segments = splitTtsSegments(content)
-    vi.mocked(peekCachedSynthesis).mockImplementation((text) =>
+    vi.mocked(peekCachedSynthesis).mockImplementation(text =>
       text === segments[0].text
         ? {
             blob: new Blob(['audio'], { type: 'audio/mpeg' }),
@@ -1252,7 +1269,7 @@ describe('usePlayback stop', () => {
       hasFocus: () => false,
     }
 
-    vi.mocked(peekCachedSynthesis).mockImplementation((text) => {
+    vi.mocked(peekCachedSynthesis).mockImplementation(text => {
       if (text === fullSegments[0].text) {
         return {
           blob: new Blob(['audio'], { type: 'audio/mpeg' }),
@@ -1333,7 +1350,7 @@ describe('usePlayback stop', () => {
       hasFocus: () => false,
     }
 
-    vi.mocked(peekCachedSynthesis).mockImplementation((text) => {
+    vi.mocked(peekCachedSynthesis).mockImplementation(text => {
       if (text === fullSegments[1].text || text === 'Second paragraph here.') {
         return {
           blob: new Blob(['audio'], { type: 'audio/mpeg' }),
@@ -1769,15 +1786,18 @@ describe('usePlayback voice override during playback', () => {
     const selectedPlayback = host.playback
     const segments = splitTtsSegments(content)
     selectedPlayback.primeSession(segments, 0, selection)
-    selectedPlayback.recordSegment(0, createSegmentMeta(0, segments[0], {
-      text: 'paragraph',
-      boundaries: [{ offset: 0, at: 0, text: 'paragraph' }],
-      wordBoundaries: [{ offset: 0, at: 0, text: 'paragraph' }],
-      baseOffset: selectionStart,
-      spokenStart: 0,
-      spokenEnd: 0.5,
-      duration: 0.5,
-    }))
+    selectedPlayback.recordSegment(
+      0,
+      createSegmentMeta(0, segments[0], {
+        text: 'paragraph',
+        boundaries: [{ offset: 0, at: 0, text: 'paragraph' }],
+        wordBoundaries: [{ offset: 0, at: 0, text: 'paragraph' }],
+        baseOffset: selectionStart,
+        spokenStart: 0,
+        spokenEnd: 0.5,
+        duration: 0.5,
+      }),
+    )
 
     await selectedPlayback.overrideSegmentVoice(0, OVERRIDE_VOICE)
     expect(selectedPlayback.effectiveVoiceEdge('en')).toBe(OVERRIDE_VOICE)
@@ -1865,13 +1885,16 @@ describe('usePlayback voice override during playback', () => {
     const { playback, dispose } = createPlaybackHost(deps)
     const segments = splitTtsSegments(content)
     playback.primeSession(segments, 0)
-    playback.recordSegment(1, createSegmentMeta(1, segments[1], {
-      boundaries: [],
-      wordBoundaries: [],
-      spokenStart: undefined,
-      spokenEnd: undefined,
-      duration: 3,
-    }))
+    playback.recordSegment(
+      1,
+      createSegmentMeta(1, segments[1], {
+        boundaries: [],
+        wordBoundaries: [],
+        spokenStart: undefined,
+        spokenEnd: undefined,
+        duration: 3,
+      }),
+    )
 
     const finished = playback.startPlayback()
     await vi.waitFor(() => expect(playback.segments[1]?.duration).toBe(5))

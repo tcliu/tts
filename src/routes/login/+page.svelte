@@ -29,7 +29,11 @@
   })
 
   const themeOptions = $derived(
-    THEME_MENU_OPTIONS.map(option => ({ value: option.value, label: themeLabels[option.value], icon: THEME_ICONS[option.value] })),
+    THEME_MENU_OPTIONS.map(option => ({
+      value: option.value,
+      label: themeLabels[option.value],
+      icon: THEME_ICONS[option.value],
+    })),
   )
 
   function selectLanguage(value: Locale) {
@@ -57,6 +61,7 @@
     void goto(`${lastDocUrl()}?login=1`)
   })
 </script>
+
 <svelte:head>
   <title>{i18n.t('app.appTitle')}</title>
 </svelte:head>
@@ -138,6 +143,5 @@
       </Button>
     </div>
   </header>
-  <main class="min-h-0 flex-1 overflow-y-auto @container">
-  </main>
+  <main class="@container min-h-0 flex-1 overflow-y-auto"></main>
 </div>

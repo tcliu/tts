@@ -8,9 +8,7 @@ export function splitSentenceRanges(text: string) {
   const sentences: { text: string; start: number; end: number }[] = []
   let last = 0
   const isCjk = isCjkSentenceText(text)
-  const termRe = isCjk
-    ? /(?:[.!?。！？，、,;；:：]+\s*|[—─]{2,}\s*|\s+)/g
-    : /(?:[.!?。！？]+\s*|[—─]{2,}\s*)/g
+  const termRe = isCjk ? /(?:[.!?。！？，、,;；:：]+\s*|[—─]{2,}\s*|\s+)/g : /(?:[.!?。！？]+\s*|[—─]{2,}\s*)/g
   let match: RegExpExecArray | null
   while ((match = termRe.exec(text)) !== null) {
     const end = match.index + match[0].length

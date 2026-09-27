@@ -19,9 +19,11 @@ describe('doc route drawer layout contract', () => {
     expect(pageSource).toContain('dockedDrawerOpen = !dockedDrawerOpen')
     expect(drawerSource).toContain('lg:w-0')
     expect(drawerSource).toContain('lg:pointer-events-none')
-    expect(drawerSource).toContain('aria-hidden={dockedCollapsed ? \'true\' : undefined}')
+    expect(drawerSource).toContain("aria-hidden={dockedCollapsed ? 'true' : undefined}")
     expect(drawerSource).toContain('inert={dockedCollapsed}')
-    expect(drawerSource).toContain('style:transform={dragging || dragOffset !== 0 ? `translateX(${dragOffset}px)` : undefined}')
+    expect(drawerSource).toContain(
+      'style:transform={dragging || dragOffset !== 0 ? `translateX(${dragOffset}px)` : undefined}',
+    )
   })
 
   it('only autofocuses the drawer search in overlay mode', () => {
@@ -34,6 +36,8 @@ describe('doc route drawer layout contract', () => {
     expect(synthesisCacheSource).toContain('function currentScopeSegment(')
     expect(synthesisCacheSource).toContain('const playbackSegment = deps.playback.currentSessionSegment')
     expect(synthesisCacheSource).toContain('function currentScopeInvalidatedByClearedKeys(')
-    expect(synthesisCacheSource).toContain('const shouldReset = keys.length > 0 && currentScopeInvalidatedByClearedKeys(keys)')
+    expect(synthesisCacheSource).toContain(
+      'const shouldReset = keys.length > 0 && currentScopeInvalidatedByClearedKeys(keys)',
+    )
   })
 })

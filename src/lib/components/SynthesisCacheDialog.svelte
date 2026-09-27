@@ -20,14 +20,7 @@
     onBeforePlay?: () => void
   }
 
-  let {
-    entries,
-    loading = false,
-    onCancel,
-    onClearSelected,
-    onClearAll,
-    onBeforePlay,
-  }: Props = $props()
+  let { entries, loading = false, onCancel, onClearSelected, onClearAll, onBeforePlay }: Props = $props()
   const i18n = getI18nContext()
 
   let search = $state('')
@@ -316,21 +309,31 @@
   }
 </script>
 
-<BaseDialog title={i18n.t('cache.detailsTitle')} maxWidth="wide" height="tall" closeLabel={i18n.t('close')} onCancel={onCancel}>
+<BaseDialog title={i18n.t('cache.detailsTitle')} maxWidth="wide" height="tall" closeLabel={i18n.t('close')} {onCancel}>
   <div class="flex min-h-0 flex-1 flex-col gap-1.5">
-    <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/50 p-3">
+    <div
+      class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/50 p-3">
       <div class="min-w-0 flex-1">
         <p class="text-sm font-medium text-slate-100">{i18n.t('cache.label')}</p>
         <p class="mt-0.5 text-xs text-slate-400" aria-live="polite">
           {#if selectedKeys.size === 0}
             {entries.length} {i18n.t('cache.units')} · {formatBytes(totalBytes)}
           {:else}
-            {selectedKeys.size} {i18n.t('cache.selected')} · {entries.length} {i18n.t('cache.units')} · {formatBytes(totalBytes)}
+            {selectedKeys.size}
+            {i18n.t('cache.selected')} · {entries.length}
+            {i18n.t('cache.units')} · {formatBytes(totalBytes)}
           {/if}
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-1.5">
-        <Button variant="outline" accent="cyan" size="sm" ariaPressed={playing} disabled={!hasSelection} ariaLabel={playing ? i18n.t('cache.stopPlayback') : i18n.t('cache.playSelected')} onClick={() => void playSelected()}>
+        <Button
+          variant="outline"
+          accent="cyan"
+          size="sm"
+          ariaPressed={playing}
+          disabled={!hasSelection}
+          ariaLabel={playing ? i18n.t('cache.stopPlayback') : i18n.t('cache.playSelected')}
+          onClick={() => void playSelected()}>
           {#snippet icon()}
             {#if playing}
               <StopIcon className="h-4 w-4" />
@@ -340,13 +343,23 @@
           {/snippet}
           {playing ? i18n.t('stop') : i18n.t('playback.label')}
         </Button>
-        <Button variant="secondary" size="sm" disabled={!hasSelection} ariaLabel={i18n.t('cache.clearSelected')} onClick={() => void clearSelected()}>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={!hasSelection}
+          ariaLabel={i18n.t('cache.clearSelected')}
+          onClick={() => void clearSelected()}>
           {#snippet icon()}
             <DeleteIcon className="h-4 w-4" />
           {/snippet}
           {i18n.t('cache.clear')}
         </Button>
-        <Button variant="secondary" size="sm" disabled={entries.length === 0} ariaLabel={i18n.t('cache.clearAllEntries')} onClick={() => void onClearAll?.()}>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={entries.length === 0}
+          ariaLabel={i18n.t('cache.clearAllEntries')}
+          onClick={() => void onClearAll?.()}>
           {#snippet icon()}
             <DeleteIcon className="h-4 w-4" />
           {/snippet}
@@ -359,7 +372,7 @@
       rows={paginatedEntries}
       rowId={entry => entry.key}
       {columns}
-      loading={loading}
+      {loading}
       emptyMessage={search.trim() ? i18n.t('cache.noMatching') : i18n.t('cache.none')}
       bind:searchValue={search}
       searchAriaLabel={i18n.t('cache.search')}
@@ -372,12 +385,12 @@
       someSelected={someVisibleSelected}
       selectAllAriaLabel={i18n.t('cache.selectAll')}
       rowSelectAriaLabel={() => i18n.t('cache.select')}
-      total={total}
-      pageSize={pageSize}
+      {total}
+      {pageSize}
       currentPage={page}
       onPageChange={handlePageChange}
       onPageSizeChange={handlePageSizeChange}
-      bind:sortKey={sortKey}
+      bind:sortKey
       bind:sortDirection={sortDir}
       onSort={handleSort}
       sortAriaLabel={(col, dir) => i18n.t(dir === 'asc' ? 'table.sortAsc' : 'table.sortDesc', { name: col.header })}
@@ -406,7 +419,7 @@
 {/snippet}
 
 {#snippet textCell(entry: SynthesisCacheEntry)}
-  <div class="whitespace-pre-wrap break-words text-slate-200">{snippet(entry.text)}</div>
+  <div class="break-words whitespace-pre-wrap text-slate-200">{snippet(entry.text)}</div>
 {/snippet}
 
 {#snippet sizeCell(entry: SynthesisCacheEntry)}

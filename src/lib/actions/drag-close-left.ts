@@ -12,10 +12,7 @@ const DISMISS_WIDTH_RATIO = 0.3
 const FAST_SWIPE_VELOCITY_PX_PER_MS = 0.5
 const FAST_SWIPE_MIN_DISTANCE_PX = 40
 
-export function dragCloseLeft(
-  element: HTMLElement,
-  options: DragCloseLeftOptions,
-): ActionReturn<DragCloseLeftOptions> {
+export function dragCloseLeft(element: HTMLElement, options: DragCloseLeftOptions): ActionReturn<DragCloseLeftOptions> {
   let current = options
   let startX: number | null = null
   let startY: number | null = null

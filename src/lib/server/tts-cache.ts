@@ -77,7 +77,9 @@ export function hashedSynthesisCacheKey(text: string, voice: string, rate: numbe
   // buildSynthesisCacheKey is canonical at 1×; legacy rate-keyed files
   // (hash of [text,voice,rate≠1]) are orphaned and age out via TTL/size
   // prune below without eager migration.
-  return createHash('sha256').update(buildSynthesisCacheKey(text, voice, rate)).digest('hex')
+  return createHash('sha256')
+    .update(buildSynthesisCacheKey(text, voice, rate))
+    .digest('hex')
 }
 
 export function synthesisCacheKey(text: string, voice: string, rate: number): string {
@@ -123,7 +125,8 @@ export async function getCachedSynthesis(key: string): Promise<CachedSynthesisRe
     const normalized: CachedSynthesis = {
       audio: v.audio as string,
       boundaries: (v.boundaries as TtsBoundary[]) ?? [],
-      wordBoundaries: (v.wordBoundaries as TtsBoundary[] | undefined) ?? (v.word_boundaries as TtsBoundary[] | undefined),
+      wordBoundaries:
+        (v.wordBoundaries as TtsBoundary[] | undefined) ?? (v.word_boundaries as TtsBoundary[] | undefined),
       spokenStart: (v.spokenStart as number | undefined) ?? (v.spoken_start as number | undefined),
       spokenEnd: (v.spokenEnd as number | undefined) ?? (v.spoken_end as number | undefined),
       text: typeof v.text === 'string' ? v.text : undefined,
@@ -136,8 +139,7 @@ export async function getCachedSynthesis(key: string): Promise<CachedSynthesisRe
     }
     // Envelopes written before etags existed lack one; derive it on read so
     // the cached audio keeps serving instead of forcing re-synthesis.
-    const etag =
-      typeof envelope.etag === 'string' && envelope.etag ? envelope.etag : synthesisEtag(envelope.value)
+    const etag = typeof envelope.etag === 'string' && envelope.etag ? envelope.etag : synthesisEtag(envelope.value)
     return { value: envelope.value, etag }
   } catch (error) {
     // Corrupt envelope content: drop it so it is not re-read and re-parsed on
@@ -238,9 +240,7 @@ export async function pruneCache(): Promise<void> {
 // form. The wildcard matches any current representation.
 export function matchesIfNoneMatch(header: string, etag: string): boolean {
   if (header.trim() === '*') return true
-  return header
-    .split(',')
-    .some(candidate => candidate.trim().replace(/^W\//, '').replaceAll('"', '') === etag)
+  return header.split(',').some(candidate => candidate.trim().replace(/^W\//, '').replaceAll('"', '') === etag)
 }
 
 export interface ServerCacheEntry {
@@ -304,7 +304,13 @@ async function readAllCacheMetas(): Promise<CacheFileMeta[]> {
     }
     const meta = await readEnvelopeMeta(full)
     if (!meta) continue
-    metas.push({ key: file.slice(0, -'.json'.length), savedAt: meta.savedAt, text: meta.text, voice: meta.voice, bytes: size })
+    metas.push({
+      key: file.slice(0, -'.json'.length),
+      savedAt: meta.savedAt,
+      text: meta.text,
+      voice: meta.voice,
+      bytes: size,
+    })
   }
   return metas
 }
@@ -328,9 +334,7 @@ export async function loadServerCacheOverview(): Promise<ServerCacheOverview> {
   const ttl = cacheTtlMs()
   const now = Date.now()
   const metas = await readAllCacheMetas()
-  const entries = metas
-    .filter(meta => now - meta.savedAt <= ttl)
-    .sort((a, b) => b.savedAt - a.savedAt)
+  const entries = metas.filter(meta => now - meta.savedAt <= ttl).sort((a, b) => b.savedAt - a.savedAt)
   return {
     stats: { entries: metas.length, bytes: metas.reduce((total, meta) => total + meta.bytes, 0) },
     entries,

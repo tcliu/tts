@@ -32,7 +32,11 @@ describe('usePlaybackSlider', () => {
   })
 
   it('shows the full duration when playback has ended', () => {
-    const slider = createSlider({ getTotalDuration: () => 100, getTotalElapsed: () => 60, getIsPlaybackEnded: () => true })
+    const slider = createSlider({
+      getTotalDuration: () => 100,
+      getTotalElapsed: () => 60,
+      getIsPlaybackEnded: () => true,
+    })
     expect(slider.displayValue).toBe(100)
   })
 

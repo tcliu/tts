@@ -32,7 +32,9 @@ export function buildSortedRows(segmentMetaMap: Record<number, SegmentMeta>): Me
   const result: MetadataRow[] = []
   const cumulativeBySegment = new Map<number, number>()
   let cumulative = 0
-  const indices = Object.keys(segmentMetaMap).map(Number).sort((a, b) => a - b)
+  const indices = Object.keys(segmentMetaMap)
+    .map(Number)
+    .sort((a, b) => a - b)
   for (const i of indices) {
     const meta = segmentMetaMap[i]
     if (!meta) continue
@@ -72,7 +74,8 @@ export function buildSortedRows(segmentMetaMap: Record<number, SegmentMeta>): Me
       const mergedBoundaries = mergeBracketBoundaries(meta.boundaries)
       mergedBoundaries.forEach((boundary, boundaryIndex) => {
         const range =
-          meta.ranges.find(r => boundary.offset >= r.start && boundary.offset < r.end) ?? meta.ranges[meta.ranges.length - 1]
+          meta.ranges.find(r => boundary.offset >= r.start && boundary.offset < r.end) ??
+          meta.ranges[meta.ranges.length - 1]
         const text = boundary.text ?? (range ? meta.text.slice(range.start, range.end) : '')
         result.push({
           segmentIndex: meta.index,
@@ -110,9 +113,7 @@ export function buildSortedRows(segmentMetaMap: Record<number, SegmentMeta>): Me
       const sentenceStartRel = row.offset - meta.baseOffset
       const next = rows[idx + 1]
       const sentenceEndRel = next ? next.offset - meta.baseOffset : meta.text.length
-      const filtered = sortedWords.filter(
-        wb => wb.offset >= sentenceStartRel && wb.offset < sentenceEndRel,
-      )
+      const filtered = sortedWords.filter(wb => wb.offset >= sentenceStartRel && wb.offset < sentenceEndRel)
       const words: MetadataWord[] = filtered.map((wb, wordIdx) => ({
         segmentIndex: meta.index,
         sentenceIndex: row.sentenceIndex,

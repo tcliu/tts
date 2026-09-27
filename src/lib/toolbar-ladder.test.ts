@@ -56,7 +56,10 @@ describe('toolbar ladder derivation', () => {
         } else {
           expect(menu, `band ${band.name}`).toEqual([])
         }
-        expect(menu.every(action => !seen.has(action)), `band ${band.name}`).toBe(true)
+        expect(
+          menu.every(action => !seen.has(action)),
+          `band ${band.name}`,
+        ).toBe(true)
         for (const action of ALL[mode]) {
           if (!menu.includes(action)) seen.add(action)
         }
@@ -115,9 +118,7 @@ describe('toolbar ladder reveal/band pairing', () => {
         const current = new Set(menuFor(band.name, mode))
         for (const action of ALL[mode]) {
           if (!current.has(action) && previous.has(action)) {
-            expect(revealVariants(revealClass(action, mode)), `${action} (${mode})`).toEqual([
-              bounds[i],
-            ])
+            expect(revealVariants(revealClass(action, mode)), `${action} (${mode})`).toEqual([bounds[i]])
           }
         }
         previous = current
@@ -161,7 +162,9 @@ describe('toolbar ladder tailwind contract', () => {
   })
 
   it('declares every reveal and menu class as a source literal', () => {
-    const literals = collectLiterals(REVEAL_CLASS).concat(TOOLBAR_BANDS.map(band => band.menuClass)).filter(Boolean)
+    const literals = collectLiterals(REVEAL_CLASS)
+      .concat(TOOLBAR_BANDS.map(band => band.menuClass))
+      .filter(Boolean)
     expect(literals.length).toBeGreaterThanOrEqual(TOOLBAR_BANDS.length)
     for (const literal of literals) {
       expect(module, `literal not found in toolbar-ladder.ts: ${literal}`).toContain(literal)

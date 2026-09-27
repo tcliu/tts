@@ -316,8 +316,10 @@
         {#if selectedKeys.size === 0}
           {cacheState.stats?.entries ?? 0} {i18n.t('cache.units')} · {formatBytes(cacheState.stats?.bytes ?? 0)}
         {:else}
-          {selectedKeys.size} {i18n.t('cache.selected')} ·
-          {cacheState.stats?.entries ?? 0} {i18n.t('cache.units')} · {formatBytes(cacheState.stats?.bytes ?? 0)}
+          {selectedKeys.size}
+          {i18n.t('cache.selected')} ·
+          {cacheState.stats?.entries ?? 0}
+          {i18n.t('cache.units')} · {formatBytes(cacheState.stats?.bytes ?? 0)}
         {/if}
       </p>
     </div>
@@ -383,12 +385,12 @@
     someSelected={someVisibleSelected}
     selectAllAriaLabel={i18n.t('cache.selectAll')}
     rowSelectAriaLabel={() => i18n.t('cache.select')}
-    total={total}
-    pageSize={pageSize}
+    {total}
+    {pageSize}
     currentPage={page}
     onPageChange={handlePageChange}
     onPageSizeChange={handlePageSizeChange}
-    bind:sortKey={sortKey}
+    bind:sortKey
     bind:sortDirection={sortDir}
     onSort={handleSort}
     sortAriaLabel={(col, dir) => i18n.t(dir === 'asc' ? 'table.sortAsc' : 'table.sortDesc', { name: col.header })}
@@ -406,7 +408,7 @@
 
 {#snippet textCell(entry: AdminServerCacheEntry)}
   {#if entry.text}
-    <div class="whitespace-pre-wrap break-words text-slate-200">{entry.text.slice(0, 200)}</div>
+    <div class="break-words whitespace-pre-wrap text-slate-200">{entry.text.slice(0, 200)}</div>
   {:else}
     <div class="truncate font-mono text-xs text-slate-400" title={entry.key}>{entry.key}</div>
   {/if}

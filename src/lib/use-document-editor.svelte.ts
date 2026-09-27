@@ -59,13 +59,12 @@ export function useDocumentEditor(deps: DocumentEditorDeps) {
   // their inline title, and a clean doc not yet on the server while sync is
   // on (Save pushes the browser-only copy to the DB).
   const needsServerPush = $derived(
-    currentDocId !== null &&
-      !isDirty &&
-      documents.isSyncEnabled === true &&
-      !documents.isSynced(currentDocId),
+    currentDocId !== null && !isDirty && documents.isSyncEnabled === true && !documents.isSynced(currentDocId),
   )
   const saveDisabled = $derived(!settings.canPlay || (currentDocId !== null && !isDirty && !needsServerPush))
-  const currentDocName = $derived(currentDocId ? (documents.findById(currentDocId)?.name ?? '') : draftName.trim() || nextAvailableDraftName())
+  const currentDocName = $derived(
+    currentDocId ? (documents.findById(currentDocId)?.name ?? '') : draftName.trim() || nextAvailableDraftName(),
+  )
   const deleteTargetName = $derived(deleteTargetId ? (documents.findById(deleteTargetId)?.name ?? '') : '')
 
   function nextAvailableDraftName(): string {
@@ -80,12 +79,7 @@ export function useDocumentEditor(deps: DocumentEditorDeps) {
     baselineContent = settings.content
   }
 
-  function gateNavigation(
-    kind: DiscardKind,
-    id: string | null,
-    file: File | null,
-    needsDiscard: boolean,
-  ): boolean {
+  function gateNavigation(kind: DiscardKind, id: string | null, file: File | null, needsDiscard: boolean): boolean {
     const action: PendingAction = { kind, id, file }
     if (deps.isPlaybackActive?.()) {
       pendingAction = action

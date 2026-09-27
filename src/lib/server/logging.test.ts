@@ -87,9 +87,7 @@ describe('logAccess', () => {
     })
     logAccess({ event, action: 'tts_synthesize_start' })
     expect(logged).toHaveLength(2)
-    expect(logged[0]).toMatch(
-      /ERROR ip=unknown action=client_ip_resolve_error error="unavailable" source="none"$/,
-    )
+    expect(logged[0]).toMatch(/ERROR ip=unknown action=client_ip_resolve_error error="unavailable" source="none"$/)
     expect(logged[1]).toMatch(/INFO ip=unknown action=tts_synthesize_start$/)
   })
 })

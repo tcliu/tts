@@ -109,9 +109,7 @@ interface SynthesisRequest {
   etag?: string
 }
 
-type SynthesisResponse =
-  | { notModified: true }
-  | { notModified: false; segment: SynthesizedSegment }
+type SynthesisResponse = { notModified: true } | { notModified: false; segment: SynthesizedSegment }
 
 async function requestSynthesis({
   textToSpeak,
@@ -182,10 +180,7 @@ async function requestSynthesis({
   return { notModified: false, segment }
 }
 
-export function peekCachedSynthesis(
-  textToSpeak: string,
-  voiceId: string,
-): SynthesizedSegment | null {
+export function peekCachedSynthesis(textToSpeak: string, voiceId: string): SynthesizedSegment | null {
   const trimmed = textToSpeak.trim()
   const cacheKey = synthesisCacheKey(trimmed, voiceId, CANONICAL_SYNTHESIS_RATE)
   const cached = synthesisCache.get(cacheKey)

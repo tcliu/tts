@@ -136,19 +136,22 @@
     {/if}
 
     <div class={embedded ? '' : 'mt-4'}>
-      <div class="mb-4 flex rounded-lg border border-slate-700 p-0.5" role="group" aria-label={i18n.t('auth.accountOptions')}>
+      <div
+        class="mb-4 flex rounded-lg border border-slate-700 p-0.5"
+        role="group"
+        aria-label={i18n.t('auth.accountOptions')}>
         <button
           type="button"
           aria-pressed={mode === 'signin'}
           onclick={() => switchMode('signin')}
-          class={`flex-1 rounded-md px-3 py-1.5 text-sm font-semibold outline-none transition ${mode === 'signin' ? 'bg-slate-800 text-slate-100' : 'text-slate-400 hover:text-slate-200 focus:text-slate-200'}`}>
+          class={`flex-1 rounded-md px-3 py-1.5 text-sm font-semibold transition outline-none ${mode === 'signin' ? 'bg-slate-800 text-slate-100' : 'text-slate-400 hover:text-slate-200 focus:text-slate-200'}`}>
           {i18n.t('auth.login')}
         </button>
         <button
           type="button"
           aria-pressed={mode === 'register'}
           onclick={() => switchMode('register')}
-          class={`flex-1 rounded-md px-3 py-1.5 text-sm font-semibold outline-none transition ${mode === 'register' ? 'bg-slate-800 text-slate-100' : 'text-slate-400 hover:text-slate-200 focus:text-slate-200'}`}>
+          class={`flex-1 rounded-md px-3 py-1.5 text-sm font-semibold transition outline-none ${mode === 'register' ? 'bg-slate-800 text-slate-100' : 'text-slate-400 hover:text-slate-200 focus:text-slate-200'}`}>
           {i18n.t('auth.createAccount.title')}
         </button>
       </div>
@@ -169,7 +172,7 @@
               type="text"
               autocomplete="username"
               disabled={pending}
-              class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-cyan-500 disabled:opacity-40" />
+              class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 transition outline-none focus:border-cyan-500 disabled:opacity-40" />
           </label>
           <label class="flex flex-col gap-1.5">
             <span class="text-sm font-medium text-slate-200">{i18n.t('auth.password')}</span>
@@ -179,7 +182,7 @@
             <p class="text-sm text-rose-400" role="alert">{error}</p>
           {/if}
           <Checkbox bind:checked={rememberMe} name="rememberMe" label={i18n.t('auth.rememberMe')} disabled={pending} />
-          <Button variant="primary" accent="cyan" type="submit" pending={pending} className="w-full">
+          <Button variant="primary" accent="cyan" type="submit" {pending} className="w-full">
             {i18n.t('auth.continue')}
           </Button>
         </form>
@@ -199,7 +202,7 @@
               type="text"
               autocomplete="username"
               disabled={pending}
-              class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-cyan-500 disabled:opacity-40" />
+              class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 transition outline-none focus:border-cyan-500 disabled:opacity-40" />
           </label>
           <label class="flex flex-col gap-1.5">
             <span class="text-sm font-medium text-slate-200">{i18n.t('auth.email')}</span>
@@ -208,7 +211,7 @@
               type="email"
               autocomplete="email"
               disabled={pending}
-              class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-cyan-500 disabled:opacity-40" />
+              class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 transition outline-none focus:border-cyan-500 disabled:opacity-40" />
           </label>
           <label class="flex flex-col gap-1.5">
             <span class="text-sm font-medium text-slate-200">{i18n.t('auth.password')}</span>
@@ -217,7 +220,7 @@
           {#if error}
             <p class="text-sm text-rose-400" role="alert">{error}</p>
           {/if}
-          <Button variant="primary" accent="cyan" type="submit" pending={pending} className="w-full">
+          <Button variant="primary" accent="cyan" type="submit" {pending} className="w-full">
             {i18n.t('auth.continue')}
           </Button>
         </form>

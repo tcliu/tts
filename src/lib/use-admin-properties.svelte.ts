@@ -53,7 +53,6 @@ export function useAdminProperties(onSignedOut: () => void) {
     return { ok: true, value: parsed }
   }
 
-
   async function load(): Promise<boolean> {
     try {
       const loaded = await fetchAdminProperties()

@@ -3,7 +3,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 vi.mock('$app/environment', () => ({ browser: true }))
 vi.mock('$app/paths', () => ({ base: '' }))
 
-import { buildDocUrl, lastDocUrl, parseDocId, pushDocHistory, readLastDocId, rememberDocId, replaceDocHistory } from './document-history'
+import {
+  buildDocUrl,
+  lastDocUrl,
+  parseDocId,
+  pushDocHistory,
+  readLastDocId,
+  rememberDocId,
+  replaceDocHistory,
+} from './document-history'
 
 describe('document-history', () => {
   afterEach(() => {

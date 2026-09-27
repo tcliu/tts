@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  mergeBracketBoundaries,
-  mergeBracketRanges,
-  shouldUseRangeRows,
-} from './bracket-merge'
+import { mergeBracketBoundaries, mergeBracketRanges, shouldUseRangeRows } from './bracket-merge'
 
 describe('mergeBracketRanges', () => {
   it('merges an opening bracket with the following range', () => {
@@ -43,9 +39,7 @@ describe('mergeBracketBoundaries', () => {
       { offset: 1, at: 0.5, text: '你好' },
     ]
     // Opening bracket is consumed into the next boundary, so only one remains.
-    expect(mergeBracketBoundaries(boundaries)).toEqual([
-      { offset: 0, at: 0, duration: undefined, text: '（你好' },
-    ])
+    expect(mergeBracketBoundaries(boundaries)).toEqual([{ offset: 0, at: 0, duration: undefined, text: '（你好' }])
   })
 
   it('appends a closing bracket to the previous boundary text', () => {
@@ -61,11 +55,27 @@ describe('mergeBracketBoundaries', () => {
 
 describe('shouldUseRangeRows', () => {
   it('is true when boundaries under-count ranges', () => {
-    expect(shouldUseRangeRows({ boundaries: [{ offset: 0, at: 0, text: 'x' }], ranges: [{ start: 0, end: 1, lang: 'zh' }, { start: 1, end: 2, lang: 'zh' }] })).toBe(true)
+    expect(
+      shouldUseRangeRows({
+        boundaries: [{ offset: 0, at: 0, text: 'x' }],
+        ranges: [
+          { start: 0, end: 1, lang: 'zh' },
+          { start: 1, end: 2, lang: 'zh' },
+        ],
+      }),
+    ).toBe(true)
   })
 
   it('is false when boundaries and ranges align', () => {
-    expect(shouldUseRangeRows({ boundaries: [{ offset: 0, at: 0, text: 'x' }, { offset: 2, at: 1, text: 'y' }], ranges: [{ start: 0, end: 1, lang: 'zh' }] })).toBe(false)
+    expect(
+      shouldUseRangeRows({
+        boundaries: [
+          { offset: 0, at: 0, text: 'x' },
+          { offset: 2, at: 1, text: 'y' },
+        ],
+        ranges: [{ start: 0, end: 1, lang: 'zh' }],
+      }),
+    ).toBe(false)
   })
 
   it('is false with no boundaries', () => {

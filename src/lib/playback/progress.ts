@@ -6,11 +6,7 @@ export function segmentDurationAt(metaMap: Record<number, SegmentMeta>, index: n
   return getSegmentDuration(metaMap[index])
 }
 
-export function scaledDurationAt(
-  metaMap: Record<number, SegmentMeta>,
-  effectiveSpeed: number,
-  index: number,
-): number {
+export function scaledDurationAt(metaMap: Record<number, SegmentMeta>, effectiveSpeed: number, index: number): number {
   const base = segmentDurationAt(metaMap, index)
   if (base === 0) return 0
   const meta = metaMap[index]

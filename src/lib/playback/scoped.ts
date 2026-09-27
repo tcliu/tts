@@ -80,7 +80,10 @@ export interface EditorScopedDeps {
     content: string
     resumeSelection: { from: number; to: number }
   }) => void
-  sessionMatchesEditor: (editor: { getSelectionRange: () => { from: number; to: number } | null }, content: string) => boolean
+  sessionMatchesEditor: (
+    editor: { getSelectionRange: () => { from: number; to: number } | null },
+    content: string,
+  ) => boolean
 }
 
 /**
@@ -107,10 +110,13 @@ export interface ScopedLifecycle {
     clearActiveInfo?: boolean
     updateSynthesizedCount?: boolean
   }) => void
-  failPlaybackRun: (error: unknown, opts?: {
-    clearActiveInfo?: boolean
-    clearHighlight?: boolean
-  }) => void
+  failPlaybackRun: (
+    error: unknown,
+    opts?: {
+      clearActiveInfo?: boolean
+      clearHighlight?: boolean
+    },
+  ) => void
   runPlayback: (
     segments: ReturnType<typeof splitTtsSegments>,
     offset: number,
@@ -238,7 +244,10 @@ export function createScopedPlayback(deps: ScopedDeps) {
     const sess = session.getSession()
     if (
       editorRef &&
-      editor.sessionMatchesEditor(editorRef as { getSelectionRange: () => { from: number; to: number } | null }, text) &&
+      editor.sessionMatchesEditor(
+        editorRef as { getSelectionRange: () => { from: number; to: number } | null },
+        text,
+      ) &&
       sess.selectionScoped
     ) {
       if (sess.segments.length === 1) {
@@ -384,7 +393,13 @@ export function createScopedPlayback(deps: ScopedDeps) {
     control.setPlaybackElapsed(0)
     control.setPlaybackDuration(0)
     try {
-      const synth = await getCachedSynthesis(scoped.text, voice.edge, content.getEffectiveSpeed(), controller.abort.signal, content.getCacheScopeId())
+      const synth = await getCachedSynthesis(
+        scoped.text,
+        voice.edge,
+        content.getEffectiveSpeed(),
+        controller.abort.signal,
+        content.getCacheScopeId(),
+      )
       if (controller.cancelled) return
       const duration = await readAudioDuration(synth.blob, controller.abort.signal)
       if (controller.cancelled) return

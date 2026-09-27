@@ -72,12 +72,13 @@
   triggerClass="p-2 before:absolute before:-inset-1.5 before:content-['']"
   panelClass="w-44"
   itemDisabled={actionDisabled}
-  itemClass={itemClass}>
+  {itemClass}>
   {#snippet icon()}
     <KebabIcon className="h-4 w-4" />
   {/snippet}
   {#snippet item(action: PanelAction, state: MenuItemState)}
-    <span class={`h-4 w-4 shrink-0 ${state.disabled ? 'text-slate-600' : 'text-slate-500'} [&_svg]:h-full [&_svg]:w-full`}>
+    <span
+      class={`h-4 w-4 shrink-0 ${state.disabled ? 'text-slate-600' : 'text-slate-500'} [&_svg]:h-full [&_svg]:w-full`}>
       {#if action === 'play'}
         {#if isPlaying}
           <StopIcon />

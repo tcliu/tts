@@ -163,18 +163,26 @@
   })
 
   const themeOptions = $derived(
-    THEME_MENU_OPTIONS.map(option => ({ value: option.value, label: themeLabels[option.value], icon: THEME_ICONS[option.value] })),
+    THEME_MENU_OPTIONS.map(option => ({
+      value: option.value,
+      label: themeLabels[option.value],
+      icon: THEME_ICONS[option.value],
+    })),
   )
 
   const chipLangOptions = $derived(buildChipLangOptions(settings.locale))
   const chipLocaleOptions = $derived(buildChipLocaleOptions(playback.positionLanguageCode))
-  const chipGenderOptions = $derived(buildChipGenderOptions(playback.positionLanguageCode, playback.positionVoiceLocale))
+  const chipGenderOptions = $derived(
+    buildChipGenderOptions(playback.positionLanguageCode, playback.positionVoiceLocale),
+  )
   const writtenLabel = $derived(buildWrittenLabel(settings.locale, playback.positionLanguageCode))
   const voiceChipOptions = $derived(buildVoiceChipOptions(playback.positionLanguageCode, playback.positionVoiceLocale))
   const chipVoiceOptions = $derived(buildChipVoiceOptions(voiceChipOptions))
   const activeChipVoiceEdge = $derived(playback.positionVoiceEdge)
 
-  function handleSpeedChipSelect(value: string) { playback.setPlaybackSpeed(Number(value)) }
+  function handleSpeedChipSelect(value: string) {
+    playback.setPlaybackSpeed(Number(value))
+  }
 
   const statusMessage = $derived(
     editor.uploadNotice === 'uploaded'
@@ -247,7 +255,9 @@
     getPlayback: () => playback,
     getEditor: () => editor,
     getShowMetadata: () => showMetadata,
-    setShowMetadata: (v: boolean) => { showMetadata = v },
+    setShowMetadata: (v: boolean) => {
+      showMetadata = v
+    },
   })
 
   async function handleFileChange() {
@@ -376,7 +386,11 @@
       loginOpen = true
       const url = new URL(window.location.href)
       url.searchParams.delete('login')
-      window.history.replaceState(window.history.state, '', url.pathname + (url.search ? `?${url.searchParams}` : '') + url.hash)
+      window.history.replaceState(
+        window.history.state,
+        '',
+        url.pathname + (url.search ? `?${url.searchParams}` : '') + url.hash,
+      )
     }
     // Restore the document referenced by the URL (deep link / reload); this
     // also settles the history baseline before any user navigation.
@@ -496,7 +510,9 @@
     {/if}
   {/snippet}
 
-  <header bind:this={headerRef} class="flex flex-none items-center justify-between gap-4 border-b border-slate-800 px-3 py-3 sm:px-4">
+  <header
+    bind:this={headerRef}
+    class="flex flex-none items-center justify-between gap-4 border-b border-slate-800 px-3 py-3 sm:px-4">
     <div class="flex items-center gap-2">
       <Button
         bind:buttonEl={drawerButtonRef}
@@ -578,12 +594,26 @@
           <span>{option.label}</span>
         {/snippet}
       </Menu>
-      <Button variant="secondary" size="sm" ariaLabel={i18n.t('app.settings')} tooltip={i18n.t('app.settings')} onClick={() => (settingsOpen = true)}>
+      <Button
+        variant="secondary"
+        size="sm"
+        ariaLabel={i18n.t('app.settings')}
+        tooltip={i18n.t('app.settings')}
+        onClick={() => (settingsOpen = true)}>
         {#snippet icon()}
           <SettingsIcon className="h-4 w-4" />
         {/snippet}
       </Button>
-      <Button variant="secondary" size="sm" ariaLabel={adminPresence.isAdmin ? i18n.t('admin.title') : (data?.user ? data.user.username : i18n.t('auth.login'))} tooltip={adminPresence.isAdmin ? i18n.t('admin.title') : (data?.user ? data.user.username : i18n.t('auth.login'))} onClick={handleProfileClick}>
+      <Button
+        variant="secondary"
+        size="sm"
+        ariaLabel={adminPresence.isAdmin
+          ? i18n.t('admin.title')
+          : data?.user
+            ? data.user.username
+            : i18n.t('auth.login')}
+        tooltip={adminPresence.isAdmin ? i18n.t('admin.title') : data?.user ? data.user.username : i18n.t('auth.login')}
+        onClick={handleProfileClick}>
         {#snippet icon()}
           <ProfileIcon className="h-4 w-4" />
         {/snippet}
@@ -599,153 +629,155 @@
       bind:panelRef={drawerPanelRef}
       bind:inputRef={drawerSearchRef}
       isOpen={drawerVisible}
-      isDocked={isDocked}
+      {isDocked}
       syncError={documents.syncError}
       onNew={editor.requestNewDocument}
       onOpen={editor.requestOpenDocument}
       onClose={dismissDrawerAndFocusTrigger} />
 
     <main class="flex min-w-0 flex-1 flex-col gap-2 px-3 py-2 sm:px-4 sm:py-2">
-      <div class="flex flex-none min-w-0 items-center">
+      <div class="flex min-w-0 flex-none items-center">
         <EditableText text={editor.currentDocName} onChange={editor.renameDocument} size="lg" maxWidth={480} />
       </div>
-      <section aria-label={i18n.t('playback.controls')} class="@container flex flex-none flex-wrap items-center gap-1.5">
-      <span class={REVEAL_CLASS.play}>
-        <Button
-          variant="outline"
-          accent="cyan"
-          size="sm"
-          ariaPressed={playback.isPlaying}
-          disabled={playback.voiceSwitching || (playback.isPlaying ? false : !settings.canPlay)}
-          ariaLabel={playback.isPlaying ? i18n.t('stop') : i18n.t('playback.label')}
-          onClick={playback.isPlaying ? playback.stopPlayback : playback.startPlayback}>
-          {#snippet icon()}
-            {#if playback.isPlaying}
-              <StopIcon className="h-4 w-4" />
-            {:else}
-              <SpeakerIcon className="h-4 w-4" />
-            {/if}
-          {/snippet}
-          {playback.isPlaying ? i18n.t('stop') : i18n.t('playback.label')}
-        </Button>
-      </span>
+      <section
+        aria-label={i18n.t('playback.controls')}
+        class="@container flex flex-none flex-wrap items-center gap-1.5">
+        <span class={REVEAL_CLASS.play}>
+          <Button
+            variant="outline"
+            accent="cyan"
+            size="sm"
+            ariaPressed={playback.isPlaying}
+            disabled={playback.voiceSwitching || (playback.isPlaying ? false : !settings.canPlay)}
+            ariaLabel={playback.isPlaying ? i18n.t('stop') : i18n.t('playback.label')}
+            onClick={playback.isPlaying ? playback.stopPlayback : playback.startPlayback}>
+            {#snippet icon()}
+              {#if playback.isPlaying}
+                <StopIcon className="h-4 w-4" />
+              {:else}
+                <SpeakerIcon className="h-4 w-4" />
+              {/if}
+            {/snippet}
+            {playback.isPlaying ? i18n.t('stop') : i18n.t('playback.label')}
+          </Button>
+        </span>
 
-      <span class={REVEAL_CLASS.reset}>
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={editor.currentDocId ? !editor.isDirty : !settings.canPlay}
-          ariaLabel={i18n.t('documents.reset')}
-          onClick={editor.resetEditor}>
-          {#snippet icon()}
-            <RefreshIcon className="h-4 w-4" />
-          {/snippet}
-          {i18n.t('documents.reset')}
-        </Button>
-      </span>
-
-      <span class={REVEAL_CLASS.save}>
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={editor.saveDisabled}
-          ariaLabel={i18n.t('documents.save')}
-          onClick={editor.saveDocument}>
-          {#snippet icon()}
-            <SaveIcon className="h-4 w-4" />
-          {/snippet}
-          {i18n.t('documents.save')}
-        </Button>
-      </span>
-
-      <span class={REVEAL_CLASS.copy}>
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={!settings.canPlay}
-          ariaLabel={i18n.t('documents.copy')}
-          onClick={() => void editor.copyEditorContent()}
-          icon={copyIcon}>
-          {i18n.t('documents.copy')}
-        </Button>
-      </span>
-
-      {#if editor.currentDocId}
-        <span class={REVEAL_CLASS.delete}>
+        <span class={REVEAL_CLASS.reset}>
           <Button
             variant="secondary"
             size="sm"
-            ariaLabel={i18n.t('documents.delete')}
-            onClick={() => {
-              if (editor.currentDocId) {
-                editor.requestDeleteDocument(editor.currentDocId)
-              }
-            }}>
+            disabled={editor.currentDocId ? !editor.isDirty : !settings.canPlay}
+            ariaLabel={i18n.t('documents.reset')}
+            onClick={editor.resetEditor}>
             {#snippet icon()}
-              <DeleteIcon className="h-4 w-4" />
+              <RefreshIcon className="h-4 w-4" />
             {/snippet}
-            {i18n.t('documents.delete')}
+            {i18n.t('documents.reset')}
           </Button>
         </span>
-      {/if}
 
-      <span class={toolbarMode === 'doc' ? REVEAL_CLASS.info.doc : REVEAL_CLASS.info.fresh}>
-        <Button
-          variant="secondary"
-          size="sm"
-          ariaPressed={showMetadata}
-          disabled={!settings.canPlay}
-          ariaLabel={i18n.t('info.label')}
-          onClick={() => (showMetadata = !showMetadata)}>
-          {#snippet icon()}
-            <InfoIcon className="h-4 w-4" />
-          {/snippet}
-          {i18n.t('info.label')}
-        </Button>
-      </span>
-
-      {#if editor.currentDocId}
-        <span class={REVEAL_CLASS.clone}>
+        <span class={REVEAL_CLASS.save}>
           <Button
             variant="secondary"
             size="sm"
-            ariaLabel={i18n.t('documents.clone')}
-            onClick={editor.requestCloneDocument}>
+            disabled={editor.saveDisabled}
+            ariaLabel={i18n.t('documents.save')}
+            onClick={editor.saveDocument}>
             {#snippet icon()}
-              <DocumentIcon className="h-4 w-4" />
+              <SaveIcon className="h-4 w-4" />
             {/snippet}
-            {i18n.t('documents.clone')}
+            {i18n.t('documents.save')}
           </Button>
         </span>
-      {/if}
 
-      <span
-        role="presentation"
-        class={`rounded-md hidden ${toolbarMode === 'doc' ? REVEAL_CLASS.upload.doc : REVEAL_CLASS.upload.fresh} ${uploadDragActive ? 'ring-2 ring-cyan-500' : ''}`}
-        ondragover={handleUploadDragOver}
-        ondragleave={handleUploadDragLeave}
-        ondrop={handleUploadDrop}>
-        <Button variant="secondary" size="sm" ariaLabel={i18n.t('upload.label')} onClick={editor.requestUpload}>
-          {#snippet icon()}
-            <UploadIcon className="h-4 w-4" />
-          {/snippet}
-          {i18n.t('upload.label')}
-        </Button>
-      </span>
+        <span class={REVEAL_CLASS.copy}>
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={!settings.canPlay}
+            ariaLabel={i18n.t('documents.copy')}
+            onClick={() => void editor.copyEditorContent()}
+            icon={copyIcon}>
+            {i18n.t('documents.copy')}
+          </Button>
+        </span>
 
-      {#each TOOLBAR_BANDS as band, i}
-        {#if band.menuClass && toolbarMenus[i].length > 0}
-          <span class={band.menuClass}>
-            <PanelMenu
-              actions={toolbarMenus[i]}
-              onSelect={handlePanelAction}
-              isDisabled={panelActionDisabled}
-              isPlaying={playback.isPlaying}
-              labels={{ play: playback.isPlaying ? i18n.t('stop') : i18n.t('playback.label') }} />
+        {#if editor.currentDocId}
+          <span class={REVEAL_CLASS.delete}>
+            <Button
+              variant="secondary"
+              size="sm"
+              ariaLabel={i18n.t('documents.delete')}
+              onClick={() => {
+                if (editor.currentDocId) {
+                  editor.requestDeleteDocument(editor.currentDocId)
+                }
+              }}>
+              {#snippet icon()}
+                <DeleteIcon className="h-4 w-4" />
+              {/snippet}
+              {i18n.t('documents.delete')}
+            </Button>
           </span>
         {/if}
-      {/each}
-    </section>
+
+        <span class={toolbarMode === 'doc' ? REVEAL_CLASS.info.doc : REVEAL_CLASS.info.fresh}>
+          <Button
+            variant="secondary"
+            size="sm"
+            ariaPressed={showMetadata}
+            disabled={!settings.canPlay}
+            ariaLabel={i18n.t('info.label')}
+            onClick={() => (showMetadata = !showMetadata)}>
+            {#snippet icon()}
+              <InfoIcon className="h-4 w-4" />
+            {/snippet}
+            {i18n.t('info.label')}
+          </Button>
+        </span>
+
+        {#if editor.currentDocId}
+          <span class={REVEAL_CLASS.clone}>
+            <Button
+              variant="secondary"
+              size="sm"
+              ariaLabel={i18n.t('documents.clone')}
+              onClick={editor.requestCloneDocument}>
+              {#snippet icon()}
+                <DocumentIcon className="h-4 w-4" />
+              {/snippet}
+              {i18n.t('documents.clone')}
+            </Button>
+          </span>
+        {/if}
+
+        <span
+          role="presentation"
+          class={`hidden rounded-md ${toolbarMode === 'doc' ? REVEAL_CLASS.upload.doc : REVEAL_CLASS.upload.fresh} ${uploadDragActive ? 'ring-2 ring-cyan-500' : ''}`}
+          ondragover={handleUploadDragOver}
+          ondragleave={handleUploadDragLeave}
+          ondrop={handleUploadDrop}>
+          <Button variant="secondary" size="sm" ariaLabel={i18n.t('upload.label')} onClick={editor.requestUpload}>
+            {#snippet icon()}
+              <UploadIcon className="h-4 w-4" />
+            {/snippet}
+            {i18n.t('upload.label')}
+          </Button>
+        </span>
+
+        {#each TOOLBAR_BANDS as band, i}
+          {#if band.menuClass && toolbarMenus[i].length > 0}
+            <span class={band.menuClass}>
+              <PanelMenu
+                actions={toolbarMenus[i]}
+                onSelect={handlePanelAction}
+                isDisabled={panelActionDisabled}
+                isPlaying={playback.isPlaying}
+                labels={{ play: playback.isPlaying ? i18n.t('stop') : i18n.t('playback.label') }} />
+            </span>
+          {/if}
+        {/each}
+      </section>
 
       <div class="flex min-h-0 flex-1 flex-col gap-2">
         {#if editor.uploadNotice || playback.synthesizedCount > 0}
@@ -768,7 +800,7 @@
                     filterPlaceholder={i18n.t('languages.search')}
                     emptyText={i18n.t('languages.noMatching')}
                     disabled={playback.isPlaying}
-                    onSelect={(v) => void handleLangChipSelectImpl(playback, v)} />
+                    onSelect={v => void handleLangChipSelectImpl(playback, v)} />
                   {#if playback.positionVoiceName}
                     {#if chipLocaleOptions.length > 1}
                       <ChipDropdown
@@ -781,7 +813,7 @@
                         filterPlaceholder={i18n.t('languages.localeSearch')}
                         emptyText={i18n.t('languages.noMatchingLocales')}
                         disabled={playback.isPlaying}
-                        onSelect={(v) => void handleLocaleChipSelectImpl(playback, v)} />
+                        onSelect={v => void handleLocaleChipSelectImpl(playback, v)} />
                     {/if}
                     {#if chipGenderOptions.length > 1}
                       <ChipDropdown
@@ -791,7 +823,7 @@
                         ariaLabel={i18n.t('voices.segmentGender')}
                         variant="fuchsia"
                         disabled={playback.isPlaying}
-                        onSelect={(v) => void handleGenderChipSelectImpl(playback, v)} />
+                        onSelect={v => void handleGenderChipSelectImpl(playback, v)} />
                     {/if}
                     <ChipDropdown
                       label={playback.positionVoiceName}
@@ -803,7 +835,7 @@
                       filterPlaceholder={i18n.t('voices.search')}
                       emptyText={i18n.t('voices.noMatching')}
                       disabled={voiceChipOptions.length === 0}
-                      onSelect={(v) => void handleVoiceChipSelectImpl(playback, v)} />
+                      onSelect={v => void handleVoiceChipSelectImpl(playback, v)} />
                   {/if}
                   <ChipDropdown
                     label={`${playback.playbackSpeed}x`}
@@ -811,9 +843,10 @@
                     activeValue={String(playback.playbackSpeed)}
                     ariaLabel={i18n.t('playback.speed')}
                     variant="amber"
-                    onSelect={(v) => handleSpeedChipSelect(v)} />
+                    onSelect={v => handleSpeedChipSelect(v)} />
                   {#if metadata.totalSentences > 0}
-                    <span class="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-200">
+                    <span
+                      class="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-200">
                       {`${metadata.positionSentenceIndex + 1}/${metadata.totalSentences}`}
                     </span>
                   {/if}
@@ -829,13 +862,15 @@
                 disabled={playbackSlider.max <= 0}
                 seekLabel={i18n.t('playback.seek')}
                 onInput={playbackSlider.handleInput}
-                onCommit={(e) => playbackSlider.commit(e, elapsed => playback.seekTo(elapsed))} />
+                onCommit={e => playbackSlider.commit(e, elapsed => playback.seekTo(elapsed))} />
             {/if}
           </div>
         {/if}
         <div class="flex min-h-0 flex-1 gap-2 {showMetadata ? (isDocked ? 'flex-row' : 'flex-col') : 'flex-col'}">
           <div
-            class="{showMetadata && metadataExpanded ? 'hidden' : 'flex'} min-h-0 min-w-0 flex-1 overflow-hidden rounded-xl border border-slate-800 bg-slate-900/70 shadow-2xl shadow-slate-950/30">
+            class="{showMetadata && metadataExpanded
+              ? 'hidden'
+              : 'flex'} min-h-0 min-w-0 flex-1 overflow-hidden rounded-xl border border-slate-800 bg-slate-900/70 shadow-2xl shadow-slate-950/30">
             <CodeEditor
               bind:this={editorRef}
               bind:content={settings.content}
@@ -850,9 +885,9 @@
 
           {#if showMetadata}
             <MetadataPanel
-              metadata={metadata}
-              playback={playback}
-              isDocked={isDocked}
+              {metadata}
+              {playback}
+              {isDocked}
               expanded={metadataExpanded}
               onToggleExpand={() => {
                 metadataExpanded = !metadataExpanded
@@ -895,7 +930,7 @@
         onViewCache={() => void synthesisCache.openDialog()} />
     {:catch}
       <!-- Chunk load failed; drop the dialog instead of leaving an unhandled rejection. -->
-      {settingsOpen = false}
+      {(settingsOpen = false)}
     {/await}
   {/if}
 
@@ -915,7 +950,11 @@
   {/if}
 
   {#if editor.overwriteConfirmOpen}
-    <BaseDialog title={i18n.t('dialogs.overwriteTitle')} maxWidth="md" closeLabel={i18n.t('close')} onCancel={editor.cancelOverwrite}>
+    <BaseDialog
+      title={i18n.t('dialogs.overwriteTitle')}
+      maxWidth="md"
+      closeLabel={i18n.t('close')}
+      onCancel={editor.cancelOverwrite}>
       <div class="flex flex-col gap-4">
         <p class="text-sm leading-6 text-slate-400">{i18n.t('dialogs.overwriteMessage')}</p>
         <Buttons align="right">
@@ -926,18 +965,27 @@
   {/if}
 
   {#if editor.discardDialogOpen}
-    <BaseDialog title={i18n.t('dialogs.discardTitle')} maxWidth="md" closeLabel={i18n.t('close')} onCancel={editor.cancelDiscard}>
+    <BaseDialog
+      title={i18n.t('dialogs.discardTitle')}
+      maxWidth="md"
+      closeLabel={i18n.t('close')}
+      onCancel={editor.cancelDiscard}>
       <div class="flex flex-col gap-4">
         <p class="text-sm leading-6 text-slate-400">{i18n.t('dialogs.discardMessage')}</p>
         <Buttons align="right">
-          <Button variant="primary" accent="rose" onClick={editor.confirmDiscard}>{i18n.t('dialogs.discardConfirm')}</Button>
+          <Button variant="primary" accent="rose" onClick={editor.confirmDiscard}
+            >{i18n.t('dialogs.discardConfirm')}</Button>
         </Buttons>
       </div>
     </BaseDialog>
   {/if}
 
   {#if editor.deleteDialogOpen}
-    <BaseDialog title={i18n.t('dialogs.deleteConfirmTitle')} maxWidth="md" closeLabel={i18n.t('close')} onCancel={editor.cancelDelete}>
+    <BaseDialog
+      title={i18n.t('dialogs.deleteConfirmTitle')}
+      maxWidth="md"
+      closeLabel={i18n.t('close')}
+      onCancel={editor.cancelDelete}>
       <div class="flex flex-col gap-4">
         <div class="flex min-w-0 flex-col gap-1">
           <p class="truncate text-sm font-medium text-slate-100">{editor.deleteTargetName}</p>
@@ -951,25 +999,35 @@
   {/if}
 
   {#if editor.playbackConfirmOpen}
-    <BaseDialog title={i18n.t('dialogs.stopPlaybackTitle')} maxWidth="md" closeLabel={i18n.t('close')} onCancel={editor.cancelPlayback}>
+    <BaseDialog
+      title={i18n.t('dialogs.stopPlaybackTitle')}
+      maxWidth="md"
+      closeLabel={i18n.t('close')}
+      onCancel={editor.cancelPlayback}>
       <div class="flex flex-col gap-4">
         <p class="text-sm leading-6 text-slate-400">{i18n.t('dialogs.stopPlaybackMessage')}</p>
         <Buttons align="right">
-          <Button variant="primary" accent="rose" onClick={editor.confirmPlayback}>{i18n.t('dialogs.stopPlaybackConfirm')}</Button>
+          <Button variant="primary" accent="rose" onClick={editor.confirmPlayback}
+            >{i18n.t('dialogs.stopPlaybackConfirm')}</Button>
         </Buttons>
       </div>
     </BaseDialog>
   {/if}
 
   {#if accountOpen && data?.user}
-    <BaseDialog title={i18n.t('auth.account')} maxWidth="md" closeLabel={i18n.t('close')} onCancel={() => (accountOpen = false)}>
+    <BaseDialog
+      title={i18n.t('auth.account')}
+      maxWidth="md"
+      closeLabel={i18n.t('close')}
+      onCancel={() => (accountOpen = false)}>
       <div class="flex flex-col gap-4">
         <p class="truncate text-sm font-medium text-slate-100">{data.user.username}</p>
         {#if accountError}
           <p class="text-sm text-rose-400">{accountError}</p>
         {/if}
         <Buttons align="right">
-          <Button variant="primary" accent="rose" pending={accountPending} onClick={() => void handleAccountLogout()}>{i18n.t('auth.signOut.label')}</Button>
+          <Button variant="primary" accent="rose" pending={accountPending} onClick={() => void handleAccountLogout()}
+            >{i18n.t('auth.signOut.label')}</Button>
         </Buttons>
       </div>
     </BaseDialog>

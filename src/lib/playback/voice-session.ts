@@ -14,7 +14,9 @@ export function resolveEffectiveVoiceForWrittenLang(
 ): TtsVoice | undefined {
   const overrideEdge = session.voiceSelections.get(languageCode)
   if (overrideEdge) {
-    const voice = REFERENCE_LANGUAGES.find(item => item.code === languageCode)?.voices.find(item => item.edge === overrideEdge)
+    const voice = REFERENCE_LANGUAGES.find(item => item.code === languageCode)?.voices.find(
+      item => item.edge === overrideEdge,
+    )
     if (voice) return voice
   }
   return resolveDefault(languageCode)

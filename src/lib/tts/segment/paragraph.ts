@@ -34,9 +34,7 @@ export function splitIntoSentences(text: string) {
   const sentences: string[] = []
   let last = 0
   const isCjk = isCjkSentenceText(text)
-  const termRe = isCjk
-    ? /(?:[.!?。！？，、,;；:：]+\s*|[—─]{2,}\s*|\s+)/g
-    : /[.!?。！？]+\s*/g
+  const termRe = isCjk ? /(?:[.!?。！？，、,;；:：]+\s*|[—─]{2,}\s*|\s+)/g : /[.!?。！？]+\s*/g
   let match: RegExpExecArray | null
   while ((match = termRe.exec(text)) !== null) {
     sentences.push(text.slice(last, match.index + match[0].length))

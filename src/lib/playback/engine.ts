@@ -80,10 +80,13 @@ export interface PlaybackLifecycle {
     clearActiveInfo?: boolean
     updateSynthesizedCount?: boolean
   }) => void
-  failPlaybackRun: (error: unknown, opts?: {
-    clearActiveInfo?: boolean
-    clearHighlight?: boolean
-  }) => void
+  failPlaybackRun: (
+    error: unknown,
+    opts?: {
+      clearActiveInfo?: boolean
+      clearHighlight?: boolean
+    },
+  ) => void
 }
 
 export interface PlaybackEngineDeps {
@@ -206,7 +209,13 @@ export function createPlaybackEngine(deps: PlaybackEngineDeps) {
                 `${deps.settings.i18n.t('voices.notConfigured')} (${segmentLanguageName(deps.settings.i18n.locale, effectiveLang)})`,
               )
             }
-            const synth = await getCachedSynthesis(segment.text, voiceResolved.edge, rate, controller.abort.signal, deps.getCacheScopeId())
+            const synth = await getCachedSynthesis(
+              segment.text,
+              voiceResolved.edge,
+              rate,
+              controller.abort.signal,
+              deps.getCacheScopeId(),
+            )
             const duration = await readAudioDuration(synth.blob, controller.abort.signal)
             return {
               blob: synth.blob,
@@ -252,7 +261,8 @@ export function createPlaybackEngine(deps: PlaybackEngineDeps) {
               ...existingMeta,
               ...base,
               boundaries: base.boundaries.length > 0 ? base.boundaries : existingMeta.boundaries,
-              wordBoundaries: (base.wordBoundaries?.length ?? 0) > 0 ? base.wordBoundaries : (existingMeta.wordBoundaries ?? []),
+              wordBoundaries:
+                (base.wordBoundaries?.length ?? 0) > 0 ? base.wordBoundaries : (existingMeta.wordBoundaries ?? []),
               duration: base.duration ?? existingMeta.duration,
               spokenStart: base.spokenStart ?? existingMeta.spokenStart,
               spokenEnd: base.spokenEnd ?? existingMeta.spokenEnd,
@@ -285,7 +295,10 @@ export function createPlaybackEngine(deps: PlaybackEngineDeps) {
         progress.setPlaybackDuration(result.duration)
 
         const segmentMeta = core.getSegmentMetaMap()[index]
-        const highlightMarks = highlightBoundaries(segmentMeta, result.wordBoundaries.length > 0 ? result.wordBoundaries : result.boundaries)
+        const highlightMarks = highlightBoundaries(
+          segmentMeta,
+          result.wordBoundaries.length > 0 ? result.wordBoundaries : result.boundaries,
+        )
 
         const applyHighlight = (currentTime: number) => {
           highlight.updateHighlightForPosition(index, currentTime)

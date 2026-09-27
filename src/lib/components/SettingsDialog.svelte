@@ -78,7 +78,7 @@
   const MAX_SPEED = SPEEDS[SPEEDS.length - 1]
 </script>
 
-<BaseDialog title={i18n.t('app.settingsTitle')} maxWidth="2xl" height="fixed" closeLabel={i18n.t('close')} onCancel={onCancel}>
+<BaseDialog title={i18n.t('app.settingsTitle')} maxWidth="2xl" height="fixed" closeLabel={i18n.t('close')} {onCancel}>
   <Tabs
     ariaLabel={i18n.t('app.settingsTitle')}
     state={{}}
@@ -91,17 +91,33 @@
 
 {#snippet voicesContent()}
   <div class="flex min-h-0 flex-1 flex-col gap-3">
-    <SearchInput bind:value={voiceSearch} ariaLabel={i18n.t('voices.search')} placeholder={i18n.t('voices.search')} wrapperClass="shrink-0" />
-    <div tabindex="-1" class="min-h-0 flex-1 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/50 outline-none">
+    <SearchInput
+      bind:value={voiceSearch}
+      ariaLabel={i18n.t('voices.search')}
+      placeholder={i18n.t('voices.search')}
+      wrapperClass="shrink-0" />
+    <div
+      tabindex="-1"
+      class="min-h-0 flex-1 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/50 outline-none">
       {#if filteredLanguages.length === 0}
         <p class="p-3 text-sm text-slate-400">{i18n.t('voices.noMatching')}</p>
       {:else}
         {#each filteredLanguages as language, i}
           {@const validGroups = voiceGroups(language.code)}
-          {@const group = validGroups.includes(groupSelections[language.code]) ? groupSelections[language.code] : validGroups[0] ?? ''}
+          {@const group = validGroups.includes(groupSelections[language.code])
+            ? groupSelections[language.code]
+            : (validGroups[0] ?? '')}
           {@const languageHeadingId = `voice-language-${language.code}`}
-          <section aria-labelledby={languageHeadingId} class="flex flex-col gap-y-2.5 p-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 {i > 0 ? 'border-t border-slate-800' : ''}">
-            <h3 id={languageHeadingId} class="w-full truncate text-left text-sm font-semibold text-slate-100 sm:w-32 sm:shrink-0">{language.name}</h3>
+          <section
+            aria-labelledby={languageHeadingId}
+            class="flex flex-col gap-y-2.5 p-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 {i > 0
+              ? 'border-t border-slate-800'
+              : ''}">
+            <h3
+              id={languageHeadingId}
+              class="w-full truncate text-left text-sm font-semibold text-slate-100 sm:w-32 sm:shrink-0">
+              {language.name}
+            </h3>
             <div class="flex w-full min-w-0 flex-1 flex-wrap items-center gap-2.5 text-sm text-slate-300 sm:w-auto">
               {#if validGroups.length > 1}
                 <SelectDropdown
@@ -115,9 +131,15 @@
               {/if}
               <SelectDropdown
                 ariaLabel={`${language.name} ${i18n.t('voices.model')}`}
-                buttonLabel={voiceLabel(voicesFor(language.code, group).find(voice => voice.edge === voiceSelections[language.code]) ?? voicesFor(language.code, group)[0])}
+                buttonLabel={voiceLabel(
+                  voicesFor(language.code, group).find(voice => voice.edge === voiceSelections[language.code]) ??
+                    voicesFor(language.code, group)[0],
+                )}
                 activeValue={voiceSelections[language.code]}
-                options={voicesFor(language.code, group).map(voice => ({ value: voice.edge, label: voiceLabel(voice) }))}
+                options={voicesFor(language.code, group).map(voice => ({
+                  value: voice.edge,
+                  label: voiceLabel(voice),
+                }))}
                 size="sm"
                 emptyLabel={i18n.t('noOptions')}
                 onSelect={voiceId => onSelectVoice(language.code, voiceId)} />
@@ -129,96 +151,97 @@
   </div>
 {/snippet}
 
-  {#snippet speedContent()}
-    <div class="rounded-xl border border-slate-800 bg-slate-950/50">
-      <div class="grid items-center gap-2 p-3 @min-md:grid-cols-[minmax(0,1fr)_11rem]">
-        <label for="default-speed" class="text-sm font-medium text-slate-100">{i18n.t('settings.defaultSpeed')}</label>
-        <NumberInput
-          id="default-speed"
-          value={String(speed)}
-          min={MIN_SPEED}
-          max={MAX_SPEED}
-          step={SPEED_STEP}
-          ariaLabel={i18n.t('settings.defaultSpeed')}
-          incrementLabel={i18n.t('increment')}
-          decrementLabel={i18n.t('decrement')}
-          oninput={event => {
-            const raw = Number((event.target as HTMLInputElement).value)
-            if (Number.isFinite(raw)) {
-              onSelectSpeed(Math.min(MAX_SPEED, Math.max(MIN_SPEED, raw)))
-            }
-          }}
-          onblur={event => {
-            const raw = Number((event.target as HTMLInputElement).value)
-            // NumberInput already clamps and snaps on blur; just propagate the committed value.
-            onSelectSpeed(Number.isFinite(raw) ? raw : 1)
-          }} />
-      </div>
+{#snippet speedContent()}
+  <div class="rounded-xl border border-slate-800 bg-slate-950/50">
+    <div class="grid items-center gap-2 p-3 @min-md:grid-cols-[minmax(0,1fr)_11rem]">
+      <label for="default-speed" class="text-sm font-medium text-slate-100">{i18n.t('settings.defaultSpeed')}</label>
+      <NumberInput
+        id="default-speed"
+        value={String(speed)}
+        min={MIN_SPEED}
+        max={MAX_SPEED}
+        step={SPEED_STEP}
+        ariaLabel={i18n.t('settings.defaultSpeed')}
+        incrementLabel={i18n.t('increment')}
+        decrementLabel={i18n.t('decrement')}
+        oninput={event => {
+          const raw = Number((event.target as HTMLInputElement).value)
+          if (Number.isFinite(raw)) {
+            onSelectSpeed(Math.min(MAX_SPEED, Math.max(MIN_SPEED, raw)))
+          }
+        }}
+        onblur={event => {
+          const raw = Number((event.target as HTMLInputElement).value)
+          // NumberInput already clamps and snaps on blur; just propagate the committed value.
+          onSelectSpeed(Number.isFinite(raw) ? raw : 1)
+        }} />
     </div>
-  {/snippet}
+  </div>
+{/snippet}
 
-  {#snippet synthesisContent()}
-    <div class="rounded-xl border border-slate-800 bg-slate-950/50">
-      <div class="grid items-center gap-2 p-3 @min-md:grid-cols-[minmax(0,1fr)_11rem]">
-        <label for="concurrent-synthesis" class="text-sm font-medium text-slate-100">{i18n.t('settings.concurrency')}</label>
-        <NumberInput
-          id="concurrent-synthesis"
-          value={String(synthesisConcurrency)}
-          min={1}
-          max={8}
-          step={1}
-          ariaLabel={i18n.t('settings.concurrency')}
-          incrementLabel={i18n.t('increment')}
-          decrementLabel={i18n.t('decrement')}
-          oninput={event => {
-            const raw = Number((event.target as HTMLInputElement).value)
-            if (Number.isFinite(raw)) {
-              onSelectConcurrent(Math.min(8, Math.max(1, Math.round(raw))))
-            }
-          }}
-          onblur={event => {
-            const raw = Number((event.target as HTMLInputElement).value)
-            // NumberInput already clamps/rounds on blur; propagate committed value.
-            onSelectConcurrent(Number.isFinite(raw) ? raw : 1)
-          }} />
-      </div>
-      <div class="grid items-center gap-2 border-t border-slate-800 p-3 @min-md:grid-cols-[minmax(0,1fr)_auto]">
-        <div class="text-sm">
-          <span class="font-medium text-slate-100">{i18n.t('cache.label')}</span>
-          <p class="mt-0.5 text-xs text-slate-400" aria-live="polite">
-            {#if cacheStats === null}
-              —
-            {:else if cacheStats.segments === 0}
-              {i18n.t('cache.none')}
-            {:else}
-              {cacheStats.segments} {i18n.t('cache.units')} · {formatBytes(cacheStats.bytes)}
-            {/if}
-          </p>
-        </div>
-        <Buttons align="right">
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={cacheStats === null || cacheStats.segments === 0}
-            ariaLabel={i18n.t('cache.viewTitle')}
-            onClick={onViewCache}>
-            {#snippet icon()}
-              <EyeIcon className="h-4 w-4" />
-            {/snippet}
-            {i18n.t('cache.view')}
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={cacheStats === null || cacheStats.segments === 0}
-            ariaLabel={i18n.t('cache.clearAllEntries')}
-            onClick={onClearCache}>
-            {#snippet icon()}
-              <DeleteIcon className="h-4 w-4" />
-            {/snippet}
-            {i18n.t('cache.clearAll')}
-          </Button>
-        </Buttons>
-      </div>
+{#snippet synthesisContent()}
+  <div class="rounded-xl border border-slate-800 bg-slate-950/50">
+    <div class="grid items-center gap-2 p-3 @min-md:grid-cols-[minmax(0,1fr)_11rem]">
+      <label for="concurrent-synthesis" class="text-sm font-medium text-slate-100"
+        >{i18n.t('settings.concurrency')}</label>
+      <NumberInput
+        id="concurrent-synthesis"
+        value={String(synthesisConcurrency)}
+        min={1}
+        max={8}
+        step={1}
+        ariaLabel={i18n.t('settings.concurrency')}
+        incrementLabel={i18n.t('increment')}
+        decrementLabel={i18n.t('decrement')}
+        oninput={event => {
+          const raw = Number((event.target as HTMLInputElement).value)
+          if (Number.isFinite(raw)) {
+            onSelectConcurrent(Math.min(8, Math.max(1, Math.round(raw))))
+          }
+        }}
+        onblur={event => {
+          const raw = Number((event.target as HTMLInputElement).value)
+          // NumberInput already clamps/rounds on blur; propagate committed value.
+          onSelectConcurrent(Number.isFinite(raw) ? raw : 1)
+        }} />
     </div>
-  {/snippet}
+    <div class="grid items-center gap-2 border-t border-slate-800 p-3 @min-md:grid-cols-[minmax(0,1fr)_auto]">
+      <div class="text-sm">
+        <span class="font-medium text-slate-100">{i18n.t('cache.label')}</span>
+        <p class="mt-0.5 text-xs text-slate-400" aria-live="polite">
+          {#if cacheStats === null}
+            —
+          {:else if cacheStats.segments === 0}
+            {i18n.t('cache.none')}
+          {:else}
+            {cacheStats.segments} {i18n.t('cache.units')} · {formatBytes(cacheStats.bytes)}
+          {/if}
+        </p>
+      </div>
+      <Buttons align="right">
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={cacheStats === null || cacheStats.segments === 0}
+          ariaLabel={i18n.t('cache.viewTitle')}
+          onClick={onViewCache}>
+          {#snippet icon()}
+            <EyeIcon className="h-4 w-4" />
+          {/snippet}
+          {i18n.t('cache.view')}
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={cacheStats === null || cacheStats.segments === 0}
+          ariaLabel={i18n.t('cache.clearAllEntries')}
+          onClick={onClearCache}>
+          {#snippet icon()}
+            <DeleteIcon className="h-4 w-4" />
+          {/snippet}
+          {i18n.t('cache.clearAll')}
+        </Button>
+      </Buttons>
+    </div>
+  </div>
+{/snippet}
