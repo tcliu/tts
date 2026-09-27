@@ -287,7 +287,7 @@ speeds, text segmentation, and sequential segment playback behavior.
 
 ## Catalog endpoint
 
-- Unauthenticated `GET /api/catalog` returns app identity for the
+- Unauthenticated `GET /api/info` returns app identity for the
   project-catalog scanner and e2e port discovery: `id`, `name`, `icon`,
   `summary`, `description`, `framework`, `repo`, `status`, plus `branch` and
   `profile`.

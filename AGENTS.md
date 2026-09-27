@@ -59,7 +59,7 @@ Project-specific development conventions for the TTS web app.
   `delete-worktrees.mjs`) stops guarding processes via shared
   `terminateProcessesInPath` (SIGTERM then SIGKILL on re-verified individual
   PIDs only, never the invoker's chain).
-- Dev-server probe scripts matching by `GET /api/catalog` must require a string app identity; the catalog service itself answers 200 with an identity-less envelope and otherwise surfaces as null-identity noise.
+- Dev-server probe scripts matching by `GET /api/info` must require a string app identity; the catalog service itself answers 200 with an identity-less envelope and otherwise surfaces as null-identity noise.
 - Z ladder: sticky content `z-10`, drawer `z-20`, overlays `z-40`, dev tag
   `z-50` — keep overlays at or below `z-40` so the tag is never covered.
 - Log server-side state-changing actions through `src/lib/server/logging` per
