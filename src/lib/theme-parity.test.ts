@@ -13,7 +13,7 @@ const pageSource =
   readFileSync('src/routes/[[docId]]/+page.svelte', 'utf-8') + readFileSync('src/lib/page/theme.ts', 'utf-8')
 
 function uiThemeUnion(): string[] {
-  const marker = 'export type UiTheme = '
+  const marker = 'export type UiTheme ='
   const start = settingsSource.indexOf(marker)
   expect(start, 'the UiTheme union declaration must stay findable').toBeGreaterThanOrEqual(0)
   const rest = settingsSource.slice(start + marker.length)
@@ -38,7 +38,9 @@ describe('theme id parity across sync points', () => {
   it('allowlists every non-default theme in the app.html pre-paint script', () => {
     const arrayMatch = appHtml.match(/var themes = \[([^\]]+)\]/)
     const allowed = new Set(
-      arrayMatch ? [...arrayMatch[1].matchAll(/'([a-z]+)'/g)].map(entry => entry[1]) : [...appHtml.matchAll(/stored === '([a-z]+)'/g)].map(entry => entry[1]),
+      arrayMatch
+        ? [...arrayMatch[1].matchAll(/'([a-z]+)'/g)].map(entry => entry[1])
+        : [...appHtml.matchAll(/stored === '([a-z]+)'/g)].map(entry => entry[1]),
     )
     for (const theme of themes) {
       if (theme === 'dark') {
@@ -51,9 +53,7 @@ describe('theme id parity across sync points', () => {
   })
 
   it('validates every theme when hydrating stored settings', () => {
-    const validated = new Set(
-      [...settingsSource.matchAll(/parsed\.theme === '([a-z]+)'/g)].map(entry => entry[1]),
-    )
+    const validated = new Set([...settingsSource.matchAll(/parsed\.theme === '([a-z]+)'/g)].map(entry => entry[1]))
     for (const theme of themes) {
       expect(validated.has(theme), `${theme} missing from hydrate validation`).toBe(true)
     }
@@ -73,9 +73,7 @@ describe('theme id parity across sync points', () => {
   })
 
   it('offers every theme in the header menu options', () => {
-    const options = new Set(
-      [...pageSource.matchAll(/\{ value: '([a-z]+)' \},/g)].map(entry => entry[1]),
-    )
+    const options = new Set([...pageSource.matchAll(/\{ value: '([a-z]+)' \},/g)].map(entry => entry[1]))
     for (const theme of themes) {
       expect(options.has(theme), `${theme} missing from THEME_MENU_OPTIONS`).toBe(true)
     }
