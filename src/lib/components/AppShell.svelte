@@ -353,11 +353,15 @@
     {/if}
 
     {#if overlayOpen}
+      <!-- tabindex="-1" keeps the backdrop out of the tab order; prevent
+        pointerdown focus too, so closing by tapping the backdrop never parks
+        focus on the unmounting button and drops it to <body>. -->
       <button
         type="button"
         tabindex="-1"
         aria-label={resolvedCloseLabel}
         class={`absolute inset-0 z-30 bg-slate-950/60 ${suppressed ? 'invisible' : ''}`}
+        onpointerdown={event => event.preventDefault()}
         onclick={handleBackdropClick}></button>
     {/if}
   </div>
