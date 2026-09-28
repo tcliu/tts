@@ -6,7 +6,6 @@
   import MaximizeIcon from '$lib/icons/MaximizeIcon.svelte'
   import MinimizeIcon from '$lib/icons/MinimizeIcon.svelte'
   import ChevronDownIcon from '$lib/icons/ChevronDownIcon.svelte'
-  import ChevronDownSmallIcon from '$lib/icons/ChevronDownSmallIcon.svelte'
   import SpeakerIcon from '$lib/icons/SpeakerIcon.svelte'
   import type { MetadataHandle } from '$lib/use-metadata.svelte'
   import type { PlaybackHandle } from '$lib/use-playback.svelte'
@@ -163,7 +162,7 @@
         onClick={onCollapse}
         className="border border-slate-700 text-slate-400 hover:text-slate-200 lg:hidden">
         {#snippet icon()}
-          <ChevronDownIcon size="sm" />
+          <ChevronDownIcon size="sm" variant="solid" />
         {/snippet}
       </Button>
     </div>
@@ -200,7 +199,7 @@
                     onClick={toggleExpandAll}
                     className="text-slate-400 hover:text-slate-200">
                     {#snippet icon()}
-                      <ChevronDownSmallIcon
+                      <ChevronDownIcon
                         className={`h-3 w-3 transition-transform motion-reduce:transition-none ${allVisibleExpanded ? '' : '-rotate-90'}`} />
                     {/snippet}
                   </Button>
@@ -244,7 +243,7 @@
                       }}
                       onpointerdown={e => e.preventDefault()}
                       class="inline-flex h-6 w-6 items-center justify-center rounded text-slate-400 transition outline-none hover:bg-slate-800 hover:text-slate-200 focus-visible:ring-2 focus-visible:ring-cyan-500 motion-reduce:transition-none">
-                      <ChevronDownSmallIcon
+                      <ChevronDownIcon
                         className={`h-3 w-3 transition-transform motion-reduce:transition-none ${isExpanded(row) ? '' : '-rotate-90'}`} />
                     </button>
                   {/if}
