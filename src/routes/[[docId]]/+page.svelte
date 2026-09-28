@@ -474,11 +474,11 @@
 
 {#snippet copyIcon()}
   {#if editor.copyFeedback === 'copied'}
-    <CheckIcon className="h-4 w-4 text-emerald-400" />
+    <CheckIcon size="sm" className="text-emerald-400" />
   {:else if editor.copyFeedback === 'failed'}
-    <CopyIcon className="h-4 w-4 text-rose-400" />
+    <CopyIcon size="sm" className="text-rose-400" />
   {:else}
-    <CopyIcon className="h-4 w-4" />
+    <CopyIcon size="sm" />
   {/if}
 {/snippet}
 
@@ -494,7 +494,7 @@
       tooltip={i18n.t('documents.label')}
       onClick={toggleDrawer}>
       {#snippet icon()}
-        <MenuIcon className="h-4 w-4" />
+        <MenuIcon size="sm" />
       {/snippet}
     </Button>
     <h1 class="text-base font-semibold tracking-tight whitespace-nowrap text-slate-200 sm:text-lg">
@@ -526,7 +526,7 @@
         }`}
       onSelect={index => selectLanguage(LOCALES[index].code)}>
       {#snippet icon()}
-        <GlobeIcon className="h-4 w-4" />
+        <GlobeIcon size="sm" />
       {/snippet}
       {#snippet item(option)}
         <span>{option.label}</span>
@@ -556,12 +556,12 @@
         }`}
       onSelect={index => selectTheme(themeOptions[index].value)}>
       {#snippet icon()}
-        <PaletteIcon className="h-4 w-4" />
+        <PaletteIcon size="sm" />
       {/snippet}
       {#snippet item(option, _state)}
         {@const OptionIcon = option.icon}
         {#if OptionIcon}
-          <OptionIcon className="h-4 w-4 shrink-0" />
+          <OptionIcon size="sm" className="shrink-0" />
         {/if}
         <span>{option.label}</span>
       {/snippet}
@@ -573,7 +573,7 @@
       tooltip={i18n.t('app.settings')}
       onClick={() => (settingsOpen = true)}>
       {#snippet icon()}
-        <SettingsIcon className="h-4 w-4" />
+        <SettingsIcon size="sm" />
       {/snippet}
     </Button>
     <Button
@@ -583,7 +583,7 @@
       tooltip={adminPresence.isAdmin ? i18n.t('admin.title') : data?.user ? data.user.username : i18n.t('auth.login')}
       onClick={handleProfileClick}>
       {#snippet icon()}
-        <ProfileIcon className="h-4 w-4" />
+        <ProfileIcon size="sm" />
       {/snippet}
     </Button>
   </div>
@@ -629,9 +629,9 @@
           onClick={playback.isPlaying ? playback.stopPlayback : playback.startPlayback}>
           {#snippet icon()}
             {#if playback.isPlaying}
-              <StopIcon className="h-4 w-4" />
+              <StopIcon size="sm" />
             {:else}
-              <SpeakerIcon className="h-4 w-4" />
+              <SpeakerIcon size="sm" />
             {/if}
           {/snippet}
           {playback.isPlaying ? i18n.t('stop') : i18n.t('playback.label')}
@@ -646,7 +646,7 @@
           ariaLabel={i18n.t('documents.reset')}
           onClick={editor.resetEditor}>
           {#snippet icon()}
-            <RefreshIcon className="h-4 w-4" />
+            <RefreshIcon size="sm" />
           {/snippet}
           {i18n.t('documents.reset')}
         </Button>
@@ -660,7 +660,7 @@
           ariaLabel={i18n.t('documents.save')}
           onClick={editor.saveDocument}>
           {#snippet icon()}
-            <SaveIcon className="h-4 w-4" />
+            <SaveIcon size="sm" />
           {/snippet}
           {i18n.t('documents.save')}
         </Button>
@@ -690,7 +690,7 @@
               }
             }}>
             {#snippet icon()}
-              <DeleteIcon className="h-4 w-4" />
+              <DeleteIcon size="sm" />
             {/snippet}
             {i18n.t('documents.delete')}
           </Button>
@@ -706,7 +706,7 @@
           ariaLabel={i18n.t('info.label')}
           onClick={() => (showMetadata = !showMetadata)}>
           {#snippet icon()}
-            <InfoIcon className="h-4 w-4" />
+            <InfoIcon size="sm" />
           {/snippet}
           {i18n.t('info.label')}
         </Button>
@@ -720,7 +720,7 @@
             ariaLabel={i18n.t('documents.clone')}
             onClick={editor.requestCloneDocument}>
             {#snippet icon()}
-              <DocumentIcon className="h-4 w-4" />
+              <DocumentIcon size="sm" />
             {/snippet}
             {i18n.t('documents.clone')}
           </Button>
@@ -735,7 +735,7 @@
         ondrop={handleUploadDrop}>
         <Button variant="secondary" size="sm" ariaLabel={i18n.t('upload.label')} onClick={editor.requestUpload}>
           {#snippet icon()}
-            <UploadIcon className="h-4 w-4" />
+            <UploadIcon size="sm" />
           {/snippet}
           {i18n.t('upload.label')}
         </Button>

@@ -39,7 +39,7 @@
   <div class="flex flex-none flex-col gap-2 px-3 sm:px-4">
     <Button variant="outline" accent="cyan" size="sm" onClick={onNew} className="justify-center">
       {#snippet icon()}
-        <PlusIcon className="h-4 w-4" />
+        <PlusIcon size="sm" />
       {/snippet}
       {i18n.t('documents.newDocument')}
     </Button>
@@ -70,7 +70,7 @@
                   ? 'bg-cyan-500/15 text-cyan-200'
                   : 'text-slate-300 hover:bg-slate-800 hover:text-cyan-200 focus:bg-slate-800 focus:text-cyan-200'
               }`}>
-              <DocumentIcon className="h-4 w-4 shrink-0 text-slate-500" />
+              <DocumentIcon size="sm" className="shrink-0 text-slate-500" />
               <span class="truncate">{doc.name}</span>
             </button>
           </li>

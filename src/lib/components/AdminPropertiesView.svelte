@@ -67,7 +67,7 @@
       ariaLabel={i18n.t('admin.apply')}
       onClick={handleApply}>
       {#snippet icon()}
-        <SaveIcon className="h-4 w-4" />
+        <SaveIcon size="sm" />
       {/snippet}
       {i18n.t('admin.apply')}
     </Button>
@@ -78,7 +78,7 @@
       ariaLabel={i18n.t('admin.reload')}
       onClick={() => void propertiesState.reload()}>
       {#snippet icon()}
-        <RefreshIcon className="h-4 w-4" />
+        <RefreshIcon size="sm" />
       {/snippet}
       {i18n.t('admin.reload')}
     </Button>
@@ -89,7 +89,7 @@
       ariaLabel={i18n.t('admin.reset')}
       onClick={() => propertiesState.resetDraft()}>
       {#snippet icon()}
-        <ResetIcon className="h-4 w-4" />
+        <ResetIcon size="sm" />
       {/snippet}
       {i18n.t('admin.reset')}
     </Button>

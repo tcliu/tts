@@ -74,7 +74,7 @@
   itemDisabled={actionDisabled}
   {itemClass}>
   {#snippet icon()}
-    <KebabIcon className="h-4 w-4" />
+    <KebabIcon size="sm" />
   {/snippet}
   {#snippet item(action: PanelAction, state: MenuItemState)}
     <span

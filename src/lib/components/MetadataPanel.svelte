@@ -122,7 +122,7 @@
         onClick={onResetCache}
         className="border border-slate-700 text-slate-400 hover:text-slate-200">
         {#snippet icon()}
-          <RefreshIcon className="h-4 w-4" />
+          <RefreshIcon size="sm" />
         {/snippet}
       </Button>
       <Button
@@ -136,7 +136,7 @@
           ? 'border border-cyan-500/50 bg-cyan-500/10 text-cyan-200'
           : 'border border-slate-700 text-slate-400 hover:text-slate-200'}>
         {#snippet icon()}
-          <FollowIcon className="h-4 w-4" />
+          <FollowIcon size="sm" />
         {/snippet}
       </Button>
       <Button
@@ -149,9 +149,9 @@
         className={`border ${expanded ? 'border-cyan-500/50 bg-cyan-500/10 text-cyan-200' : 'border-slate-700 text-slate-400 hover:text-slate-200'}`}>
         {#snippet icon()}
           {#if expanded}
-            <MinimizeIcon className="h-4 w-4" />
+            <MinimizeIcon size="sm" />
           {:else}
-            <MaximizeIcon className="h-4 w-4" />
+            <MaximizeIcon size="sm" />
           {/if}
         {/snippet}
       </Button>
@@ -163,7 +163,7 @@
         onClick={onCollapse}
         className="border border-slate-700 text-slate-400 hover:text-slate-200 lg:hidden">
         {#snippet icon()}
-          <ChevronDownIcon className="h-4 w-4" />
+          <ChevronDownIcon size="sm" />
         {/snippet}
       </Button>
     </div>
@@ -259,7 +259,7 @@
                     }}
                     onpointerdown={e => e.preventDefault()}
                     class="inline-flex h-6 w-6 items-center justify-center rounded text-cyan-400 transition outline-none hover:bg-cyan-500/10 hover:text-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-500 motion-reduce:transition-none">
-                    <SpeakerIcon className="h-3.5 w-3.5" />
+                    <SpeakerIcon size="sm" />
                   </button>
                 </td>
                 <td class="px-2 py-1 font-mono whitespace-nowrap">{row.sentenceIndex + 1}</td>
@@ -327,7 +327,7 @@
                                     }}
                                     onpointerdown={e => e.preventDefault()}
                                     class="inline-flex h-5 w-5 items-center justify-center rounded text-cyan-400 transition outline-none hover:bg-cyan-500/10 hover:text-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-500 motion-reduce:transition-none">
-                                    <SpeakerIcon className="h-3 w-3" />
+                                    <SpeakerIcon size="xs" />
                                   </button>
                                 </td>
                                 <td class="px-2 py-1 font-mono whitespace-nowrap">{wIdx + 1}</td>

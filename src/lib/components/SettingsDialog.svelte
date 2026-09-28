@@ -226,7 +226,7 @@
           ariaLabel={i18n.t('cache.viewTitle')}
           onClick={onViewCache}>
           {#snippet icon()}
-            <EyeIcon className="h-4 w-4" />
+            <EyeIcon size="sm" />
           {/snippet}
           {i18n.t('cache.view')}
         </Button>
@@ -237,7 +237,7 @@
           ariaLabel={i18n.t('cache.clearAllEntries')}
           onClick={onClearCache}>
           {#snippet icon()}
-            <DeleteIcon className="h-4 w-4" />
+            <DeleteIcon size="sm" />
           {/snippet}
           {i18n.t('cache.clearAll')}
         </Button>

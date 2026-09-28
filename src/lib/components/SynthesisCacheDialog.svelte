@@ -336,9 +336,9 @@
           onClick={() => void playSelected()}>
           {#snippet icon()}
             {#if playing}
-              <StopIcon className="h-4 w-4" />
+              <StopIcon size="sm" />
             {:else}
-              <SpeakerIcon className="h-4 w-4" />
+              <SpeakerIcon size="sm" />
             {/if}
           {/snippet}
           {playing ? i18n.t('stop') : i18n.t('playback.label')}
@@ -350,7 +350,7 @@
           ariaLabel={i18n.t('cache.clearSelected')}
           onClick={() => void clearSelected()}>
           {#snippet icon()}
-            <DeleteIcon className="h-4 w-4" />
+            <DeleteIcon size="sm" />
           {/snippet}
           {i18n.t('cache.clear')}
         </Button>
@@ -361,7 +361,7 @@
           ariaLabel={i18n.t('cache.clearAllEntries')}
           onClick={() => void onClearAll?.()}>
           {#snippet icon()}
-            <DeleteIcon className="h-4 w-4" />
+            <DeleteIcon size="sm" />
           {/snippet}
           {i18n.t('cache.clearAll')}
         </Button>

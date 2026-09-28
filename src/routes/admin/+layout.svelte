@@ -132,7 +132,7 @@
           }`}
         onSelect={index => selectLanguage(LOCALES[index].code)}>
         {#snippet icon()}
-          <GlobeIcon className="h-4 w-4" />
+          <GlobeIcon size="sm" />
         {/snippet}
         {#snippet item(option)}
           <span>{option.label}</span>
@@ -162,12 +162,12 @@
           }`}
         onSelect={index => selectTheme(themeOptions[index].value)}>
         {#snippet icon()}
-          <PaletteIcon className="h-4 w-4" />
+          <PaletteIcon size="sm" />
         {/snippet}
         {#snippet item(option, _state)}
           {@const OptionIcon = option.icon}
           {#if OptionIcon}
-            <OptionIcon className="h-4 w-4 shrink-0" />
+            <OptionIcon size="sm" className="shrink-0" />
           {/if}
           <span>{option.label}</span>
         {/snippet}
