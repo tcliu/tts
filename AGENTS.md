@@ -60,7 +60,7 @@ Project-specific development conventions for the TTS web app.
   `terminateProcessesInPath` (SIGTERM then SIGKILL on re-verified individual
   PIDs only, never the invoker's chain).
 - Dev-server probe scripts matching by `GET /api/info` must require a string app identity; the catalog service itself answers 200 with an identity-less envelope and otherwise surfaces as null-identity noise.
-- Z ladder: sticky content `z-10`, drawer `z-20`, overlays `z-40`, dev tag
+- Z ladder: sticky content `z-10`, overlays (drawer, dialogs, menus) `z-40`, dev tag
   `z-50` — keep overlays at or below `z-40` so the tag is never covered.
 - Log server-side state-changing actions through `src/lib/server/logging` per
   `logging.md` (structured `ip=<ip> action=<action> ...`, `_start`/`_end` with
@@ -141,8 +141,9 @@ Project-specific development conventions for the TTS web app.
   threshold (container token `md`, 28rem, not the viewport breakpoint); dialog
   sizing is preset via `maxWidth`/`height`, never hardcoded `w-`/`h-`.
 - Settings Voices tab uses aligned label + control-group rows, stacking below
-  `sm`. Documents drawer docks at `lg` with overlay-only dismissals gated on
-  docked state. Playback toolbar is a container-query ladder; recalibrate
+  `sm`. Pin the documents drawer's docking to the `lg` breakpoint so docking
+  and overlay-only dismissals (Escape, backdrop) derive from one docked state
+  and cannot drift. Playback toolbar is a container-query ladder; recalibrate
   paired band tables together when thresholds change.
 - `/login` carries no form: unauthenticated visits redirect to the editor with
   `?login=1`, which auto-opens the sign-in dialog once (param stripped via

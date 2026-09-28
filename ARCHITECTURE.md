@@ -134,6 +134,11 @@ Server endpoints (+server.ts) ──► edge-tts.ts, server/tts-cache.ts
   (settings, editor ref) as arguments to avoid circular imports.
 - **Thin routes** — `+page.svelte` is mostly declarative markup; all logic
   lives in composables and `page/` helpers.
+- **Shell-owned drawers** — `AppShell.svelte` renders the left/right panes,
+  their splitter, the floating backdrop, and Escape/backdrop dismissal, while
+  the route supplies pane content plus `mode`/`open`/`onOpenChange`. The
+  documents drawer is the left pane, so it carries no positioning or dismissal
+  logic of its own.
 - **Server/client boundary** — two unauthenticated network boundaries exist:
   the synthesis API (client `tts-client.ts` → `POST /api/tts/synthesize`,
   validated, Edge TTS) and the catalog identity endpoint

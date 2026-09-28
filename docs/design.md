@@ -108,8 +108,9 @@
   name; the list is empty before any document is saved.
 - On large screens the drawer is docked inline and starts expanded; the
   Documents button can collapse it to free editor space and re-open it.
-- On mobile the drawer overlays the content and also closes by dragging/swiping
-  it left.
+- On mobile the drawer overlays the content and also closes on Escape and on
+  tapping the dark backdrop; Escape closes the drawer directly rather than
+  first clearing the search field.
 - Activating a row opens that document without forcing editor focus; focus remains governed by the drawer interaction. Creating a new document closes the drawer and restores editor focus after the visibility change.
 - Documents persist both in the browser's `localStorage` and, when signed
   in, in the per-user server store; the drawer lists the merged union

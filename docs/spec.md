@@ -96,15 +96,11 @@ speeds, text segmentation, and sequential segment playback behavior.
   top of the save dialog rather than destroying it silently.
 - The drawer is a view over `use-documents-drawer`'s filtered list; it only
   triggers handlers on the document editor and never mutates the store directly.
-  Below `lg` it overlays the content (`absolute`) and above it docks inline
-  (`lg:static`) with header-toggle open/collapsed width states (`lg:w-72` /
-  `lg:w-0`); collapsed docked mode marks the drawer `inert` + `aria-hidden` so
-  hidden controls are not keyboard focus targets. The overlay supports closing
-  by dragging/swiping left through
-  the shared `dragCloseLeft` action (touch/pen pointers, `touch-action: pan-y`,
-  horizontal dominance, clamped `translateX`, ~30% width or fast-swipe
-  threshold) gated by the docked state, and returns focus to the trigger on
-  close.
+  The route renders it as the `AppShell` left pane: docked inline at `lg` and
+  above, floating above the content below `lg`, with docking and overlay-only
+  dismissal both gated on the same `lg` breakpoint. Floating dismissal (Escape,
+  backdrop tap) closes the drawer and returns focus to the trigger; a collapsed
+  docked pane unmounts, so no hidden control stays keyboard focusable.
 - History: the page lives at `src/routes/[[docId]]/+page.svelte` (optional single segment) so `/{docId}` deep-links render the same shell and avoid a 404. Navigation is reflected as `{base}/{docId}` (base path for a fresh buffer) via `src/lib/document-history.ts`; Open, New, Save, Clone, and Delete-current push a new entry (`pushDocHistory`), pure content edits do not, `popstate` and initial load replay through the single guarded path `editor.handleHistoryNavigation` (which reverts with `replaceDocHistory` when the discard/playback gates trip).
 - Playback toolbar: container-query ladder (`@container`, 9 bands `tiny→full`
   in `toolbar-ladder.ts`) with paired `TOOLBAR_BANDS`/`INLINE_AT_BAND`/

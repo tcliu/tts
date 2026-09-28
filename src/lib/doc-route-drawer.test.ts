@@ -14,16 +14,13 @@ describe('doc route drawer layout contract', () => {
   it('keeps large screens docked by default but still lets the button toggle the drawer', () => {
     expect(pageSource).toContain('let dockedDrawerOpen = $state(true)')
     expect(pageSource).toContain('const drawerVisible = $derived(isDocked ? dockedDrawerOpen : drawer.drawerOpen)')
-    expect(pageSource).toContain('isOpen={drawerVisible}')
+    expect(pageSource).toContain('<AppShell')
+    expect(pageSource).toContain("mode={isDocked ? 'docked' : 'floating'}")
+    expect(pageSource).toContain('open={drawerVisible}')
     expect(pageSource).toContain('ariaExpanded={drawerVisible}')
     expect(pageSource).toContain('dockedDrawerOpen = !dockedDrawerOpen')
-    expect(drawerSource).toContain('lg:w-0')
-    expect(drawerSource).toContain('lg:pointer-events-none')
-    expect(drawerSource).toContain("aria-hidden={dockedCollapsed ? 'true' : undefined}")
-    expect(drawerSource).toContain('inert={dockedCollapsed}')
-    expect(drawerSource).toContain(
-      'style:transform={dragging || dragOffset !== 0 ? `translateX(${dragOffset}px)` : undefined}',
-    )
+    expect(drawerSource).not.toContain('-translate-x-full')
+    expect(drawerSource).not.toContain('lg:pointer-events-none')
   })
 
   it('only autofocuses the drawer search in overlay mode', () => {
