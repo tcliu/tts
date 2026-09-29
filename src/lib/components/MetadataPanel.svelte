@@ -24,22 +24,73 @@
   let { metadata, playback, isDocked, expanded, onToggleExpand, onCollapse, onResetCache }: Props = $props()
   const i18n = getI18nContext()
   let tableBodyRef = $state<HTMLDivElement | null>(null)
+  let tableHeaderRef = $state<HTMLElement | null>(null)
   let expandedRows = $state<Set<number>>(new Set())
   const wordContainers = new Map<number, HTMLDivElement>()
+  // Active word rows by sentence offset, registered by the row action so the
+  // panel never queries for them.
+  const activeWordRows = new Map<number, HTMLElement>()
   const SENTENCE_COLS = ['w-6', 'w-6', 'w-10', 'w-14', 'w-12', ''] as const
   const WORD_COLS = ['w-6', 'w-10', 'w-14', ''] as const
 
   function attachWordContainer(node: HTMLDivElement, sentenceOffset: number) {
-    wordContainers.set(sentenceOffset, node)
+    let current = sentenceOffset
+    wordContainers.set(current, node)
     return {
+      // Re-key when an unkeyed `{#each}` reuses this node for another row, so
+      // the map never pairs a container with a stale sentence offset.
+      update(next: number) {
+        if (next === current) return
+        if (wordContainers.get(current) === node) wordContainers.delete(current)
+        current = next
+        wordContainers.set(current, node)
+      },
       destroy() {
-        wordContainers.delete(sentenceOffset)
+        if (wordContainers.get(current) === node) wordContainers.delete(current)
+      },
+    }
+  }
+
+  function registerActiveRow(node: HTMLElement, active: boolean) {
+    let current = active
+    if (current) metadata.attachActiveRow(node)
+    return {
+      update(next: boolean) {
+        if (next === current) return
+        current = next
+        if (next) metadata.attachActiveRow(node)
+        else metadata.detachActiveRow(node)
+      },
+      destroy() {
+        metadata.detachActiveRow(node)
+      },
+    }
+  }
+
+  function registerActiveWordRow(node: HTMLElement, params: { sentenceOffset: number; active: boolean }) {
+    let current = params
+    apply()
+    function apply() {
+      if (current.active) activeWordRows.set(current.sentenceOffset, node)
+    }
+    return {
+      update(next: { sentenceOffset: number; active: boolean }) {
+        if (next.sentenceOffset !== current.sentenceOffset && activeWordRows.get(current.sentenceOffset) === node) {
+          activeWordRows.delete(current.sentenceOffset)
+        }
+        current = next
+        if (current.active) activeWordRows.set(current.sentenceOffset, node)
+        else if (activeWordRows.get(current.sentenceOffset) === node) activeWordRows.delete(current.sentenceOffset)
+      },
+      destroy() {
+        if (activeWordRows.get(current.sentenceOffset) === node) activeWordRows.delete(current.sentenceOffset)
       },
     }
   }
 
   $effect(() => {
     metadata.attachScrollContainer(tableBodyRef)
+    metadata.attachTableHeader(tableHeaderRef)
   })
 
   $effect(() => {
@@ -48,8 +99,8 @@
     if (!metadata.followSentence) return
     // Defer until the word rows have been rendered for the active sentence
     void tick().then(() => {
-      for (const container of wordContainers.values()) {
-        const active = container.querySelector<HTMLElement>('tr[data-active="true"]')
+      for (const [sentenceOffset, container] of wordContainers) {
+        const active = activeWordRows.get(sentenceOffset)
         if (!active) continue
         const containerRect = container.getBoundingClientRect()
         const activeRect = active.getBoundingClientRect()
@@ -185,7 +236,7 @@
               <col class={cls} />
             {/each}
           </colgroup>
-          <thead class="sticky top-0 z-10 bg-slate-950">
+          <thead bind:this={tableHeaderRef} class="sticky top-0 z-10 bg-slate-950">
             <tr class="text-left text-xs text-slate-400">
               <th scope="col" class="w-6 px-1 py-1 font-medium">
                 {#if visibleExpandableOffsets.length > 0}
@@ -216,6 +267,7 @@
           <tbody>
             {#each metadata.rows as row}
               <tr
+                use:registerActiveRow={row.active}
                 data-active={row.active}
                 aria-current={row.active ? 'true' : undefined}
                 role="button"
@@ -302,6 +354,7 @@
                           <tbody>
                             {#each row.words as word, wIdx}
                               <tr
+                                use:registerActiveWordRow={{ sentenceOffset: row.offset, active: word.active }}
                                 role="button"
                                 tabindex="0"
                                 data-active={word.active}

@@ -20,6 +20,9 @@ export interface MetadataHandle {
   readonly stale: boolean
   followSentence: boolean
   attachScrollContainer: (element: HTMLDivElement | null) => void
+  attachTableHeader: (element: HTMLElement | null) => void
+  attachActiveRow: (element: HTMLElement) => void
+  detachActiveRow: (element: HTMLElement) => void
   prepareForPlayback: () => void
 }
 
@@ -35,6 +38,8 @@ export function useMetadata(deps: MetadataDeps): MetadataHandle {
 
   const { playback, settings } = deps
   let scrollContainer: HTMLDivElement | null = null
+  let tableHeaderEl: HTMLElement | null = null
+  let activeRowEl: HTMLElement | null = null
   let followSentence = $state(true)
 
   const activeSeg = $derived(playback.isPlaying ? playback.currentSegmentIndex - 1 : -1)
@@ -107,14 +112,14 @@ export function useMetadata(deps: MetadataDeps): MetadataHandle {
   function scrollActiveIntoView() {
     if (!followSentence || !scrollContainer) return
     const container = scrollContainer
-    const el = container.querySelector<HTMLElement>('tr[data-active="true"]')
+    const el = activeRowEl
     if (!el) return
     const containerRect = container.getBoundingClientRect()
     const elRect = el.getBoundingClientRect()
     const elTop = elRect.top - containerRect.top + container.scrollTop
     const elBottom = elRect.bottom - containerRect.top + container.scrollTop
     const remaining = container.scrollHeight - elBottom
-    const headerHeight = container.querySelector('thead')?.offsetHeight ?? 0
+    const headerHeight = tableHeaderEl?.offsetHeight ?? 0
     const target = remaining <= container.clientHeight ? container.scrollHeight : Math.max(0, elTop - headerHeight)
     const reduceMotion =
       typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -226,6 +231,15 @@ export function useMetadata(deps: MetadataDeps): MetadataHandle {
     },
     attachScrollContainer(element) {
       scrollContainer = element
+    },
+    attachTableHeader(element) {
+      tableHeaderEl = element
+    },
+    attachActiveRow(element) {
+      activeRowEl = element
+    },
+    detachActiveRow(element) {
+      if (activeRowEl === element) activeRowEl = null
     },
     prepareForPlayback,
   }
