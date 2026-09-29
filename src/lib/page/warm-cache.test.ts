@@ -53,7 +53,7 @@ describe('createWarmCacheController', () => {
     expect(h.warmFromCache).toHaveBeenCalledTimes(1)
     vi.advanceTimersByTime(1)
     expect(h.warmFromCache).toHaveBeenCalledTimes(2)
-    expect(typeof cleanup).toBe('function')
+    expect(cleanup).toBeTypeOf('function')
   })
 
   it('cancels a pending debounce on cleanup', () => {
@@ -61,7 +61,8 @@ describe('createWarmCacheController', () => {
     h.controller.handleEffect()
     h.setContent('ab')
     const cleanup = h.controller.handleEffect()
-    if (typeof cleanup === 'function') cleanup()
+    if (typeof cleanup !== 'function') throw new Error('expected handleEffect to return a cleanup')
+    cleanup()
     vi.advanceTimersByTime(RESYNC_DEBOUNCE_MS * 2)
     expect(h.warmFromCache).toHaveBeenCalledTimes(1)
   })

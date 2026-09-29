@@ -1,11 +1,23 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createPlaybackArrowHandler } from './toolbar'
 
 type ArrowHandlerDeps = Parameters<typeof createPlaybackArrowHandler>[0]
 
+const appended: HTMLElement[] = []
+
+function append(...nodes: HTMLElement[]): void {
+  for (const node of nodes) {
+    document.body.appendChild(node)
+    appended.push(node)
+  }
+}
+
+afterEach(() => {
+  for (const node of appended.splice(0)) node.remove()
+})
+
 function keyEvent(key: string): KeyboardEvent {
-  const event = new Event('keydown') as KeyboardEvent
-  Object.defineProperty(event, 'key', { value: key })
+  const event = new KeyboardEvent('keydown', { key, cancelable: true })
   event.preventDefault = vi.fn()
   return event
 }
@@ -37,12 +49,11 @@ describe('createPlaybackArrowHandler', () => {
 
     const input = document.createElement('input')
     input.type = 'text'
-    document.body.appendChild(input)
+    append(input)
     input.focus()
     const editable = makeHandler()
     editable.handler(keyEvent('ArrowRight'))
     expect(editable.playback.seekTo).not.toHaveBeenCalled()
-    input.remove()
 
     const dialog = makeHandler({ dialogsOpen: () => true })
     dialog.handler(keyEvent('ArrowRight'))
@@ -50,12 +61,11 @@ describe('createPlaybackArrowHandler', () => {
 
     const panel = document.createElement('div')
     panel.tabIndex = -1
-    document.body.appendChild(panel)
+    append(panel)
     panel.focus()
     const inDrawer = makeHandler({ getDrawerPanelRef: () => panel })
     inDrawer.handler(keyEvent('ArrowRight'))
     expect(inDrawer.playback.seekTo).not.toHaveBeenCalled()
-    panel.remove()
   })
 
   it('ignores arrows without a synthesized session or slider range', () => {

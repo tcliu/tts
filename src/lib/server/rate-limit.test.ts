@@ -8,19 +8,26 @@ import {
   resetRateLimit,
 } from './rate-limit'
 
+let savedPropertiesFile: string | undefined
+
 describe('rate-limit', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-01-01T00:00:00Z'))
     // Point the managed-properties reader at a missing file so the compiled
     // default is used regardless of any local .data file.
+    savedPropertiesFile = process.env.TTS_PROPERTIES_FILE
     process.env.TTS_PROPERTIES_FILE = '/tmp/tts-rate-limit-test-does-not-exist.json'
     resetRateLimit()
   })
 
   afterEach(() => {
     vi.useRealTimers()
-    delete process.env.TTS_PROPERTIES_FILE
+    if (savedPropertiesFile === undefined) {
+      delete process.env.TTS_PROPERTIES_FILE
+    } else {
+      process.env.TTS_PROPERTIES_FILE = savedPropertiesFile
+    }
     resetRateLimit()
   })
 

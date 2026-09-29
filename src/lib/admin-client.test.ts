@@ -15,7 +15,7 @@ import {
 } from './admin-client'
 import type { I18nStore } from './i18n.svelte'
 
-const i18n = { locale: 'en', setLocale: () => {}, t: (key: string) => key } as unknown as I18nStore
+const i18n: I18nStore = { locale: 'en', setLocale: () => {}, t: key => key }
 
 function jsonResponse(body: unknown, init: ResponseInit = {}): Response {
   return new Response(JSON.stringify(body), {
@@ -76,7 +76,10 @@ describe('admin-client requests', () => {
       value: 2,
       source: 'file',
     })
-    expect(fetchMock).toHaveBeenCalledWith('/api/admin/properties', expect.objectContaining({ signal: expect.anything() }))
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/admin/properties',
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    )
   })
 
   it('sends updates as a PUT with the properties payload', async () => {
@@ -129,25 +132,37 @@ describe('admin-client requests', () => {
     await fetchAdminServerCacheAudio('a/b c')
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/admin/synthesis-cache/audio?key=a%2Fb%20c',
-      expect.objectContaining({ signal: expect.anything() }),
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
     )
   })
 
   it('throws AdminAuthError on a 401', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 401 })))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('', { status: 401 })),
+    )
     await expect(fetchAdminSession()).rejects.toBeInstanceOf(AdminAuthError)
   })
 
   it('throws AdminRequestError with the wire code, defaulting to request_failed', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ error: 'rate_limited' }, { status: 429 })))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => jsonResponse({ error: 'rate_limited' }, { status: 429 })),
+    )
     await expect(adminLogin('u', 'p')).rejects.toMatchObject({ name: 'AdminRequestError', code: 'rate_limited' })
 
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 500 })))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{}', { status: 500 })),
+    )
     await expect(adminLogout()).rejects.toMatchObject({ code: 'request_failed' })
   })
 
   it('tolerates a non-JSON success body', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('not json', { status: 200 })))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('not json', { status: 200 })),
+    )
     await expect(fetchAdminSession()).resolves.toEqual({})
   })
 })
