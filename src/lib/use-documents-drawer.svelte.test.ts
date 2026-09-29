@@ -6,7 +6,7 @@ const documents = [
   { id: 'a', name: 'Alpha', content: 'a', updatedAt: 1 },
   { id: 'b', name: 'Beta', content: 'b', updatedAt: 2 },
 ]
-const handle = { documents } as unknown as DocumentsHandle
+const handle: Pick<DocumentsHandle, 'documents'> = { documents }
 
 describe('useDocumentsDrawer', () => {
   it('starts closed, unfiltered, and lists every document', () => {

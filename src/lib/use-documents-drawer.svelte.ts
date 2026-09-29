@@ -1,6 +1,6 @@
 import type { DocumentsHandle } from './use-documents.svelte'
 
-export function useDocumentsDrawer(documents: DocumentsHandle) {
+export function useDocumentsDrawer(documents: Pick<DocumentsHandle, 'documents'>) {
   let drawerOpen = $state(false)
   let documentSearch = $state('')
 

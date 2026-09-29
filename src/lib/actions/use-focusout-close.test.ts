@@ -2,9 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createFocusoutClose, type FocusoutCloseRefs } from './use-focusout-close'
 
 function focusEvent(relatedTarget: Node | null): FocusEvent {
-  const event = new Event('focusout') as FocusEvent
-  Object.defineProperty(event, 'relatedTarget', { value: relatedTarget })
-  return event
+  return new FocusEvent('focusout', { relatedTarget })
 }
 
 function blurActive(): void {
@@ -35,7 +33,11 @@ describe('createFocusoutClose', () => {
     container.appendChild(inside)
     const refs: FocusoutCloseRefs = { container, panel: null }
     const close = vi.fn()
-    const handler = createFocusoutClose(() => true, () => refs, close)
+    const handler = createFocusoutClose(
+      () => true,
+      () => refs,
+      close,
+    )
 
     handler(focusEvent(inside))
     await Promise.resolve()
@@ -48,7 +50,11 @@ describe('createFocusoutClose', () => {
     const outside = document.createElement('button')
     document.body.append(container, outside)
     const close = vi.fn()
-    const handler = createFocusoutClose(() => true, () => ({ container, panel: null }), close)
+    const handler = createFocusoutClose(
+      () => true,
+      () => ({ container, panel: null }),
+      close,
+    )
 
     handler(focusEvent(outside))
     await Promise.resolve()
@@ -65,7 +71,11 @@ describe('createFocusoutClose', () => {
     const outside = document.createElement('button')
     document.body.append(container, outside)
     const close = vi.fn()
-    const handler = createFocusoutClose(() => true, () => ({ container, panel: null }), close)
+    const handler = createFocusoutClose(
+      () => true,
+      () => ({ container, panel: null }),
+      close,
+    )
 
     handler(focusEvent(outside))
     container.focus()
