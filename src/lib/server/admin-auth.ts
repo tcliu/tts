@@ -136,7 +136,3 @@ export async function recordLoginAttempt(ip: string): Promise<void> {
     await query('update login_attempts set count = count + 1 where ip = $1', [ip])
   })
 }
-
-export async function resetLoginAttempts(ip: string): Promise<void> {
-  await (await getDb()).query('delete from login_attempts where ip = $1', [ip])
-}

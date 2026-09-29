@@ -5,11 +5,17 @@ import {
   isAdminConfigured,
   isLoginRateLimited,
   recordLoginAttempt,
-  resetLoginAttempts,
   verifyAdminCredentials,
   verifyPassword,
   verifySessionToken,
 } from './admin-auth'
+import { getDb } from './db'
+
+// The rate-limit tests share the default dev database, so clear the fixed test
+// IPs through the same connection admin-auth uses.
+async function clearAttempts(ip: string): Promise<void> {
+  await (await getDb()).query('delete from login_attempts where ip = $1', [ip])
+}
 
 let savedEnv: Record<string, string | undefined>
 
@@ -23,8 +29,8 @@ beforeEach(async () => {
   delete process.env.ADMIN_PASSWORD
   delete process.env.ADMIN_PASSWORD_HASH
   process.env.SESSION_SECRET = 'test-secret'
-  await resetLoginAttempts('127.0.0.1')
-  await resetLoginAttempts('10.0.0.1')
+  await clearAttempts('127.0.0.1')
+  await clearAttempts('10.0.0.1')
 })
 
 afterEach(() => {
@@ -98,7 +104,7 @@ describe('admin-auth login rate limit', () => {
       await recordLoginAttempt(ip)
     }
     expect(await isLoginRateLimited(ip)).toBe(true)
-    await resetLoginAttempts(ip)
+    await clearAttempts(ip)
     expect(await isLoginRateLimited(ip)).toBe(false)
   })
 })
