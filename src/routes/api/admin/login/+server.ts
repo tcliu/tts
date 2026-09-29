@@ -12,11 +12,12 @@ import {
   recordLoginAttempt,
   verifyAdminCredentials,
 } from '$lib/server/admin-auth'
-import { logEvent } from '$lib/server/logging'
+import { logEvent, getRequestIp } from '$lib/server/logging'
 import { isProdRuntime } from '$lib/server/profile'
 
-export const POST: RequestHandler = async ({ request, cookies, getClientAddress }) => {
-  const ip = getRequestIpSafe(getClientAddress)
+export const POST: RequestHandler = async event => {
+  const { request, cookies } = event
+  const ip = getRequestIp(event)
   if (await isLoginRateLimited(ip)) {
     logEvent({ ip, action: 'admin_login_rate_limited', details: { level: 'WARN' } })
     return json({ error: 'rate_limited' }, { status: 429 })
@@ -43,12 +44,4 @@ export const POST: RequestHandler = async ({ request, cookies, getClientAddress 
   })
   logEvent({ ip, action: 'admin_login', details: { username: adminUsername, remember_me: rememberMe } })
   return json({ ok: true })
-}
-
-function getRequestIpSafe(getClientAddress: () => string): string {
-  try {
-    return getClientAddress()
-  } catch {
-    return 'unknown'
-  }
 }

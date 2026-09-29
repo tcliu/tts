@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit'
 import type { RequestHandler } from './$types'
 import { getAdminUsername, isLoginRateLimited, recordLoginAttempt } from '$lib/server/admin-auth'
-import { logEvent } from '$lib/server/logging'
+import { logEvent, getRequestIp } from '$lib/server/logging'
 import { USER_SESSION_COOKIE, USER_SESSION_MAX_AGE, createUserSessionToken } from '$lib/server/user-auth'
 import { isProdRuntime } from '$lib/server/profile'
 import { createUser } from '$lib/server/users'
@@ -11,8 +11,9 @@ function isBodyRecord(body: unknown): body is Record<string, unknown> {
   return typeof body === 'object' && body !== null
 }
 
-export const POST: RequestHandler = async ({ request, getClientAddress, cookies }) => {
-  const ip = getClientAddress()
+export const POST: RequestHandler = async event => {
+  const { request, cookies } = event
+  const ip = getRequestIp(event)
   if (await isLoginRateLimited(ip)) {
     logEvent({ ip, action: 'user_register_rate_limited', details: { level: 'WARN' } })
     return json({ error: 'rate_limited' }, { status: 429 })
