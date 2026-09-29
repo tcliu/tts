@@ -270,19 +270,9 @@
                 use:registerActiveRow={row.active}
                 data-active={row.active}
                 aria-current={row.active ? 'true' : undefined}
-                role="button"
-                tabindex="0"
-                aria-label={`${i18n.t('metadata.playSegment')} ${row.sentenceIndex + 1}`}
-                onclick={() => playback.playFromSegment(row.segmentIndex, row.offset)}
-                onkeydown={event => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault()
-                    playback.playFromSegment(row.segmentIndex, row.offset)
-                  }
-                }}
-                class="cursor-pointer border-t border-slate-800 align-top focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:outline-none focus-visible:ring-inset {row.active
+                class="border-t border-slate-800 align-top {row.active
                   ? 'bg-cyan-500/15 text-cyan-100'
-                  : 'text-slate-300 hover:bg-slate-800/60'}">
+                  : 'text-slate-300'}">
                 <td class="px-1 py-1 text-center">
                   {#if row.hasWords}
                     <button
@@ -316,7 +306,15 @@
                 <td class="px-2 py-1 font-mono whitespace-nowrap">{row.sentenceIndex + 1}</td>
                 <td class="px-2 py-1 font-mono whitespace-nowrap">{row.offset}</td>
                 <td class="px-2 py-1 whitespace-nowrap">{row.lang}</td>
-                <td class="px-2 py-1 break-words">{row.text}</td>
+                <td class="p-0 break-words">
+                  <button
+                    type="button"
+                    aria-label={`${i18n.t('metadata.playFromPosition')} ${row.sentenceIndex + 1}`}
+                    onclick={() => playback.playFromSegment(row.segmentIndex, row.offset)}
+                    class="block w-full rounded-none px-2 py-1 text-left break-words transition outline-none hover:bg-slate-800/60 focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:outline-none focus-visible:ring-inset motion-reduce:transition-none">
+                    {row.text}
+                  </button>
+                </td>
               </tr>
               {#if isExpanded(row)}
                 <tr class="border-t border-slate-800 bg-slate-900/40">
@@ -355,20 +353,10 @@
                             {#each row.words as word, wIdx}
                               <tr
                                 use:registerActiveWordRow={{ sentenceOffset: row.offset, active: word.active }}
-                                role="button"
-                                tabindex="0"
                                 data-active={word.active}
-                                aria-label={`${i18n.t('sentences.playWord')} ${word.text}`}
-                                onclick={() => playback.playFromSegment(word.segmentIndex, word.offset)}
-                                onkeydown={event => {
-                                  if (event.key === 'Enter' || event.key === ' ') {
-                                    event.preventDefault()
-                                    playback.playFromSegment(word.segmentIndex, word.offset)
-                                  }
-                                }}
-                                class="cursor-pointer border-t border-slate-800/60 align-top focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:outline-none focus-visible:ring-inset {word.active
+                                class="border-t border-slate-800/60 align-top {word.active
                                   ? 'bg-cyan-500/15 text-cyan-100'
-                                  : 'text-slate-300 hover:bg-slate-800/60'}">
+                                  : 'text-slate-300'}">
                                 <td class="px-1 py-1">
                                   <button
                                     type="button"
@@ -384,7 +372,15 @@
                                 </td>
                                 <td class="px-2 py-1 font-mono whitespace-nowrap">{wIdx + 1}</td>
                                 <td class="px-2 py-1 font-mono whitespace-nowrap">{word.offset}</td>
-                                <td class="px-2 py-1 break-words">{word.text}</td>
+                                <td class="p-0 break-words">
+                                  <button
+                                    type="button"
+                                    aria-label={`${i18n.t('sentences.playFromPosition')} ${word.text}`}
+                                    onclick={() => playback.playFromSegment(word.segmentIndex, word.offset)}
+                                    class="block w-full rounded-none px-2 py-1 text-left break-words transition outline-none hover:bg-slate-800/60 focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:outline-none focus-visible:ring-inset motion-reduce:transition-none">
+                                    {word.text}
+                                  </button>
+                                </td>
                               </tr>
                             {/each}
                           </tbody>

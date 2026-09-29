@@ -83,6 +83,7 @@ export const zhTW = {
     restore: '還原編輯器',
     noMetadata: '尚無播放中繼資料。',
     playSegment: '播放句子',
+    playFromPosition: '從此處播放',
     segmentHint: '點擊列可從該句子開始播放。',
   },
   sentences: {
@@ -91,6 +92,7 @@ export const zhTW = {
     expandAll: '全部展開',
     collapseAll: '全部收合',
     playWord: '播放詞彙',
+    playFromPosition: '從此處播放',
     noWords: '沒有詞彙時間資訊。',
   },
   voices: {

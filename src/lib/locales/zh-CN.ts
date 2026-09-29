@@ -83,6 +83,7 @@ export const zhCN = {
     restore: '还原编辑器',
     noMetadata: '尚无播放元数据。',
     playSegment: '播放句子',
+    playFromPosition: '从此处播放',
     segmentHint: '点击行可从该句子开始播放。',
   },
   sentences: {
@@ -91,6 +92,7 @@ export const zhCN = {
     expandAll: '全部展开',
     collapseAll: '全部收起',
     playWord: '播放词汇',
+    playFromPosition: '从此处播放',
     noWords: '没有词汇时间信息。',
   },
   voices: {

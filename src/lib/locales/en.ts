@@ -83,6 +83,7 @@ export const en = {
     restore: 'Restore editor',
     noMetadata: 'No playback metadata.',
     playSegment: 'Play sentence',
+    playFromPosition: 'Play from here',
     segmentHint: 'Click a row to play from that sentence.',
   },
   sentences: {
@@ -91,6 +92,7 @@ export const en = {
     expandAll: 'Expand all',
     collapseAll: 'Collapse all',
     playWord: 'Play word',
+    playFromPosition: 'Play from here',
     noWords: 'No word timing.',
   },
   voices: {
