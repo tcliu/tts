@@ -105,6 +105,31 @@ export default defineConfig(async ({ command, mode }) => {
           },
         },
       ],
+      coverage: {
+        provider: 'v8',
+        reportsDirectory: './coverage',
+        reporter: ['text', 'json-summary', 'html'],
+        all: true,
+        // Gate the app-logic surface; UI components and routes are covered by
+        // e2e instead, and the one-off operational scripts are excluded.
+        thresholds: {
+          lines: 54,
+          statements: 51,
+          functions: 55,
+          branches: 45,
+          'src/lib/playback/**': { lines: 72, statements: 69, functions: 82, branches: 57 },
+          'src/lib/server/**': { lines: 62, statements: 60, functions: 68, branches: 56 },
+          'src/lib/tts/**': { lines: 74, statements: 60, functions: 66, branches: 48 },
+        },
+        include: ['src/**/*.ts'],
+        exclude: [
+          'src/**/*.test.ts',
+          'src/test/**',
+          'src/app.d.ts',
+          'src/routes/**',
+          'src/lib/icons/**',
+        ],
+      },
     },
   }
 })
