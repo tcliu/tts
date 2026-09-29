@@ -1,11 +1,25 @@
 import type { Handle } from '@sveltejs/kit'
 import { assertProdEnv } from '$lib/server/env'
+import { getRequestIp, logEvent } from '$lib/server/logging'
+import { isCrossSiteApiMutation } from '$lib/server/request-origin'
 import { getCurrentUserId } from '$lib/server/user-auth'
 import { findUserById } from '$lib/server/users'
 
 assertProdEnv()
 
 export const handle: Handle = async ({ event, resolve }) => {
+  if (isCrossSiteApiMutation(event.request, event.url)) {
+    logEvent({
+      ip: getRequestIp(event),
+      action: 'cross_site_request_blocked',
+      details: { level: 'WARN', method: event.request.method, path: event.url.pathname },
+    })
+    return new Response(JSON.stringify({ error: 'cross_site_request' }), {
+      status: 403,
+      headers: { 'content-type': 'application/json' },
+    })
+  }
+
   const userId = getCurrentUserId(event.cookies)
   if (userId !== null) {
     const user = await findUserById(userId)
