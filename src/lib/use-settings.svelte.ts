@@ -58,7 +58,12 @@ export function useSettings(provided?: I18nStore): SettingsHandle {
     if (!storageReady || typeof localStorage === 'undefined' || !pendingSave) {
       return
     }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(pendingSave))
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(pendingSave))
+    } catch (error) {
+      // Quota/private-mode failures keep the in-memory settings authoritative.
+      console.error('Failed to persist settings to localStorage', { error })
+    }
     pendingSave = null
   }
 
@@ -100,7 +105,12 @@ export function useSettings(provided?: I18nStore): SettingsHandle {
     if (hydrateRan) return () => {}
     hydrateRan = true
     if (typeof localStorage !== 'undefined') {
-      const saved = localStorage.getItem(STORAGE_KEY)
+      let saved: string | null = null
+      try {
+        saved = localStorage.getItem(STORAGE_KEY)
+      } catch {
+        // Storage unavailable (private mode): keep the defaults.
+      }
       if (saved) {
         try {
           const parsed = JSON.parse(saved) as {

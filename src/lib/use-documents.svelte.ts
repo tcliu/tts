@@ -63,18 +63,18 @@ function readStoredDocuments(): StoredDocument[] {
   if (typeof localStorage === 'undefined') {
     return []
   }
-  const raw = localStorage.getItem(STORAGE_KEY)
-  if (!raw) {
-    return []
-  }
   try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (!raw) {
+      return []
+    }
     const parsed = JSON.parse(raw) as unknown
     if (!Array.isArray(parsed)) {
       return []
     }
     return parsed.filter(isStoredDocument)
   } catch {
-    // Ignore invalid local storage data.
+    // Storage unavailable (private mode) or invalid data: fall back to memory.
     return []
   }
 }
@@ -83,7 +83,12 @@ function writeStoredDocuments(documents: StoredDocument[]) {
   if (typeof localStorage === 'undefined') {
     return
   }
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(documents))
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(documents))
+  } catch (error) {
+    // Quota/private-mode failures keep the in-memory list authoritative.
+    console.error('Failed to persist documents to localStorage', { error })
+  }
 }
 
 export function useDocuments() {

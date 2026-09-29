@@ -103,6 +103,27 @@ describe('useDocuments', () => {
     documents.hydrate()
     expect(documents.documents).toEqual([{ id: 'y', name: 'ok', content: 'c', updatedAt: 1 }])
   })
+
+  it('keeps the in-memory list when a storage write fails', () => {
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError')
+    })
+    const documents = useDocuments()
+    documents.hydrate()
+    expect(() => documents.save('Quota', 'content')).not.toThrow()
+    expect(documents.findByName('Quota')?.content).toBe('content')
+    setItem.mockRestore()
+  })
+
+  it('falls back to an empty list when a storage read fails', () => {
+    const getItem = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('SecurityError')
+    })
+    const documents = useDocuments()
+    documents.hydrate()
+    expect(documents.documents).toEqual([])
+    getItem.mockRestore()
+  })
 })
 
 describe('mergeDocuments', () => {
