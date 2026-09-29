@@ -5,6 +5,7 @@ archive/
 log/
 node_modules/
 .worktrees/
+coverage/
 .svelte-kit/
 .tmp/
 .data/
