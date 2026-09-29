@@ -214,6 +214,12 @@ export const zhCN = {
   splitter: {
     resize: '调整大小',
   },
+  resizable: {
+    resizeWidth: '调整宽度',
+    resizeHeight: '调整高度',
+    resizeBoth: '调整宽度和高度',
+    resizeValue: '宽 {width} × 高 {height} 像素',
+  },
   appShell: {
     showPane: '显示面板',
     hidePane: '隐藏面板',
