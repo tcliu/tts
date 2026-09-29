@@ -27,9 +27,18 @@ test('smoke: register, create and open a document', async ({ page }) => {
   await form.locator('input[type="password"]').fill(password)
   await form.getByRole('button', { name: 'Continue' }).click()
 
-  // Fresh account has no last doc: lands on the editor root, signed in.
+  // Fresh account has no last doc: lands on the editor root. The editor (and
+  // its login dialog) is already on screen before the register response's
+  // session cookie lands, so wait for the authenticated session itself rather
+  // than the editor's presence before calling the session-bound API.
   await expect(page).toHaveURL(/\/$/)
   await expect(page.locator('.cm-content')).toBeVisible()
+  await expect
+    .poll(async () => {
+      const session = await page.request.get('/api/auth/session')
+      return session.ok() ? ((await session.json()).user?.username ?? null) : null
+    })
+    .toBe(username)
 
   // Create via the authenticated session (page.request shares its cookies).
   const created = await page.request.put('/api/documents', {
