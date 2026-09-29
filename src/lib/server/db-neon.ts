@@ -74,7 +74,16 @@ export function createNeonDb(): Db {
         await client.query('commit')
         return result
       } catch (error) {
-        await client.query('rollback').catch(() => {})
+        await client.query('rollback').catch((rollbackError: unknown) => {
+          logEvent({
+            ip: 'server',
+            action: 'db_rollback_error',
+            details: {
+              level: 'ERROR',
+              error: rollbackError instanceof Error ? rollbackError.message : 'Unknown error',
+            },
+          })
+        })
         throw error
       } finally {
         client.release()

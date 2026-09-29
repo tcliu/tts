@@ -72,7 +72,22 @@ export const PUT: RequestHandler = async event => {
   const ip = getRequestIp(event)
   const keys = updates.map(update => update.key)
   logEvent({ ip, action: 'admin_properties_update_start', details: { keys } })
-  const after = await setPropertyValues(updates)
+  let after: ReturnType<typeof listProperties>
+  try {
+    after = await setPropertyValues(updates)
+  } catch (error) {
+    logEvent({
+      ip,
+      action: 'admin_properties_update_error',
+      details: {
+        keys,
+        level: 'ERROR',
+        error: error instanceof Error ? error.message : 'Unknown error',
+        elapsed_ms: Date.now() - startedAt,
+      },
+    })
+    return json({ error: 'failed_to_update_properties' }, { status: 500 })
+  }
   logEvent({
     ip,
     action: 'admin_properties_update_end',

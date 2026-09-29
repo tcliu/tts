@@ -59,7 +59,15 @@ export const PUT: RequestHandler = async event => {
   } catch (error) {
     const response = toErrorResponse(error)
     if (response.status === 500) {
-      logEvent({ ip, action: 'user_document_save_error', details: { username: user.username, level: 'ERROR' } })
+      logEvent({
+        ip,
+        action: 'user_document_save_error',
+        details: {
+          username: user.username,
+          level: 'ERROR',
+          error: error instanceof Error ? error.message : 'Unknown error',
+        },
+      })
     }
     return json(response.body, { status: response.status })
   }
@@ -84,7 +92,15 @@ export const DELETE: RequestHandler = async event => {
     if (error instanceof DocumentValidationError) {
       return json({ error: error.code }, { status: 400 })
     }
-    logEvent({ ip, action: 'user_document_delete_error', details: { username: user.username, level: 'ERROR' } })
+    logEvent({
+      ip,
+      action: 'user_document_delete_error',
+      details: {
+        username: user.username,
+        level: 'ERROR',
+        error: error instanceof Error ? error.message : 'Unknown error',
+      },
+    })
     return json({ error: 'failed_to_delete_document' }, { status: 500 })
   }
 }
