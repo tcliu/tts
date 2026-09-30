@@ -52,6 +52,7 @@ import {
 } from './playback/voice-session'
 import { createPlaybackEngine } from './playback/engine'
 import { createScopedPlayback } from './playback/scoped'
+import type { PlaybackStateApi } from './playback/state'
 import type { SettingsHandle } from './use-settings.svelte'
 import {
   activeBoundaryAt,
@@ -644,66 +645,94 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
     })
   }
 
+  // One accessor object for the composable's rune state; every factory's dep
+  // type is a structural subset of PlaybackStateApi, so the same object serves
+  // all of them instead of a hand-built get/set block per factory.
+  const stateApi: PlaybackStateApi = {
+    getCurrentController: () => currentController,
+    setCurrentController: v => {
+      currentController = v
+    },
+    getSession: () => session,
+    getSegmentMetaMap: () => segmentMetaMap,
+    getTaskGeneration: () => taskGeneration,
+    getIsPlaying: () => isPlaying,
+    setIsPlaying: v => {
+      isPlaying = v
+    },
+    getPlaybackEnded: () => playbackEnded,
+    setPlaybackEnded: v => {
+      playbackEnded = v
+    },
+    getLastStatusReason: () => lastStatusReason,
+    setLastStatusReason: v => {
+      lastStatusReason = v
+    },
+    getStatusMessage: () => statusMessage,
+    setStatusMessage: v => {
+      statusMessage = v
+    },
+    getActiveInfoOffset: () => activeInfoOffset,
+    setActiveInfoOffset: v => {
+      activeInfoOffset = v
+    },
+    getActiveInfoKind: () => activeInfoKind,
+    setActiveInfoKind: v => {
+      activeInfoKind = v
+    },
+    getCurrentSegmentIndex: () => currentSegmentIndex,
+    setCurrentSegmentIndex: v => {
+      currentSegmentIndex = v
+    },
+    getTotalSegments: () => totalSegments,
+    setTotalSegments: v => {
+      totalSegments = v
+    },
+    getPlaybackElapsed: () => playbackElapsed,
+    setPlaybackElapsed: v => {
+      playbackElapsed = v
+    },
+    getPlaybackDuration: () => playbackDuration,
+    setPlaybackDuration: v => {
+      playbackDuration = v
+    },
+    getMeasuredTotal: () => measuredTotal,
+    setMeasuredTotal: v => {
+      measuredTotal = v
+    },
+    getPlayedDuration: () => playedDuration,
+    setPlayedDuration: v => {
+      playedDuration = v
+    },
+    getSynthesizedCount: () => synthesizedCount,
+    setSynthesizedCount: v => {
+      synthesizedCount = v
+    },
+    getMetadataAvailable: () => metadataAvailable,
+    setMetadataAvailable: v => {
+      metadataAvailable = v
+    },
+    getCurrentAudio: () => currentAudio,
+    getResumeIndex: () => session.resumeIndex,
+    getResumeTime: () => session.resumeTime,
+    setResumeTime: v => {
+      session.resumeTime = v
+    },
+    getSwitchGeneration: () => voiceSwitchGeneration,
+    setSwitchGeneration: v => {
+      voiceSwitchGeneration = v
+    },
+    setSwitching: v => {
+      voiceSwitching = v
+    },
+    setResumeSelection: v => {
+      session.resumeSelection = v
+    },
+  }
+
   const __engine = createPlaybackEngine({
-    core: {
-      getSession: () => session,
-      getSegmentMetaMap: () => segmentMetaMap,
-      getTaskGeneration: () => taskGeneration,
-      getCurrentController: () => currentController,
-      setCurrentController: v => {
-        currentController = v
-      },
-    },
-    progress: {
-      getIsPlaying: () => isPlaying,
-      setIsPlaying: v => {
-        isPlaying = v
-      },
-      getActiveInfoOffset: () => activeInfoOffset,
-      setActiveInfoOffset: v => {
-        activeInfoOffset = v
-      },
-      getActiveInfoKind: () => activeInfoKind,
-      setActiveInfoKind: v => {
-        activeInfoKind = v
-      },
-      getLastStatusReason: () => lastStatusReason,
-      setLastStatusReason: v => {
-        lastStatusReason = v
-      },
-      getCurrentSegmentIndex: () => currentSegmentIndex,
-      setCurrentSegmentIndex: v => {
-        currentSegmentIndex = v
-      },
-      getTotalSegments: () => totalSegments,
-      setTotalSegments: v => {
-        totalSegments = v
-      },
-      getPlaybackElapsed: () => playbackElapsed,
-      setPlaybackElapsed: v => {
-        playbackElapsed = v
-      },
-      getPlaybackDuration: () => playbackDuration,
-      setPlaybackDuration: v => {
-        playbackDuration = v
-      },
-      getMeasuredTotal: () => measuredTotal,
-      setMeasuredTotal: v => {
-        measuredTotal = v
-      },
-      getPlayedDuration: () => playedDuration,
-      setPlayedDuration: v => {
-        playedDuration = v
-      },
-      getSynthesizedCount: () => synthesizedCount,
-      setSynthesizedCount: v => {
-        synthesizedCount = v
-      },
-      getMetadataAvailable: () => metadataAvailable,
-      setMetadataAvailable: v => {
-        metadataAvailable = v
-      },
-    },
+    core: stateApi,
+    progress: stateApi,
     voice: {
       getEffectiveSegmentLang: effectiveSegmentLang,
       getResolveEffectiveVoice: resolveEffectiveVoice,
@@ -860,47 +889,7 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
   }
 
   const isolatedPlayer = createIsolatedPlayer({
-    state: {
-      setController: v => {
-        currentController = v
-      },
-      setIsPlaying: v => {
-        isPlaying = v
-      },
-      setPlaybackEnded: v => {
-        playbackEnded = v
-      },
-      setLastStatusReason: v => {
-        lastStatusReason = v
-      },
-      setActiveInfoOffset: v => {
-        activeInfoOffset = v
-      },
-      setActiveInfoKind: v => {
-        activeInfoKind = v
-      },
-      setCurrentSegmentIndex: v => {
-        currentSegmentIndex = v
-      },
-      setTotalSegments: v => {
-        totalSegments = v
-      },
-      setPlaybackElapsed: v => {
-        playbackElapsed = v
-      },
-      setPlaybackDuration: v => {
-        playbackDuration = v
-      },
-      setMetadataAvailable: v => {
-        metadataAvailable = v
-      },
-      setStatusMessage: v => {
-        statusMessage = v
-      },
-      setResumeSelection: v => {
-        session.resumeSelection = v
-      },
-    },
+    state: stateApi,
     context: {
       get sessionOffset() {
         return session.offset
@@ -1014,68 +1003,8 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
       getCacheScopeId: () => deps.getCacheScopeId(),
       getEffectiveSpeed: () => effectiveSpeed,
     },
-    session: {
-      getSession: () => session,
-      getSegmentMetaMap: () => segmentMetaMap,
-      getCurrentController: () => currentController,
-      setCurrentController: v => {
-        currentController = v
-      },
-    },
-    control: {
-      getIsPlaying: () => isPlaying,
-      setIsPlaying: v => {
-        isPlaying = v
-      },
-      getPlaybackEnded: () => playbackEnded,
-      setPlaybackEnded: v => {
-        playbackEnded = v
-      },
-      getLastStatusReason: () => lastStatusReason,
-      setLastStatusReason: v => {
-        lastStatusReason = v
-      },
-      getActiveInfoOffset: () => activeInfoOffset,
-      setActiveInfoOffset: v => {
-        activeInfoOffset = v
-      },
-      getActiveInfoKind: () => activeInfoKind,
-      setActiveInfoKind: v => {
-        activeInfoKind = v
-      },
-      getCurrentSegmentIndex: () => currentSegmentIndex,
-      setCurrentSegmentIndex: v => {
-        currentSegmentIndex = v
-      },
-      getTotalSegments: () => totalSegments,
-      setTotalSegments: v => {
-        totalSegments = v
-      },
-      getPlaybackElapsed: () => playbackElapsed,
-      setPlaybackElapsed: v => {
-        playbackElapsed = v
-      },
-      getPlaybackDuration: () => playbackDuration,
-      setPlaybackDuration: v => {
-        playbackDuration = v
-      },
-      getMeasuredTotal: () => measuredTotal,
-      setMeasuredTotal: v => {
-        measuredTotal = v
-      },
-      getPlayedDuration: () => playedDuration,
-      setPlayedDuration: v => {
-        playedDuration = v
-      },
-      getMetadataAvailable: () => metadataAvailable,
-      setMetadataAvailable: v => {
-        metadataAvailable = v
-      },
-      getStatusMessage: () => statusMessage,
-      setStatusMessage: v => {
-        statusMessage = v
-      },
-    },
+    session: stateApi,
+    control: stateApi,
     editor: {
       getEditor: () => deps.getEditor(),
       buildReusableScopedSegments,
@@ -1218,37 +1147,7 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
       },
       getTaskGeneration: () => taskGeneration,
     },
-    playback: {
-      getIsPlaying: () => isPlaying,
-      getCurrentSegmentIndex: () => currentSegmentIndex,
-      getPlaybackEnded: () => playbackEnded,
-      getCurrentAudio: () => currentAudio,
-      getPlaybackElapsed: () => playbackElapsed,
-      setPlaybackElapsed: v => {
-        playbackElapsed = v
-      },
-      getResumeIndex: () => session.resumeIndex,
-      getResumeTime: () => session.resumeTime,
-      setResumeTime: v => {
-        session.resumeTime = v
-      },
-      getSwitchGeneration: () => voiceSwitchGeneration,
-      setSwitchGeneration: v => {
-        voiceSwitchGeneration = v
-      },
-      setSwitching: v => {
-        voiceSwitching = v
-      },
-      setLastStatusReason: v => {
-        lastStatusReason = v
-      },
-      setStatusMessage: v => {
-        statusMessage = v
-      },
-      setMetadataAvailable: v => {
-        metadataAvailable = v
-      },
-    },
+    playback: stateApi,
     voice: {
       getEffectiveSegmentLang: effectiveSegmentLang,
       getResolveEffectiveVoice: resolveEffectiveVoice,

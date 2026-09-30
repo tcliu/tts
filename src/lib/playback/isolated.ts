@@ -11,7 +11,7 @@ import { LocalizedPlaybackError, type SegmentMeta, type PlaybackController, type
  * Mutable playback state setters for isolated playback.
  */
 export interface IsolatedState {
-  setController: (c: PlaybackController | null) => void
+  setCurrentController: (c: PlaybackController | null) => void
   setIsPlaying: (v: boolean) => void
   setPlaybackEnded: (v: boolean) => void
   setLastStatusReason: (v: StatusReason) => void
@@ -141,7 +141,7 @@ export function createIsolatedPlayer(deps: IsolatedDeps) {
     }
 
     const controller: PlaybackController = { cancelled: false, abort: new AbortController() }
-    state.setController(controller)
+    state.setCurrentController(controller)
     state.setIsPlaying(true)
     state.setPlaybackEnded(false)
     state.setLastStatusReason('ready')
@@ -212,7 +212,7 @@ export function createIsolatedPlayer(deps: IsolatedDeps) {
         spokenEnd,
       )
       if (controller.cancelled) return true
-      state.setController(null)
+      state.setCurrentController(null)
       state.setIsPlaying(false)
       state.setActiveInfoOffset(-1)
       state.setActiveInfoKind(null)
@@ -226,7 +226,7 @@ export function createIsolatedPlayer(deps: IsolatedDeps) {
       return true
     } catch (error) {
       if (controller.cancelled) return true
-      state.setController(null)
+      state.setCurrentController(null)
       state.setIsPlaying(false)
       state.setActiveInfoOffset(-1)
       state.setActiveInfoKind(null)
