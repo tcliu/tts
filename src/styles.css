@@ -6,6 +6,12 @@
   --text-md: 0.9375rem; /* 15px */
   --text-lg: 1.125rem; /* 18px */
 
+  /* Transient hint layer: above portalled z-40 dialogs (which paint after the
+     layout host in body order) and below the z-50 dev tag. The `--z-index-*`
+     namespace is what Tailwind v4 turns into the `z-tooltip` utility; a
+     `--z-*` name would emit an unused variable and silently drop the class. */
+  --z-index-tooltip: 45;
+
   /* Playback-toolbar reveal rungs, calibrated to measured button widths
       (labels at --text-sm, worst-case Latin metrics) at the toolbar's container
       width (viewport minus the 12px main padding each side). Do not reuse the

@@ -42,6 +42,9 @@ Project-specific development conventions for the TTS web app.
   and port a shared-component fix back there in the same change; `ui-lib`'s
   parity gate fails otherwise.
 - Component attributes stay camelCase.
+- Plain-text hints use `data-tip` with the shared `use:tooltip` engine (the
+  route layout hosts the `#tip` box via `setTipBox`); rich positioned content
+  keeps the `Tooltip` component.
 - Reuse this project's existing UI primitives and patterns when they fit,
   especially dialog, form, dropdown, editor, and icon components; do not build a
   parallel design system for equivalent controls.
@@ -62,6 +65,9 @@ Project-specific development conventions for the TTS web app.
 - Dev-server probe scripts matching by `GET /api/info` must require a string app identity; the catalog service itself answers 200 with an identity-less envelope and otherwise surfaces as null-identity noise.
 - Z ladder: sticky content `z-10`, overlays (drawer, dialogs, menus) `z-40`, dev tag
   `z-50` — keep overlays at or below `z-40` so the tag is never covered.
+  Exception: the transient `use:tooltip` hint host uses the `--z-index-tooltip`
+  token (45), above portalled `z-40` dialogs that paint after it in body
+  order, still below the dev tag.
 - Log server-side state-changing actions through `src/lib/server/logging` per
   `logging.md` (structured `ip=<ip> action=<action> ...`, `_start`/`_end` with
   `elapsed_ms` for async ops); never log secrets, tokens, or document contents.
