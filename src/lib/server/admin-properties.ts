@@ -3,28 +3,39 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 export type PropertySource = 'file' | 'environment' | 'default'
+export type PropertyKind = 'number' | 'boolean'
 
 export interface PropertyDefinition {
   key: string
   labelKey: string
   descriptionKey: string
   envKey: string
-  defaultValue: number
-  min: number
-  max: number
+  kind: PropertyKind
+  defaultValue: number | boolean
+  min?: number
+  max?: number
 }
 
 export interface AdminProperty extends PropertyDefinition {
-  value: number
+  value: number | boolean
   source: PropertySource
 }
 
 export const PROPERTY_DEFINITIONS: PropertyDefinition[] = [
   {
+    key: 'app_active',
+    labelKey: 'admin.propAppActiveLabel',
+    descriptionKey: 'admin.propAppActiveDesc',
+    envKey: 'APP_ACTIVE',
+    kind: 'boolean',
+    defaultValue: true,
+  },
+  {
     key: 'tts_rate_limit_max',
     labelKey: 'admin.propRateLimitMaxLabel',
     descriptionKey: 'admin.propRateLimitMaxDesc',
     envKey: 'TTS_RATE_LIMIT_MAX',
+    kind: 'number',
     defaultValue: 60,
     min: 1,
     max: 10000,
@@ -34,6 +45,7 @@ export const PROPERTY_DEFINITIONS: PropertyDefinition[] = [
     labelKey: 'admin.propMaxTextLengthLabel',
     descriptionKey: 'admin.propMaxTextLengthDesc',
     envKey: 'TTS_MAX_TEXT_LENGTH',
+    kind: 'number',
     defaultValue: 2000,
     min: 1,
     max: 10000,
@@ -43,6 +55,7 @@ export const PROPERTY_DEFINITIONS: PropertyDefinition[] = [
     labelKey: 'admin.propCacheTtlLabel',
     descriptionKey: 'admin.propCacheTtlDesc',
     envKey: 'TTS_CACHE_TTL_MS',
+    kind: 'number',
     defaultValue: 7 * 24 * 60 * 60 * 1000,
     min: 60 * 1000,
     max: 365 * 24 * 60 * 60 * 1000,
@@ -52,6 +65,7 @@ export const PROPERTY_DEFINITIONS: PropertyDefinition[] = [
     labelKey: 'admin.propCacheMaxEntriesLabel',
     descriptionKey: 'admin.propCacheMaxEntriesDesc',
     envKey: 'TTS_CACHE_MAX_ENTRIES',
+    kind: 'number',
     defaultValue: 500,
     min: 1,
     max: 100000,
@@ -61,6 +75,7 @@ export const PROPERTY_DEFINITIONS: PropertyDefinition[] = [
     labelKey: 'admin.propCacheMaxBytesLabel',
     descriptionKey: 'admin.propCacheMaxBytesDesc',
     envKey: 'TTS_CACHE_MAX_BYTES',
+    kind: 'number',
     defaultValue: 200 * 1024 * 1024,
     min: 1024 * 1024,
     max: 10 * 1024 * 1024 * 1024,
@@ -70,6 +85,7 @@ export const PROPERTY_DEFINITIONS: PropertyDefinition[] = [
     labelKey: 'admin.propEdgeTtsTimeoutLabel',
     descriptionKey: 'admin.propEdgeTtsTimeoutDesc',
     envKey: 'EDGE_TTS_TIMEOUT_MS',
+    kind: 'number',
     defaultValue: 30_000,
     min: 1000,
     max: 120_000,
@@ -79,6 +95,7 @@ export const PROPERTY_DEFINITIONS: PropertyDefinition[] = [
     labelKey: 'admin.propPasswordMinLengthLabel',
     descriptionKey: 'admin.propPasswordMinLengthDesc',
     envKey: 'AUTH_PASSWORD_MIN_LENGTH',
+    kind: 'number',
     defaultValue: 8,
     min: 4,
     max: 128,
@@ -138,11 +155,45 @@ function readNumber(raw: string | undefined): number | null {
 }
 
 function isInRange(definition: PropertyDefinition, value: number): boolean {
-  return Number.isInteger(value) && value >= definition.min && value <= definition.max
+  return (
+    Number.isInteger(value) &&
+    value >= (definition.min ?? Number.NEGATIVE_INFINITY) &&
+    value <= (definition.max ?? Number.POSITIVE_INFINITY)
+  )
 }
 
-function effectiveValue(definition: PropertyDefinition): { value: number; source: PropertySource } {
+// Boolean values are stored as JSON booleans in the file; environment values
+// use the usual truthy/falsy spellings. Anything unrecognized falls back so a
+// typo never silently changes behavior.
+const TRUE_VALUES = ['1', 'true', 'yes', 'on']
+const FALSE_VALUES = ['0', 'false', 'no', 'off']
+
+function readBoolean(raw: string | undefined): boolean | null {
+  if (raw === undefined) {
+    return null
+  }
+  const trimmed = raw.trim().toLowerCase()
+  if (TRUE_VALUES.includes(trimmed)) {
+    return true
+  }
+  if (FALSE_VALUES.includes(trimmed)) {
+    return false
+  }
+  return null
+}
+
+function effectiveValue(definition: PropertyDefinition): { value: number | boolean; source: PropertySource } {
   const stored = readFileValues()[definition.key]
+  if (definition.kind === 'boolean') {
+    if (typeof stored === 'boolean') {
+      return { value: stored, source: 'file' }
+    }
+    const envValue = readBoolean(process.env[definition.envKey])
+    if (envValue !== null) {
+      return { value: envValue, source: 'environment' }
+    }
+    return { value: definition.defaultValue, source: 'default' }
+  }
   if (typeof stored === 'number' && isInRange(definition, stored)) {
     return { value: stored, source: 'file' }
   }
@@ -153,15 +204,27 @@ function effectiveValue(definition: PropertyDefinition): { value: number; source
   return { value: definition.defaultValue, source: 'default' }
 }
 
-function getValue(key: string): number {
-  return effectiveValue(assertKnownPropertyKey(key)).value
+function getNumberValue(key: string): number {
+  const value = effectiveValue(assertKnownPropertyKey(key)).value
+  if (typeof value !== 'number') {
+    throw new Error(`Property ${key} is not a number`)
+  }
+  return value
+}
+
+function getBooleanValue(key: string): boolean {
+  const value = effectiveValue(assertKnownPropertyKey(key)).value
+  if (typeof value !== 'boolean') {
+    throw new Error(`Property ${key} is not a boolean`)
+  }
+  return value
 }
 
 export function listProperties(): AdminProperty[] {
   return PROPERTY_DEFINITIONS.map(definition => ({ ...definition, ...effectiveValue(definition) }))
 }
 
-export type PropertyValidationReason = 'unknown' | 'integer' | 'range'
+export type PropertyValidationReason = 'unknown' | 'integer' | 'range' | 'invalid'
 
 export class PropertyValidationError extends Error {
   readonly reason: PropertyValidationReason
@@ -174,23 +237,33 @@ export class PropertyValidationError extends Error {
   }
 }
 
-export function validatePropertyValue(key: string, value: unknown): number {
+export function validatePropertyValue(key: string, value: unknown): number | boolean {
   const definition = getDefinition(key)
   if (!definition) {
     throw new PropertyValidationError('unknown', key)
+  }
+  if (definition.kind === 'boolean') {
+    if (typeof value === 'boolean') {
+      return value
+    }
+    const parsed = typeof value === 'string' ? readBoolean(value) : value === 0 || value === 1 ? value === 1 : null
+    if (parsed === null) {
+      throw new PropertyValidationError('invalid', key)
+    }
+    return parsed
   }
   const parsed = typeof value === 'number' ? value : typeof value === 'string' ? Number(value.trim()) : NaN
   if (!Number.isInteger(parsed)) {
     throw new PropertyValidationError('integer', key)
   }
-  if (parsed < definition.min || parsed > definition.max) {
+  if (parsed < (definition.min ?? Number.NEGATIVE_INFINITY) || parsed > (definition.max ?? Number.POSITIVE_INFINITY)) {
     throw new PropertyValidationError('range', key)
   }
   return parsed
 }
 
 export async function setPropertyValues(
-  updates: Array<{ key: string; value: number | null }>,
+  updates: Array<{ key: string; value: number | boolean | null }>,
 ): Promise<AdminProperty[]> {
   const current = { ...readFileValues() }
   for (const update of updates) {
@@ -216,32 +289,38 @@ export function resetPropertiesCache(): void {
   fileCache = null
 }
 
+// Opt-out flag served as the `active` field of `GET /api/info`; a catalog scan
+// skips this instance entirely when false. Defaults on.
+export function getAppActive(): boolean {
+  return getBooleanValue('app_active')
+}
+
 export function getRateLimitMax(): number {
-  return getValue('tts_rate_limit_max')
+  return getNumberValue('tts_rate_limit_max')
 }
 
 export function getMaxTextLength(): number {
-  return getValue('tts_max_text_length')
+  return getNumberValue('tts_max_text_length')
 }
 
 export function getCacheTtlMs(): number {
-  return getValue('tts_cache_ttl_ms')
+  return getNumberValue('tts_cache_ttl_ms')
 }
 
 export function getCacheMaxEntries(): number {
-  return getValue('tts_cache_max_entries')
+  return getNumberValue('tts_cache_max_entries')
 }
 
 export function getCacheMaxBytes(): number {
-  return getValue('tts_cache_max_bytes')
+  return getNumberValue('tts_cache_max_bytes')
 }
 
 export function getEdgeTtsTimeoutMs(): number {
-  return getValue('edge_tts_timeout_ms')
+  return getNumberValue('edge_tts_timeout_ms')
 }
 
 export function getPasswordMinLength(): number {
-  return getValue('auth_password_min_length')
+  return getNumberValue('auth_password_min_length')
 }
 
 export function ensureDataDirSync(): void {

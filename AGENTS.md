@@ -87,8 +87,10 @@ Project-specific development conventions for the TTS web app.
 - Enforce per-user document quotas on writes inside a transaction; enable
   SQLite foreign keys so development matches production ownership and cascade
   behavior.
-- Expose tunable policy thresholds as managed admin properties (file →
-  environment → compiled default) instead of hardcoded constants, per `js-ts.md`.
+- Expose tunable policy thresholds as managed admin properties (`number |
+  boolean`; file → environment → compiled default) instead of hardcoded
+  constants, per `js-ts.md`. `app_active` (`APP_ACTIVE`) is the `/api/info`
+  active opt-out a catalog scan honors.
 - Throwaway e2e accounts use `e2e_<purpose>_<timestamp>` usernames
   (`load_<purpose>_<timestamp>` for stress runs, which never target prod);
   machine rows are identifiable via `LIKE 'e2e\_%'` and must be deleted after

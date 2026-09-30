@@ -142,8 +142,8 @@ Server endpoints (+server.ts) ──► edge-tts.ts, server/tts-cache.ts
 - **Server/client boundary** — two unauthenticated network boundaries exist:
   the synthesis API (client `tts-client.ts` → `POST /api/tts/synthesize`,
   validated, Edge TTS) and the catalog identity endpoint
-  (`GET /api/info`: app identity + serving branch for the scanner and e2e
-  port discovery). The admin client (`admin-client.ts`) talks to
+  (`GET /api/info`: app identity + serving branch + `active` opt-out for the
+  scanner and e2e port discovery). The admin client (`admin-client.ts`) talks to
   `/api/admin/*` under a session cookie.
 - **Theme system** — themes are CSS variable overrides in `src/styles.css`
   under `[data-theme='…']`. A pre-paint inline script in `app.html` applies

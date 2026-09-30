@@ -285,8 +285,10 @@ speeds, text segmentation, and sequential segment playback behavior.
 
 - Unauthenticated `GET /api/info` returns app identity for the
   project-catalog scanner and e2e port discovery: `id`, `name`, `icon`,
-  `summary`, `description`, `framework`, `repo`, `status`, plus `branch` and
-  `profile`.
+  `summary`, `description`, `framework`, `repo`, `status`, plus `branch`,
+  `profile`, and `active`. `active` (default `true`) resolves from the
+  `app_active` property / `APP_ACTIVE` env; a catalog scan skips the instance
+  entirely when it is `false`.
 - `branch` resolves once per process from `VERCEL_GIT_COMMIT_REF` /
   `GIT_BRANCH`, else the checkout's `git rev-parse --abbrev-ref HEAD`,
   else null where git is unavailable. `profile` is the runtime

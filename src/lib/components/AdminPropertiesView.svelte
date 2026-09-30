@@ -1,6 +1,7 @@
 <script lang="ts">
   import Button from './Button.svelte'
   import NumberInput from './NumberInput.svelte'
+  import SelectDropdown from './SelectDropdown.svelte'
   import ResetIcon from '$lib/icons/ResetIcon.svelte'
   import RefreshIcon from '$lib/icons/RefreshIcon.svelte'
   import SaveIcon from '$lib/icons/SaveIcon.svelte'
@@ -21,6 +22,11 @@
     environment: i18n.t('admin.sourceEnvironment'),
     default: i18n.t('admin.sourceDefault'),
   })
+
+  const booleanOptions = $derived([
+    { value: 'true', label: i18n.t('admin.yes') },
+    { value: 'false', label: i18n.t('admin.no') },
+  ])
 
   let applyError = $state('')
   let resetError = $state('')
@@ -125,18 +131,29 @@
           </p>
         </div>
         <div class="flex min-w-0 items-center gap-2">
-          <NumberInput
-            bind:value={
-              () => propertiesState.draftValues[property.key] ?? String(property.value),
-              v => propertiesState.setDraftValue(property.key, v)
-            }
-            min={property.min}
-            max={property.max}
-            step={1}
-            disabled={propertiesState.pending}
-            ariaLabel={label}
-            incrementLabel={i18n.t('increment')}
-            decrementLabel={i18n.t('decrement')} />
+          {#if property.kind === 'boolean'}
+            <SelectDropdown
+              buttonLabel={(propertiesState.draftValues[property.key] ?? String(property.value)) === 'true'
+                ? i18n.t('admin.yes')
+                : i18n.t('admin.no')}
+              options={booleanOptions}
+              activeValue={propertiesState.draftValues[property.key] ?? String(property.value)}
+              ariaLabel={label}
+              onSelect={value => propertiesState.setDraftValue(property.key, value)} />
+          {:else}
+            <NumberInput
+              bind:value={
+                () => propertiesState.draftValues[property.key] ?? String(property.value),
+                v => propertiesState.setDraftValue(property.key, v)
+              }
+              min={property.min}
+              max={property.max}
+              step={1}
+              disabled={propertiesState.pending}
+              ariaLabel={label}
+              incrementLabel={i18n.t('increment')}
+              decrementLabel={i18n.t('decrement')} />
+          {/if}
           {#if property.source === 'file'}
             <Button
               size="sm"

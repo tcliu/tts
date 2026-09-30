@@ -169,6 +169,10 @@ export const en = {
     select: 'Select cached segment',
     playSelected: 'Play selected cached segments',
     stopPlayback: 'Stop selected cached segment playback',
+    download: 'Download',
+    downloadSelected: 'Download selected cached segments',
+    downloading: 'Preparing download…',
+    downloadFailed: 'Could not prepare the download.',
     reset: 'Reset playback, segment info, and cached audio',
   },
   table: {
@@ -272,9 +276,14 @@ export const en = {
     reload: 'Reload',
     reset: 'Reset',
     retry: 'Retry',
+    yes: 'Yes',
+    no: 'No',
     serverCache: 'Server synthesis cache',
     serverCacheEmpty: 'No cached server entries.',
     clearAllServerCache: 'Clear all server cached entries',
+    propAppActiveLabel: 'App active',
+    propAppActiveDesc:
+      'Report this app as active in GET /api/info. When off, catalog scans skip it entirely (never imported, updated, or marked missing).',
     propRateLimitMaxLabel: 'Rate limit (requests per minute)',
     propRateLimitMaxDesc:
       'Maximum synthesis requests per IP per 60-second window. Cache hits and 304 revalidations never count toward the budget.',

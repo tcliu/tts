@@ -7,6 +7,7 @@ import {
   deletePropertyValue,
   getCacheMaxBytes,
   getCacheMaxEntries,
+  getAppActive,
   getCacheTtlMs,
   getEdgeTtsTimeoutMs,
   getMaxTextLength,
@@ -23,6 +24,7 @@ let savedEnv: Record<string, string | undefined>
 
 const ENV_KEYS = [
   'TTS_PROPERTIES_FILE',
+  'APP_ACTIVE',
   'TTS_RATE_LIMIT_MAX',
   'TTS_MAX_TEXT_LENGTH',
   'TTS_CACHE_TTL_MS',
@@ -58,7 +60,13 @@ afterEach(async () => {
 describe('admin-properties', () => {
   it('lists compiled defaults when nothing is set', () => {
     const properties = listProperties()
-    expect(properties).toHaveLength(7)
+    expect(properties).toHaveLength(8)
+    expect(properties.find(p => p.key === 'app_active')).toMatchObject({
+      kind: 'boolean',
+      value: true,
+      source: 'default',
+    })
+    expect(getAppActive()).toBe(true)
     expect(properties.find(p => p.key === 'tts_rate_limit_max')).toMatchObject({ value: 60, source: 'default' })
     expect(getRateLimitMax()).toBe(60)
     expect(getMaxTextLength()).toBe(2000)
@@ -80,6 +88,28 @@ describe('admin-properties', () => {
     await setPropertyValues([{ key: 'tts_rate_limit_max', value: 30 }])
     expect(getRateLimitMax()).toBe(30)
     expect(listProperties().find(p => p.key === 'tts_rate_limit_max')).toMatchObject({ value: 30, source: 'file' })
+  })
+
+  it('resolves the boolean app_active flag from file, environment, then default', async () => {
+    expect(getAppActive()).toBe(true)
+    process.env.APP_ACTIVE = 'false'
+    expect(getAppActive()).toBe(false)
+    expect(listProperties().find(p => p.key === 'app_active')).toMatchObject({ value: false, source: 'environment' })
+    await setPropertyValues([{ key: 'app_active', value: true }])
+    expect(getAppActive()).toBe(true)
+    expect(listProperties().find(p => p.key === 'app_active')).toMatchObject({ value: true, source: 'file' })
+    // An unrecognized environment spelling falls through to the default.
+    process.env.APP_ACTIVE = 'maybe'
+    await deletePropertyValue('app_active')
+    expect(getAppActive()).toBe(true)
+    expect(listProperties().find(p => p.key === 'app_active')).toMatchObject({ value: true, source: 'default' })
+  })
+
+  it('validates boolean writes and rejects unrecognized spellings', () => {
+    expect(validatePropertyValue('app_active', false)).toBe(false)
+    expect(validatePropertyValue('app_active', 'no')).toBe(false)
+    expect(validatePropertyValue('app_active', 'yes')).toBe(true)
+    expect(() => validatePropertyValue('app_active', 'maybe')).toThrow()
   })
 
   it('validates ranges and rejects unknown keys', () => {
