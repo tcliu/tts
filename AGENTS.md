@@ -151,6 +151,10 @@ Project-specific development conventions for the TTS web app.
   and overlay-only dismissals (Escape, backdrop) derive from one docked state
   and cannot drift. Playback toolbar is a container-query ladder; recalibrate
   paired band tables together when thresholds change.
+- AppShell pane slide in/out animates only for user-driven changes: the
+  duration stays zero until the first pointer/key interaction, so the initial
+  paint (including the docked pane that mounts once the container measures
+  desktop) appears in place instead of sweeping in on page load.
 - `/login` carries no form: unauthenticated visits redirect to the editor with
   `?login=1`, which auto-opens the sign-in dialog once (param stripped via
   `replaceState`, no navigation). Explicit sign-out lands on `/`; only expired
