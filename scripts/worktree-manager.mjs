@@ -352,16 +352,18 @@ function paneKillChild(pane = state.pane) {
   if (!pane || !pane.running) return
   try {
     process.kill(-pane.child.pid, 'SIGTERM')
-  } catch {
-    // ESRCH here means the group already exited; the child's own exit handler
-    // clears `running`, so there is nothing to report.
+  } catch (error) {
+    if (error?.code !== 'ESRCH') throw error
+    // ESRCH: the group already exited; the child's own exit handler clears
+    // `running`, so there is nothing to report.
   }
   pane.escalate = setTimeout(() => {
     if (pane.running) {
       try {
         process.kill(-pane.child.pid, 'SIGKILL')
-      } catch {
-        // Same as above: an already-dead group needs no escalation.
+      } catch (error) {
+        if (error?.code !== 'ESRCH') throw error
+        // ESRCH: an already-dead group needs no escalation.
       }
     }
   }, KILL_ESCALATE_MS)
@@ -500,14 +502,18 @@ function runInWorktree(cmd, row) {
   const pane = state.pane
   if (pane.running) return
   if (pane.lines.length) pane.lines.push('')
-  pane.lines.push(`$ ${maskCommandLine(cmd)}`)
+  // Mask once for every display surface: the echoed line, the pane title, and
+  // the status lines all render the command, so masking only the echo would
+  // leak a secret typed at the command prompt.
+  const displayCmd = maskCommandLine(cmd)
+  pane.lines.push(`$ ${displayCmd}`)
   if (pane.lines.length > OUTPUT_MAX_LINES) {
     pane.lines.splice(0, pane.lines.length - OUTPUT_MAX_LINES)
   }
   pane.pending = ''
   pane.scroll = 0
   pane.exit = null
-  pane.cmd = cmd
+  pane.cmd = displayCmd
   const decoder = new StringDecoder('utf8')
   const child = spawn(cmd, {
     shell: true,
