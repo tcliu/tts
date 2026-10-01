@@ -2,13 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { strFromU8, unzipSync } from 'fflate'
 import type { TtsBoundary } from './tts-reference'
 import {
-  attachPlaybackBounds,
   buildSynthesisCacheZip,
   deriveSentenceRowsForExport,
   hashForFilename,
   zipFilenameForEntries,
-  type PlaybackRow,
 } from './synthesis-cache-export'
+import { attachPlaybackBounds, type PlaybackRow } from './synthesis-cache/audio-bounds'
 import type { SynthesisCacheEntry } from './tts-client'
 
 type LevelSpec = { until: number; level: number }
