@@ -41,13 +41,21 @@ Project-specific development conventions for the TTS web app.
   scripts is the sibling `ui-lib` project. Vendor them through the `unify` skill
   and port a shared-component fix back there in the same change; `ui-lib`'s
   parity gate fails otherwise.
+- Vendor a parity-gated component's non-gated global rule from ui-lib alongside
+  the component (the portaled `Tooltip` needs `src/styles.css`'s `.st-tooltip`);
+  without it the component silently loses its styling — no `position: fixed`
+  drops the portaled box into normal flow and adds a page scrollbar.
 - Component attributes stay camelCase.
 - Plain-text hints use `data-tip` with the shared `use:tooltip` engine (the
   route layout hosts the `#tip` box via `setTipBox`); rich positioned content
   keeps the `Tooltip` component.
 - Reuse this project's existing UI primitives and patterns when they fit,
   especially dialog, form, dropdown, editor, and icon components; do not build a
-  parallel design system for equivalent controls.
+  parallel design system for equivalent controls. Every button is the shared
+  `Button` component (icon-only through its `icon` snippet) per
+  `~/.agents/references/ui-patterns.md` (Shared components), never a raw
+  `<button>`; skin-carrying buttons keep raw markup per that reference's
+  documented exceptions.
 - Do not read or reuse any archived web implementation under `archive/`; it is
   out of scope for this project.
 - Apply code changes in a separate git branch and worktree under `.worktrees/`
@@ -157,6 +165,12 @@ Project-specific development conventions for the TTS web app.
   duration stays zero until the first pointer/key interaction, so the initial
   paint (including the docked pane that mounts once the container measures
   desktop) appears in place instead of sweeping in on page load.
+- The documents route defaults its docked state on so the docked left pane is
+  present in the server/first paint on desktop instead of appearing after
+  hydration; a page-scoped `@media (max-width: 63.999rem)` guard hides that
+  pre-measure docked pane below `lg` so a narrow first paint never shows the
+  squeezed pane, and the `matchMedia` effect corrects the narrow case after
+  mount.
 - `/login` carries no form: unauthenticated visits redirect to the editor with
   `?login=1`, which auto-opens the sign-in dialog once (param stripped via
   `replaceState`, no navigation). Explicit sign-out lands on `/`; only expired
