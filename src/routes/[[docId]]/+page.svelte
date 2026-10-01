@@ -76,7 +76,13 @@
   // drawer is docked into the layout at this width, overlay below it. Kept in
   // sync with AppShell's `lg`-pinned pane presentation (see AGENTS.md).
   const DOCKED_QUERY = '(min-width: 64rem)'
-  let isDocked = $state(false)
+  // Server/first paint stays docked (AppShell's contract, see AppShell.svelte)
+  // so the docked pane is present in the SSR HTML on desktop instead of
+  // appearing only after hydration; the effect below corrects narrow viewports
+  // after mount. The `@media (max-width: 63.999rem)` guard at the bottom hides
+  // this pre-measure docked pane below `lg` so a narrow first paint never shows
+  // the squeezed pane.
+  let isDocked = $state(true)
   $effect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return
     const mq = window.matchMedia(DOCKED_QUERY)
@@ -1029,3 +1035,15 @@
     type="warning"
     onClose={() => (sessionToastDismissed = true)} />
 {/if}
+
+<style>
+  /* Until the client effect has measured the viewport, hide the docked pane
+     below `lg` (matching DOCKED_QUERY, 64rem) so a narrow first paint never
+     shows the squeezed pane; the floating overlay below `lg` takes over once
+     `isDocked` corrects after mount. */
+  @media (max-width: 63.999rem) {
+    :global(.app-shell-pane[data-drawer-presentation='docked']) {
+      display: none;
+    }
+  }
+</style>

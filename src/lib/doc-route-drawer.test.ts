@@ -23,6 +23,12 @@ describe('doc route drawer layout contract', () => {
     expect(drawerSource).not.toContain('lg:pointer-events-none')
   })
 
+  it('keeps the first paint docked and hides the pre-measure docked pane below lg', () => {
+    expect(pageSource).toContain('let isDocked = $state(true)')
+    expect(pageSource).toContain('@media (max-width: 63.999rem)')
+    expect(pageSource).toContain(":global(.app-shell-pane[data-drawer-presentation='docked'])")
+  })
+
   it('only autofocuses the drawer search in overlay mode', () => {
     expect(pageSource).toContain('const overlayDrawerOpen = $derived(!isDocked && drawer.drawerOpen)')
     expect(pageSource).toContain('if (!overlayDrawerOpen) {')
