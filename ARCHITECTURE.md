@@ -46,7 +46,7 @@ tts/
 │       ├── metadata/             # Info panel row builders
 │       ├── document-editor/      # Editor helpers (draft names, navigation gating)
 │       ├── tts/                  # Language detection, segmentation
-│       ├── synthesis-cache/      # Voice helpers
+│       ├── synthesis-cache/      # Cache export helpers (voice, audio bounds, index template)
 │       ├── data-table/           # Column resize helpers
 │       ├── actions/              # Reusable DOM actions (dropdown, drag-close, list selection)
 │       ├── locales/              # Per-locale UI strings (en, zh-TW, zh-CN)

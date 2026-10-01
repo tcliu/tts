@@ -1,13 +1,16 @@
 <script lang="ts">
   import { onDestroy } from 'svelte'
+  import { toast } from 'svelte-sonner'
   import BaseDialog from '$lib/components/BaseDialog.svelte'
   import Button from '$lib/components/Button.svelte'
   import DataTable, { type DataTableColumn } from '$lib/components/DataTable.svelte'
   import DeleteIcon from '$lib/icons/DeleteIcon.svelte'
+  import ExportIcon from '$lib/icons/ExportIcon.svelte'
   import SpeakerIcon from '$lib/icons/SpeakerIcon.svelte'
   import StopIcon from '$lib/icons/StopIcon.svelte'
   import { getI18nContext } from '$lib/i18n.svelte'
   import { formatBytes } from '$lib/format-bytes'
+  import { buildSynthesisCacheZip, zipFilenameForEntries } from '$lib/synthesis-cache-export'
   import type { SynthesisCacheEntry } from '$lib/tts-client'
   import { VOICE_LOOKUP as voiceLookup, voiceLabel, languageLabel, snippet } from '$lib/synthesis-cache/voice-helpers'
 
@@ -26,6 +29,8 @@
   let search = $state('')
   let selectedKeys = $state(new Set<string>())
   let playing = $state(false)
+  let downloading = $state(false)
+  let downloadAnchor = $state<HTMLAnchorElement | null>(null)
   let currentAudio = $state<HTMLAudioElement | null>(null)
   let currentAudioUrl = $state('')
   let playGeneration = 0
@@ -239,6 +244,33 @@
     selectedKeys = new Set()
   }
 
+  async function downloadSelected() {
+    const queue = selectedEntries.filter(entry => entry.segment.blob)
+    if (queue.length === 0 || downloading) return
+    if (queue.length < selectedEntries.length) {
+      // Some selected records lost their audio; a partial zip would mislead.
+      toast.error(i18n.t('cache.downloadFailed'))
+      return
+    }
+    downloading = true
+    try {
+      const blob = await buildSynthesisCacheZip(queue)
+      const anchor = downloadAnchor
+      if (anchor) {
+        const url = URL.createObjectURL(blob)
+        anchor.href = url
+        anchor.download = zipFilenameForEntries(queue)
+        anchor.click()
+        setTimeout(() => URL.revokeObjectURL(url), 4000)
+      }
+    } catch (error) {
+      console.error(error)
+      toast.error(i18n.t('cache.downloadFailed'))
+    } finally {
+      downloading = false
+    }
+  }
+
   function cleanupAudio() {
     currentAudio?.pause()
     currentAudio = null
@@ -311,6 +343,13 @@
 
 <BaseDialog title={i18n.t('cache.detailsTitle')} maxWidth="wide" height="tall" closeLabel={i18n.t('close')} {onCancel}>
   <div class="flex min-h-0 flex-1 flex-col gap-1.5">
+    <a
+      bind:this={downloadAnchor}
+      href="about:blank"
+      download
+      tabindex="-1"
+      class="hidden"
+      aria-label={i18n.t('cache.downloadSelected')}></a>
     <div
       class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/50 p-3">
       <div class="min-w-0 flex-1">
@@ -342,6 +381,17 @@
             {/if}
           {/snippet}
           {playing ? i18n.t('stop') : i18n.t('playback.label')}
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={!hasSelection || downloading}
+          ariaLabel={i18n.t('cache.downloadSelected')}
+          onClick={() => void downloadSelected()}>
+          {#snippet icon()}
+            <ExportIcon size="sm" />
+          {/snippet}
+          {downloading ? i18n.t('cache.downloading') : i18n.t('cache.download')}
         </Button>
         <Button
           variant="secondary"
