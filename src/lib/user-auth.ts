@@ -70,14 +70,14 @@ export async function register(username: string, email: string, password: string
 
 export async function logout(): Promise<void> {
   const response = await fetch(`${AUTH_PATH}/logout`, { method: 'POST' })
-  await parseResponse<{ ok: boolean }>(response, 'Failed to sign out')
+  await parseResponse<{ ok: boolean }>(response, 'sign_out_failed')
 }
 
 export async function fetchUserSession(): Promise<UserSessionInfo> {
   const response = await fetch(`${AUTH_PATH}/session`)
   const body = await parseResponse<{ user?: User | null; admin?: AdminIdentity | null }>(
     response,
-    'Failed to check session',
+    'session_check_failed',
   )
   return { user: body.user ?? null, admin: body.admin ?? null }
 }

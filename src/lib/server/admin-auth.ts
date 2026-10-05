@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import type { RequestEvent } from '@sveltejs/kit'
+import { getLoginMaxAttempts, getLoginWindowMs } from './admin-properties'
 import { getDb } from './db'
 import { isProdRuntime } from './profile'
 
@@ -8,9 +9,6 @@ export const ADMIN_SESSION_TTL_MS = 24 * 60 * 60 * 1000
 export const ADMIN_SESSION_MAX_AGE = 60 * 60 * 24
 export const ADMIN_SESSION_REMEMBER_TTL_MS = 30 * 24 * 60 * 60 * 1000
 export const ADMIN_SESSION_REMEMBER_MAX_AGE = 60 * 60 * 24 * 30
-
-const LOGIN_MAX_ATTEMPTS = 5
-const LOGIN_WINDOW_MS = 15 * 60 * 1000
 
 function scryptAsync(password: string, salt: Buffer, keylen: number): Promise<Buffer> {
   return new Promise((resolve, reject) => {
@@ -113,7 +111,7 @@ export async function isLoginRateLimited(ip: string): Promise<boolean> {
     await getDb()
   ).query<{ count: number; reset_at: number }>('select count, reset_at from login_attempts where ip = $1', [ip])
   const bucket = result.rows[0]
-  return !!bucket && Date.now() < Number(bucket.reset_at) && Number(bucket.count) >= LOGIN_MAX_ATTEMPTS
+  return !!bucket && Date.now() < Number(bucket.reset_at) && Number(bucket.count) >= getLoginMaxAttempts()
 }
 
 export async function recordLoginAttempt(ip: string): Promise<void> {
@@ -126,10 +124,11 @@ export async function recordLoginAttempt(ip: string): Promise<void> {
     )
     const row = current.rows[0]
     if (!row || now >= Number(row.reset_at)) {
+      const resetAt = now + getLoginWindowMs()
       if (!row) {
-        await query('insert into login_attempts (ip, count, reset_at) values ($1, 1, $2)', [ip, now + LOGIN_WINDOW_MS])
+        await query('insert into login_attempts (ip, count, reset_at) values ($1, 1, $2)', [ip, resetAt])
       } else {
-        await query('update login_attempts set count = 1, reset_at = $2 where ip = $1', [ip, now + LOGIN_WINDOW_MS])
+        await query('update login_attempts set count = 1, reset_at = $2 where ip = $1', [ip, resetAt])
       }
       return
     }

@@ -45,6 +45,8 @@ export function isRateLimited(ip: string): boolean {
   return false
 }
 
+// Test seam: clears the in-memory buckets between tests. Production never
+// resets the limiter, so this has no non-test callers.
 export function resetRateLimit() {
   buckets.clear()
 }
