@@ -9,12 +9,7 @@ import {
   type TtsSegment,
   type TtsVoice,
 } from './tts-reference'
-import {
-  getCachedSynthesis,
-  isSynthesisCacheHydrated,
-  onSynthesisCacheHydrated,
-  peekCachedSynthesis,
-} from './tts-client'
+import { getCachedSynthesis, peekCachedSynthesis } from './tts-client'
 import { CANONICAL_SYNTHESIS_RATE, canonicalRate } from './tts-cache-key'
 import type { I18nStore } from './i18n.svelte'
 import {
@@ -28,7 +23,6 @@ import {
   mediaAtForScaled as mediaAtForScaledPure,
   scaledAtForMedia as scaledAtForMediaPure,
   scaledDurationAt as scaledDurationAtPure,
-  segmentDurationAt as segmentDurationAtPure,
 } from './playback/progress'
 import {
   locateCaretBoundaryAtOrBefore as locateCaretBoundaryAtOrBeforeImpl,
@@ -36,9 +30,9 @@ import {
   resumeTimeForCharOffset as resumeTimeForCharOffsetImpl,
 } from './playback/voice-remap'
 import { createAudioPlayer } from './playback/audio'
-import { getHighlightRangeForPosition } from './playback/highlight'
 import { createVoiceSwitch } from './playback/voice-switch'
-import { buildSegmentMeta } from './playback/segment-meta'
+import { createSessionPriming } from './playback/session-priming'
+import { createPositioning } from './playback/positioning'
 import { createEmptySession, type PlaybackSession } from './playback/session'
 import { LocalizedPlaybackError } from './playback/types'
 import { createIsolatedPlayer } from './playback/isolated'
@@ -52,6 +46,7 @@ import {
 } from './playback/voice-session'
 import { createPlaybackEngine } from './playback/engine'
 import { createScopedPlayback } from './playback/scoped'
+import { fullSegmentsFor, resolveScopedPlaybackLang } from './playback/segment-cache'
 import type { PlaybackStateApi } from './playback/state'
 import type { SettingsHandle } from './use-settings.svelte'
 import {
@@ -231,21 +226,35 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
     })
   }
 
-  function applyPlaybackHighlight(from: number, to: number) {
-    const editor = deps.getEditor()
-    if (!editor) return
-    const useSelected =
-      session.selectionScoped &&
-      session.selectedRange &&
-      from >= session.selectedRange.from &&
-      to <= session.selectedRange.to &&
-      !!editor.setPlaybackHighlightSelected
-    if (useSelected) {
-      editor.setPlaybackHighlightSelected?.(from, to)
-    } else {
-      editor.setPlaybackHighlight?.(from, to)
-    }
-  }
+  const positioning = createPositioning({
+    session: { get: () => session },
+    meta: { map: () => segmentMetaMap },
+    audio: { get: () => currentAudio },
+    editor: { get: () => deps.getEditor() },
+    progress: {
+      getCurrentSegmentIndex: () => currentSegmentIndex,
+      setCurrentSegmentIndex: value => {
+        currentSegmentIndex = value
+      },
+      getPlaybackElapsed: () => playbackElapsed,
+      setPlaybackElapsed: value => {
+        playbackElapsed = value
+      },
+      setPlaybackDuration: value => {
+        playbackDuration = value
+      },
+      setTotalSegments: value => {
+        totalSegments = value
+      },
+      setMeasuredTotal: value => {
+        measuredTotal = value
+      },
+      setPlayedDuration: value => {
+        playedDuration = value
+      },
+    },
+  })
+  const applyPlaybackHighlight = positioning.applyPlaybackHighlight
 
   function effectiveSegmentLang(index: number): string {
     return voiceSessionEffectiveSegmentLang(session, index)
@@ -345,25 +354,7 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
     }
   })
 
-  // A stop landing at (or in the trailing silence after) the spoken end means
-  // the segment finished; treat it as a completed playback, not a pause.
-  function finishedSegmentIndexAtStop(): number {
-    const audio = currentAudio
-    if (!audio) {
-      return -1
-    }
-    const index = Math.max(0, currentSegmentIndex - 1)
-    const meta = segmentMetaMap[index]
-    if (!meta) {
-      return -1
-    }
-    const segmentDuration = segmentDurationAt(index)
-    if (segmentDuration <= 0) {
-      return -1
-    }
-    const audioAt = Math.max(0, audio.currentTime - (meta.spokenStart ?? 0))
-    return audioAt >= segmentDuration - RESUME_EPSILON ? index : -1
-  }
+  const finishedSegmentIndexAtStop = positioning.finishedSegmentIndexAtStop
 
   function stopPlayback() {
     // Invalidate a pending voice-switch resume: a Stop (or any path that
@@ -414,9 +405,7 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
     statusMessage = deps.i18n.t('playback.stopped')
   }
 
-  function segmentDurationAt(index: number): number {
-    return segmentDurationAtPure(segmentMetaMap, index)
-  }
+  const segmentDurationAt = positioning.segmentDurationAt
 
   function scaledDurationAt(index: number): number {
     return scaledDurationAtPure(segmentMetaMap, effectiveSpeed, index)
@@ -430,16 +419,7 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
     return mediaAtForScaledPure(segmentMetaMap, effectiveSpeed, index, scaledAt)
   }
 
-  function rememberResumePosition() {
-    session.resumeIndex = Math.max(0, currentSegmentIndex - 1)
-    const audioAt = currentAudio
-      ? Math.max(0, currentAudio.currentTime - (segmentMetaMap[session.resumeIndex]?.spokenStart ?? 0))
-      : playbackElapsed
-    const nudgedAt = audioAt > RESUME_EPSILON ? audioAt + RESUME_EPSILON : audioAt
-    const segmentDuration = segmentDurationAt(session.resumeIndex)
-    session.resumeTime = segmentDuration > 0 ? Math.min(Math.max(0, nudgedAt), segmentDuration) : Math.max(0, nudgedAt)
-    session.resumeSelection = deps.getEditor()?.getSelectionRange() ?? null
-  }
+  const rememberResumePosition = positioning.rememberResumePosition
 
   function withSuppressedSelection<T>(fn: () => T): T {
     suppressSelectionCounter += 1
@@ -468,43 +448,12 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
     }
   }
 
-  function updateHighlightForPosition(index: number, at: number): { from: number; to: number } | null {
-    const meta = segmentMetaMap[index]
-    const segment = session.segments[index]
-    if (!segment) return null
-    const absoluteBase = session.offset + segment.indexStart
-    const range = getHighlightRangeForPosition(meta, segment, at, absoluteBase)
-    if (!range) return null
-    applyPlaybackHighlight(range.from, range.to)
-    return range
-  }
+  const updateHighlightForPosition = positioning.updateHighlightForPosition
 
-  // Full-document segmentation is O(n) (~17ms at 226KB) and selection events
-  // fire per pointer move during a drag, so memoize the most recent splits by
-  // content string. splitTtsSegments is pure, so keying on the exact text is
-  // safe; a small FIFO cache covers content plus the scoped selection text.
-  const fullSplitCache = new Map<string, TtsSegment[]>()
-  const FULL_SPLIT_CACHE_LIMIT = 4
-  function fullSegmentsFor(content: string): TtsSegment[] {
-    let segments = fullSplitCache.get(content)
-    if (!segments) {
-      segments = splitTtsSegments(content)
-      if (fullSplitCache.size >= FULL_SPLIT_CACHE_LIMIT) {
-        const oldest = fullSplitCache.keys().next()
-        if (!oldest.done) fullSplitCache.delete(oldest.value)
-      }
-      fullSplitCache.set(content, segments)
-    }
-    return segments
-  }
   function ensureSegments(content: string): ReturnType<typeof splitTtsSegments> {
     const contentChanged = session.sourceContent !== content
     if (session.segments.length > 0 && !contentChanged) return session.segments
     return fullSegmentsFor(content)
-  }
-
-  function resolveScopedPlaybackLang(scopedText: string, content: string): string {
-    return splitTtsSegments(scopedText)[0]?.lang ?? fullSegmentsFor(content)[0]?.lang ?? 'en'
   }
 
   function applyScopedSession(input: {
@@ -573,26 +522,7 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
     }
   }
 
-  function setResumePosition(index: number, at: number, applySelection = true) {
-    if (session.segments.length === 0) return
-    const clampedIndex = Math.max(0, Math.min(index, session.segments.length - 1))
-    let accumulated = 0
-    for (let i = 0; i < clampedIndex; i += 1) {
-      accumulated += segmentDurationAt(i)
-    }
-    const segmentDuration = segmentDurationAt(clampedIndex)
-    const clampedAt = segmentDuration > 0 ? Math.min(Math.max(0, at), segmentDuration) : Math.max(0, at)
-    session.resumeIndex = clampedIndex
-    session.resumeTime = clampedAt
-    currentSegmentIndex = clampedIndex + 1
-    totalSegments = session.segments.length
-    measuredTotal = accumulated
-    playedDuration = accumulated
-    playbackElapsed = clampedAt
-    playbackDuration = segmentDuration
-    if (!applySelection) return
-    session.resumeSelection = updateHighlightForPosition(clampedIndex, clampedAt) ?? session.resumeSelection
-  }
+  const setResumePosition = positioning.setResumePosition
 
   function locateCaretBoundaryAtOrBefore(boundaries: TtsBoundary[], absoluteBase: number, caretOffset: number): number {
     return locateCaretBoundaryAtOrBeforeImpl(boundaries, absoluteBase, caretOffset)
@@ -754,91 +684,35 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
   })
   const runPlayback = __engine.runPlayback
 
-  function warmFromCache() {
-    if (!isSynthesisCacheHydrated()) {
-      // On boot the IndexedDB-backed segment cache may still be loading; defer
-      // the scan until it lands so a reload surfaces previously synthesized
-      // segments instead of warming from an empty map.
-      onSynthesisCacheHydrated(() => warmFromCache())
-      return
-    }
-    resetSession()
-    const content = deps.settings.content
-    if (!content.trim()) {
-      return
-    }
-    const segments = splitTtsSegments(content)
-    if (segments.length === 0) {
-      return
-    }
-    const selectedRange = deps.getEditor()?.getSelectionRange() ?? null
-    const scopedSelection = hasNonEmptySelection(selectedRange) ? selectedRange : null
-    primeSession(segments, 0, scopedSelection)
-    refreshSessionFromCache()
-  }
-
-  function refreshSessionFromCache() {
-    // Surface only already-cached segments so the status strip and slider can
-    // appear without the Info panel; uncached synthesis stays deferred to Play.
-    // Resolve through the effective voice (pinned + default) so a manual chip
-    // pick is respected, and pin the voice after a hit so the chip stays sticky.
-    for (let index = 0; index < session.segments.length; index += 1) {
-      const segment = session.segments[index]
-      const voice = resolveEffectiveVoice(segment.lang)
-      if (!voice?.edge) {
-        continue
-      }
-      const cached = peekCachedSynthesis(segment.text, voice.edge)
-      if (!cached) {
-        continue
-      }
-      recordSegmentMeta(
-        index,
-        buildSegmentMeta(
-          index,
-          segment,
-          {
-            boundaries: cached.boundaries,
-            wordBoundaries: cached.wordBoundaries,
-            spokenStart: cached.spokenStart,
-            spokenEnd: cached.spokenEnd,
-            rate: cached.rate ?? CANONICAL_SYNTHESIS_RATE,
-          },
-          segment.indexStart,
-        ),
-      )
-      pinVoiceForWrittenLang(toWrittenLang(segment.lang), voice.edge)
-    }
-    metadataAvailable = Object.keys(segmentMetaMap).length > 0
-  }
-
-  function primeSession(
-    segments: ReturnType<typeof splitTtsSegments>,
-    offset: number,
-    selectedRange: { from: number; to: number } | null = null,
-  ) {
-    // A new split invalidates index-keyed overrides from the prior session;
-    // keep them only when the reference array is the same object. Use a plain
-    // ref outside $state to preserve reference equality (Svelte proxies would
-    // break `===` for $state arrays).
-    const isSameRef = segments === currentSplitToken
-    if (!isSameRef) {
-      session.langOverrides = new Map()
-      session.voiceSelections = new Map()
-      session.speed = null
-    }
-    session.segments = segments
-    currentSplitToken = segments
-    session.offset = offset
-    session.selectedRange = selectedRange
-    session.selectionScoped = hasNonEmptySelection(selectedRange)
-    session.sourceContent = deps.settings.content
-    session.resumeSelection = selectedRange
-    session.resumeIndex = 0
-    session.resumeTime = 0
-    totalSegments = segments.length
-    if (!isSameRef) session.gen += 1
-  }
+  const priming = createSessionPriming({
+    session: {
+      get: () => session,
+      getSplitToken: () => currentSplitToken,
+      setSplitToken: token => {
+        currentSplitToken = token
+      },
+      setTotalSegments: count => {
+        totalSegments = count
+      },
+      setMetadataAvailable: value => {
+        metadataAvailable = value
+      },
+      reset: resetSession,
+    },
+    voice: {
+      resolveEffectiveVoice,
+      pinVoiceForWrittenLang,
+    },
+    meta: {
+      record: recordSegmentMeta,
+      hasAny: () => Object.keys(segmentMetaMap).length > 0,
+    },
+    getContent: () => deps.settings.content,
+    getEditor: () => deps.getEditor(),
+  })
+  const warmFromCache = priming.warmFromCache
+  const refreshSessionFromCache = priming.refreshSessionFromCache
+  const primeSession = priming.primeSession
 
   async function startPlayback() {
     const editor = deps.getEditor()
