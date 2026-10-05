@@ -740,6 +740,13 @@ export function detectTtsLanguage(text: string) {
   }
   if (/[\u0400-\u052f]/.test(text)) return classifyCyrillic(text)
   if (/[^\x00-\x7F]/.test(text)) {
+    // Fullwidth/halfwidth Latin forms (ＡＢＣ, １２３) are ASCII text rendered
+    // wide. franc misreads them as another Latin language (e.g. Spanish), so
+    // classify them as English before the foreign-language scoring runs. This
+    // matches the standalone reference script's segmentation.
+    if (/^[\uFF00-\uFFEF\s]+$/.test(text) && /[\uFF21-\uFF3A\uFF41-\uFF5A]/.test(text)) {
+      return 'en'
+    }
     // Short ASCII name whose only non-ASCII chars are CJK punctuation or
     // fullwidth forms (e.g. "Ronny：") should remain English; accented words
     // (e.g. "café") must still reach the foreign-language scoring below.

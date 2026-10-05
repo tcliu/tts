@@ -940,7 +940,9 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
   })
 
   function syncSelectionStart(range: { from: number; to: number } | null): void {
-    selectionSync!.syncSelectionStart(range)
+    const sync = selectionSync
+    if (!sync) return
+    sync.syncSelectionStart(range)
   }
 
   function recordSegment(index: number, record: SegmentMeta) {

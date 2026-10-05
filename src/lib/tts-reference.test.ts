@@ -186,6 +186,12 @@ describe('detectTtsLanguage via segments', () => {
     // tie-break the run falls through to franc (eng) rather than becoming fr.
     expect(splitTtsSegments('the bonjour')).toEqual([{ text: 'the bonjour', lang: 'en', indexStart: 0, indexEnd: 10 }])
   })
+
+  it('treats fullwidth latin forms as english and keeps them in the CJK run', () => {
+    // Fullwidth Latin (ＡＢＣ　全角。) must not be scored as another Latin
+    // language: it classifies as en and folds into the adjacent zh run.
+    expect(splitTtsSegments('ＡＢＣ　全角。')).toEqual([{ text: 'ＡＢＣ　全角。', lang: 'zh', indexStart: 0, indexEnd: 6 }])
+  })
 })
 
 describe('parseEdgeMetadata', () => {

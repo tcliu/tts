@@ -7,8 +7,6 @@ import { spawn } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { dirname } from 'node:path';
-const __dirname = dirname(fileURLToPath(import.meta.url));
 
 import {
   c,
@@ -178,7 +176,7 @@ function foreignWordScore(text, lang, minTokenLength = 3) {
   }
   return score;
 }
-function detectTtsLanguage(text) {
+export function detectTtsLanguage(text) {
   if (/[\u3040-\u30ff]/.test(text)) return 'ja';
   if (/[嘅咗唔啲佢嗰哋畀]/.test(text)) return 'yue';
   if (HANGUL_RE.test(text)) return 'ko';
@@ -526,7 +524,7 @@ function cleanParagraph(paragraph, lang) {
   return { text: clean, offsets };
 }
 
-function splitTtsSegments(text, maxSegmentLength = MAX_SEGMENT_LENGTH) {
+export function splitTtsSegments(text, maxSegmentLength = MAX_SEGMENT_LENGTH) {
   const rawRuns = mergeBracketedCjkPrefixes(foldShortRuns(mergeAdjacentRuns(splitTtsRuns(text))));
   const runs = rawRuns.map(run => {
     if (run.lang === 'en' && run.text.trim().length >= 10) {
@@ -614,7 +612,7 @@ function mergeBracketRanges(ranges, text) {
   return merged;
 }
 
-function splitHighlightRanges(text) {
+export function splitHighlightRanges(text) {
   const ranges = [];
   for (const sentence of splitSentenceRanges(text)) {
     const rawRuns = mergeAdjacentRuns(splitTtsRuns(sentence.text));
@@ -2169,7 +2167,11 @@ async function main() {
   terminal.onData(onData);
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exitCode = 1;
-});
+// Run the interactive editor only when executed directly; importing this
+// module (the segmentation parity test) must not start the TUI.
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  main().catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  });
+}
