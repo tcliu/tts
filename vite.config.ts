@@ -69,6 +69,7 @@ export default defineConfig(async ({ command, mode }) => {
               'src/lib/server/**/*.spec.ts',
               'src/lib/doc-route-drawer.test.ts',
               'src/lib/speed-parity.test.ts',
+              'src/lib/segmentation-parity.test.ts',
               'src/lib/tailwind-source.test.ts',
               'src/lib/theme-parity.test.ts',
               'src/lib/toolbar-ladder.test.ts',
@@ -89,6 +90,7 @@ export default defineConfig(async ({ command, mode }) => {
               'src/lib/tailwind-source.test.ts',
               'src/lib/theme-parity.test.ts',
               'src/lib/speed-parity.test.ts',
+              'src/lib/segmentation-parity.test.ts',
               'src/lib/toolbar-ladder.test.ts',
             ],
             environment: 'node',
@@ -100,6 +102,17 @@ export default defineConfig(async ({ command, mode }) => {
           test: {
             name: 'scripts',
             include: ['scripts/**/*.test.mjs'],
+            environment: 'node',
+            globals: true,
+          },
+        },
+        {
+          // Top-level integration/behavioral tests that exercise `scripts/`
+          // modules and must run with the rest of the suite.
+          extends: true,
+          test: {
+            name: 'test',
+            include: ['test/**/*.test.{ts,mjs}'],
             environment: 'node',
             globals: true,
           },

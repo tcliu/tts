@@ -3,7 +3,12 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  clearServerCache,
+  deleteServerCacheEntries,
   getCachedSynthesis,
+  listServerCacheEntries,
+  loadServerCacheOverview,
+  pruneCache,
   setCachedSynthesis,
   synthesisCacheKey,
   synthesisEtag,
@@ -24,12 +29,21 @@ beforeEach(async () => {
 
 afterEach(() => {
   vi.restoreAllMocks()
+  delete process.env.TTS_CACHE_TTL_MS
+  delete process.env.TTS_CACHE_MAX_ENTRIES
+  delete process.env.TTS_CACHE_MAX_BYTES
 })
 
 afterAll(async () => {
   delete process.env.TTS_CACHE_DIR
   await rm(cacheRoot, { recursive: true, force: true })
 })
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+async function writeEnvelope(name: string, savedAt: number, value: Record<string, unknown> = { audio: 'QUJD' }) {
+  await writeFile(path.join(cacheRoot, `${name}.json`), JSON.stringify({ savedAt, value }), 'utf-8')
+}
 
 describe('tts-cache', () => {
   it('round-trips a synthesis payload by key', async () => {
@@ -93,5 +107,60 @@ describe('tts-cache', () => {
     expect(await getCachedSynthesis('broken')).toBeNull()
     expect(logged).toHaveLength(1)
     expect(logged[0]).toMatch(/WARN ip=unknown action=tts_cache_read_error key="broken" error=/)
+  })
+
+  it('lists unexpired entries newest-first and reports all files in the overview stats', async () => {
+    const now = Date.now()
+    await writeEnvelope('old', now - 8 * DAY_MS, { audio: 'QUJD', text: 'old' })
+    await writeEnvelope('mid', now - 1000, { audio: 'QUJD', text: 'mid' })
+    await writeEnvelope('new', now, { audio: 'QUJD', text: 'new' })
+
+    const entries = await listServerCacheEntries()
+    expect(entries.map(e => e.key)).toEqual(['new', 'mid'])
+    expect(entries[0]).toMatchObject({ text: 'new' })
+
+    const overview = await loadServerCacheOverview()
+    expect(overview.entries.map(e => e.key)).toEqual(['new', 'mid'])
+    // Stats cover every file, including the expired one the visible list hides.
+    expect(overview.stats.entries).toBe(3)
+    expect(overview.stats.bytes).toBeGreaterThan(0)
+  })
+
+  it('prunes expired entries and logs the result', async () => {
+    const now = Date.now()
+    await writeEnvelope('expired', now - 8 * DAY_MS)
+    await writeEnvelope('fresh', now)
+
+    await pruneCache()
+
+    const remaining = (await listServerCacheEntries()).map(e => e.key)
+    expect(remaining).toEqual(['fresh'])
+    expect(logged.join('\n')).toContain('INFO ip=unknown action=tts_cache_pruned')
+  })
+
+  it('evicts the oldest entries past the configured maximum', async () => {
+    process.env.TTS_CACHE_MAX_ENTRIES = '1'
+    const now = Date.now()
+    await writeEnvelope('oldest', now - 2000)
+    await writeEnvelope('middle', now - 1000)
+    await writeEnvelope('newest', now)
+
+    await pruneCache()
+
+    expect((await listServerCacheEntries()).map(e => e.key)).toEqual(['newest'])
+  })
+
+  it('deletes only safe cache keys and skips traversal attempts', async () => {
+    await writeEnvelope('safe_key', Date.now())
+    expect(await deleteServerCacheEntries(['../escape', 'a/b', 'safe_key'])).toEqual({ deleted: 1 })
+    expect(await getCachedSynthesis('safe_key')).toBeNull()
+    expect(await getCachedSynthesis('../escape')).toBeNull()
+  })
+
+  it('clears every cache entry', async () => {
+    await writeEnvelope('one', Date.now())
+    await writeEnvelope('two', Date.now())
+    expect(await clearServerCache()).toEqual({ deleted: 2 })
+    expect(await listServerCacheEntries()).toEqual([])
   })
 })

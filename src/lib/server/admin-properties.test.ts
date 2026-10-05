@@ -10,6 +10,8 @@ import {
   getAppActive,
   getCacheTtlMs,
   getEdgeTtsTimeoutMs,
+  getLoginMaxAttempts,
+  getLoginWindowMs,
   getMaxTextLength,
   getPasswordMinLength,
   getRateLimitMax,
@@ -32,6 +34,8 @@ const ENV_KEYS = [
   'TTS_CACHE_MAX_BYTES',
   'EDGE_TTS_TIMEOUT_MS',
   'AUTH_PASSWORD_MIN_LENGTH',
+  'AUTH_LOGIN_MAX_ATTEMPTS',
+  'AUTH_LOGIN_WINDOW_MS',
 ]
 
 beforeEach(async () => {
@@ -60,7 +64,7 @@ afterEach(async () => {
 describe('admin-properties', () => {
   it('lists compiled defaults when nothing is set', () => {
     const properties = listProperties()
-    expect(properties).toHaveLength(8)
+    expect(properties).toHaveLength(10)
     expect(properties.find(p => p.key === 'app_active')).toMatchObject({
       kind: 'boolean',
       value: true,
@@ -75,6 +79,8 @@ describe('admin-properties', () => {
     expect(getCacheMaxBytes()).toBe(200 * 1024 * 1024)
     expect(getEdgeTtsTimeoutMs()).toBe(30_000)
     expect(getPasswordMinLength()).toBe(8)
+    expect(getLoginMaxAttempts()).toBe(5)
+    expect(getLoginWindowMs()).toBe(15 * 60 * 1000)
   })
 
   it('prefers environment over defaults and file over environment', async () => {

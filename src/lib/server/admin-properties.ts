@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
@@ -99,6 +99,26 @@ export const PROPERTY_DEFINITIONS: PropertyDefinition[] = [
     defaultValue: 8,
     min: 4,
     max: 128,
+  },
+  {
+    key: 'auth_login_max_attempts',
+    labelKey: 'admin.propLoginMaxAttemptsLabel',
+    descriptionKey: 'admin.propLoginMaxAttemptsDesc',
+    envKey: 'AUTH_LOGIN_MAX_ATTEMPTS',
+    kind: 'number',
+    defaultValue: 5,
+    min: 1,
+    max: 1000,
+  },
+  {
+    key: 'auth_login_window_ms',
+    labelKey: 'admin.propLoginWindowLabel',
+    descriptionKey: 'admin.propLoginWindowDesc',
+    envKey: 'AUTH_LOGIN_WINDOW_MS',
+    kind: 'number',
+    defaultValue: 15 * 60 * 1000,
+    min: 1000,
+    max: 24 * 60 * 60 * 1000,
   },
 ]
 
@@ -323,6 +343,10 @@ export function getPasswordMinLength(): number {
   return getNumberValue('auth_password_min_length')
 }
 
-export function ensureDataDirSync(): void {
-  mkdirSync(path.dirname(propertiesFile()), { recursive: true })
+export function getLoginMaxAttempts(): number {
+  return getNumberValue('auth_login_max_attempts')
+}
+
+export function getLoginWindowMs(): number {
+  return getNumberValue('auth_login_window_ms')
 }
