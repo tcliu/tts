@@ -34,7 +34,7 @@ describe('panelActionDisabled', () => {
 function harness(overrides: { currentDocId?: string | null } = {}) {
   const playback = { isPlaying: false, stopPlayback: vi.fn(), startPlayback: vi.fn(async () => {}) }
   const editor = {
-    resetEditor: vi.fn(),
+    requestResetEditor: vi.fn(),
     saveDocument: vi.fn(),
     copyEditorContent: vi.fn(async () => {}),
     requestCloneDocument: vi.fn(),
@@ -71,7 +71,7 @@ describe('createPanelActionHandler', () => {
     h.handler('upload')
     h.handler('delete')
     expect(h.editor.saveDocument).toHaveBeenCalledOnce()
-    expect(h.editor.resetEditor).toHaveBeenCalledOnce()
+    expect(h.editor.requestResetEditor).toHaveBeenCalledOnce()
     expect(h.editor.copyEditorContent).toHaveBeenCalledOnce()
     expect(h.editor.requestCloneDocument).toHaveBeenCalledOnce()
     expect(h.editor.requestUpload).toHaveBeenCalledOnce()

@@ -243,6 +243,65 @@ describe('useDocumentEditor save flow', () => {
   })
 })
 
+describe('useDocumentEditor reset gating', () => {
+  function openDirtyDocument(content = 'saved body') {
+    const stored = { id: 'doc-1', name: 'Doc', content, updatedAt: 1 }
+    const documents = {
+      documents: [stored],
+      findById: vi.fn((id: string) => (id === stored.id ? stored : undefined)),
+      isSyncEnabled: false,
+    } as unknown as DocumentsHandle
+    const harness = createEditor({ documents })
+    harness.settings.content = content
+    harness.editor.loadDocument('doc-1')
+    return { ...harness, stored }
+  }
+
+  it('gates reset behind the discard confirmation for a dirty current document', () => {
+    const { editor, settings } = openDirtyDocument()
+    settings.content = 'edited'
+    expect(editor.isDirty).toBe(true)
+
+    editor.requestResetEditor()
+    expect(editor.discardDialogOpen).toBe(true)
+    expect(settings.content).toBe('edited')
+
+    // Cancel keeps the unsaved buffer.
+    editor.cancelDiscard()
+    expect(editor.discardDialogOpen).toBe(false)
+    expect(settings.content).toBe('edited')
+
+    // Confirm reverts to the saved content.
+    editor.requestResetEditor()
+    editor.confirmDiscard()
+    expect(settings.content).toBe('saved body')
+  })
+
+  it('resets a clean current document immediately without a dialog', () => {
+    const { editor, settings } = openDirtyDocument()
+    expect(editor.isDirty).toBe(false)
+    editor.requestResetEditor()
+    expect(editor.discardDialogOpen).toBe(false)
+    expect(settings.content).toBe('saved body')
+  })
+
+  it('gates reset of a dirty draft and clears the buffer on confirm', () => {
+    const { editor, settings } = createEditor()
+    editor.markBaseline()
+    settings.content = 'draft body'
+    expect(editor.isDirty).toBe(true)
+
+    editor.requestResetEditor()
+    expect(editor.discardDialogOpen).toBe(true)
+    editor.cancelDiscard()
+    expect(settings.content).toBe('draft body')
+
+    editor.requestResetEditor()
+    editor.confirmDiscard()
+    expect(settings.content).toBe('')
+  })
+})
+
 describe('useDocumentEditor server push', () => {
   beforeEach(() => {
     window.history.replaceState(null, '', '/')

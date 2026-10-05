@@ -378,8 +378,8 @@
       // Re-runs the layout load so `data.user` clears and the documents
       // sync toggle stops pushing mutations.
       await invalidateAll()
-    } catch (error) {
-      accountError = error instanceof Error ? error.message : i18n.t('auth.signOut.failed')
+    } catch {
+      accountError = i18n.t('auth.signOut.failed')
     } finally {
       accountPending = false
     }
@@ -650,7 +650,7 @@
           size="sm"
           disabled={editor.currentDocId ? !editor.isDirty : !settings.canPlay}
           ariaLabel={i18n.t('documents.reset')}
-          onClick={editor.resetEditor}>
+          onClick={editor.requestResetEditor}>
           {#snippet icon()}
             <RefreshIcon size="sm" />
           {/snippet}

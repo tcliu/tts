@@ -249,6 +249,14 @@ export function useDocumentEditor(deps: DocumentEditorDeps) {
     pushDocHistory(null)
   }
 
+  // Reset reloads the saved content (or empties a draft buffer), so it
+  // discards the current buffer exactly like navigation: gate it behind the
+  // same discard confirmation when there are unsaved edits.
+  function requestResetEditor() {
+    if (gateNavigation('reset', currentDocId, null, isDirty)) return
+    resetEditor()
+  }
+
   function resetEditor() {
     const current = currentDocId ? documents.findById(currentDocId) : undefined
     if (current) {
@@ -361,6 +369,8 @@ export function useDocumentEditor(deps: DocumentEditorDeps) {
     } else if (kind === 'upload') {
       if (file) void importFile(file)
       else deps.openFilePicker()
+    } else if (kind === 'reset') {
+      resetEditor()
     } else {
       createNewDocument()
     }
@@ -407,7 +417,8 @@ export function useDocumentEditor(deps: DocumentEditorDeps) {
       (kind === 'new' && isDirty) ||
       (kind === 'delete' && isDirty && id === currentDocId) ||
       (kind === 'clone' && isDirty && !!id) ||
-      (kind === 'upload' && isDirty)
+      (kind === 'upload' && isDirty) ||
+      (kind === 'reset' && isDirty)
     if (needsDiscard) {
       discardDialogOpen = true
       return
@@ -476,6 +487,7 @@ export function useDocumentEditor(deps: DocumentEditorDeps) {
     requestUpload,
     requestUploadFile,
     importFile,
+    requestResetEditor,
     resetEditor,
     copyEditorContent,
     saveDocument,

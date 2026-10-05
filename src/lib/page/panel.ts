@@ -14,7 +14,7 @@ export function panelActionDisabled(
 export function createPanelActionHandler(deps: {
   getPlayback: () => { isPlaying: boolean; stopPlayback: () => void; startPlayback: () => Promise<void> }
   getEditor: () => {
-    resetEditor: () => void
+    requestResetEditor: () => void
     saveDocument: () => void
     copyEditorContent: () => Promise<void>
     requestCloneDocument: () => void
@@ -31,7 +31,7 @@ export function createPanelActionHandler(deps: {
     if (action === 'play') {
       if (playback.isPlaying) playback.stopPlayback()
       else void playback.startPlayback()
-    } else if (action === 'reset') editor.resetEditor()
+    } else if (action === 'reset') editor.requestResetEditor()
     else if (action === 'save') editor.saveDocument()
     else if (action === 'copy') void editor.copyEditorContent()
     else if (action === 'info') deps.setShowMetadata(!deps.getShowMetadata())

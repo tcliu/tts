@@ -1,7 +1,7 @@
 import type { I18nStore } from '../i18n.svelte'
 import type { DocumentsHandle } from '../use-documents.svelte'
 
-export type DiscardKind = 'new' | 'open' | 'delete' | 'clone' | 'upload'
+export type DiscardKind = 'new' | 'open' | 'delete' | 'clone' | 'upload' | 'reset'
 
 export type UploadNotice = 'uploaded' | 'too-large' | 'read-failed' | 'binary'
 
