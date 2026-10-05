@@ -108,7 +108,11 @@ Project-specific development conventions for the TTS web app.
   synthesis/text caps, timeouts, login attempt max/window, and minimum
   password length — with file → environment → compiled default precedence,
   per `js-ts.md`. `app_active` (`APP_ACTIVE`) is the `/api/info` active
-  opt-out a catalog scan honors.
+  opt-out a catalog scan honors. The property model lives in
+  `src/lib/server/property-definitions.ts`, the file store in
+  `src/lib/server/property-store.ts`, and resolution/validation/surface in
+  `src/lib/server/admin-properties.ts`, per the shared `config-definitions`
+  convention.
 - Throwaway e2e accounts use `e2e_<purpose>_<timestamp>` usernames
   (`load_<purpose>_<timestamp>` for stress runs, which never target prod);
   machine rows are identifiable via `LIKE 'e2e\_%'` and must be deleted after
@@ -227,6 +231,7 @@ Project-specific development conventions for the TTS web app.
 - Follow `~/.agents/references/reliability.md` for state safety, async flows, and concurrency guards.
 - Follow `~/.agents/references/verification.md` for lint, typecheck, and test validation tiering.
 - Follow `~/.agents/references/sql.md` for SQL schema and query conventions.
+- Follow `~/.agents/references/config-definitions.md` for the property definition model, resolution, validation, and admin surface.
 - Follow `~/.agents/references/git.md` for commit message conventions and worktree isolation.
 
 ## Keeping references in sync
