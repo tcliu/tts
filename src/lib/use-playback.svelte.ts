@@ -58,6 +58,10 @@ import {
 } from './playback/boundaries'
 import { readAudioDuration } from './playback/audio-helpers'
 import { formatClock, RESUME_EPSILON } from './playback/timing'
+import { statusForReason } from './playback/position-info'
+import { positionSegmentTextAt, positionVoiceFacts } from './playback/position-facts'
+import { startAtForCharOffset } from './playback/info-panel'
+import { ensureSegments as ensureSegmentsImpl, sessionMatchesEditor as sessionMatchesEditorImpl } from './playback/session-access'
 
 export {
   formatClock,
@@ -322,28 +326,21 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
   const positionVoice = $derived.by(() =>
     positionLanguageCode ? resolveEffectiveVoiceForWrittenLang(positionLanguageCode) : undefined,
   )
-  const positionVoiceName = $derived(positionVoice?.name ?? '')
-  const positionVoiceGender = $derived(positionVoice?.gender ?? '')
-  const positionVoiceLocale = $derived(positionVoice ? positionVoice.edge.split('-').slice(0, 2).join('-') : '')
-  const positionVoiceEdge = $derived(positionVoice?.edge ?? '')
-  const positionSegmentText = $derived.by(() => {
-    const segment = positionSegmentIndex >= 0 ? session.segments[positionSegmentIndex] : undefined
-    return segment?.text ?? ''
-  })
+  const positionVoiceName = $derived(positionVoiceFacts(positionVoice).name)
+  const positionVoiceGender = $derived(positionVoiceFacts(positionVoice).gender)
+  const positionVoiceLocale = $derived(positionVoiceFacts(positionVoice).locale)
+  const positionVoiceEdge = $derived(positionVoiceFacts(positionVoice).edge)
+  const positionSegmentText = $derived.by(() => positionSegmentTextAt(session, positionSegmentIndex))
 
-  function statusForReason(reason: typeof lastStatusReason): string {
-    if (reason === 'stopped') return deps.i18n.t('playback.stopped')
-    if (reason === 'switching') return deps.i18n.t('playback.switching')
-    if (reason === 'finished') return deps.i18n.t('playback.finished')
-    if (reason === 'error') return deps.i18n.t('playback.failed')
-    return deps.i18n.t('playback.ready')
+  function currentStatusForReason(reason: typeof lastStatusReason): string {
+    return statusForReason(deps.i18n, reason)
   }
 
   $effect(() => {
     if (isPlaying) {
       return
     }
-    statusMessage = statusForReason(lastStatusReason)
+    statusMessage = currentStatusForReason(lastStatusReason)
   })
 
   $effect(() => {
@@ -451,9 +448,12 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
   const updateHighlightForPosition = positioning.updateHighlightForPosition
 
   function ensureSegments(content: string): ReturnType<typeof splitTtsSegments> {
-    const contentChanged = session.sourceContent !== content
-    if (session.segments.length > 0 && !contentChanged) return session.segments
-    return fullSegmentsFor(content)
+    return ensureSegmentsImpl({
+      sessionSegments: session.segments,
+      sourceContent: session.sourceContent,
+      content,
+      fullSegmentsFor,
+    })
   }
 
   function applyScopedSession(input: {
@@ -546,23 +546,15 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
     editor: { getSelectionRange: () => { from: number; to: number } | null },
     content: string,
   ): boolean {
-    if (session.segments.length === 0 || session.sourceContent !== content) {
-      return false
-    }
-    const selectedRange = editor.getSelectionRange()
-    const matchesOriginal =
-      (selectedRange?.from ?? null) === (session.selectedRange?.from ?? null) &&
-      (selectedRange?.to ?? null) === (session.selectedRange?.to ?? null)
-    const matchesResume =
-      (selectedRange?.from ?? null) === (session.resumeSelection?.from ?? null) &&
-      (selectedRange?.to ?? null) === (session.resumeSelection?.to ?? null)
-    if (matchesResume) {
-      return true
-    }
-    if (session.selectionScoped !== hasNonEmptySelection(selectedRange)) {
-      return false
-    }
-    return matchesOriginal
+    return sessionMatchesEditorImpl({
+      segments: session.segments,
+      sourceContent: session.sourceContent,
+      selectedRange: session.selectedRange,
+      resumeSelection: session.resumeSelection,
+      selectionScoped: session.selectionScoped,
+      editorSelection: editor.getSelectionRange(),
+      content,
+    })
   }
 
   function locatePlaybackPosition(scaledElapsed: number): { index: number; startAt: number } | null {
@@ -804,29 +796,14 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
     activeInfoKind = null
     let startAt = 0
     if (charOffset != null) {
-      const meta = segmentMetaMap[index]
-      if (meta) {
-        const wordBoundary = meta.wordBoundaries?.find(b => meta.baseOffset + b.offset === charOffset)
-        if (wordBoundary) {
-          startAt = wordBoundary.at
-        } else {
-          const boundary = meta.boundaries.find(b => meta.baseOffset + b.offset === charOffset)
-          if (boundary) {
-            startAt = boundary.at
-          } else {
-            // Fallback: synthetic sentence rows (CJK space/comma split) have no
-            // matching SentenceBoundary — locate the highlight range instead and
-            // interpolate timing by character offset.
-            const range = meta.ranges.find(r => meta.baseOffset + r.start === charOffset)
-            if (range) {
-              const segDuration = segmentDurationAt(index)
-              if (segDuration > 0) {
-                startAt = (range.start / Math.max(1, meta.text.length)) * segDuration
-              }
-            }
-          }
-        }
-      }
+      startAt = startAtForCharOffset(
+        {
+          getMeta: idx => segmentMetaMap[idx],
+          getSegmentDuration: segmentDurationAt,
+        },
+        index,
+        charOffset,
+      )
     }
     setResumePosition(index, startAt)
     await runPlayback(session.segments, session.offset, index, startAt)
@@ -1001,7 +978,7 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
   }
 
   function onLocaleChanged() {
-    statusMessage = statusForReason(lastStatusReason)
+    statusMessage = currentStatusForReason(lastStatusReason)
   }
 
   const voiceSwitch = createVoiceSwitch({
