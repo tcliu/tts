@@ -19,7 +19,9 @@ function toWire(properties: ReturnType<typeof listProperties>) {
       kind: property.kind,
       default_value: property.defaultValue,
       env_key: property.envKey,
+      tags: [...property.tags],
       ...(property.kind === 'number' ? { min: property.min, max: property.max } : {}),
+      ...(property.kind === 'string' ? { masked: property.masked } : {}),
       value: property.value,
       source: property.source,
     })),
@@ -44,7 +46,7 @@ export const PUT: RequestHandler = async event => {
   }
 
   const before = new Map(listProperties().map(property => [property.key, property.value]))
-  const updates: Array<{ key: string; value: number | boolean | null }> = []
+  const updates: Array<{ key: string; value: number | string | boolean | null }> = []
   for (const item of (body as { properties: unknown[] }).properties) {
     if (!item || typeof item !== 'object' || typeof (item as { key?: unknown }).key !== 'string') {
       return json({ error: 'invalid_property', key: null, reason: 'key' }, { status: 400 })

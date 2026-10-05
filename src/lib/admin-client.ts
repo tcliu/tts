@@ -43,12 +43,14 @@ export interface AdminProperty {
   key: string
   labelKey: string
   descriptionKey: string
-  kind: 'number' | 'boolean'
-  defaultValue: number | boolean
+  kind: 'number' | 'string' | 'boolean' | 'cron'
+  defaultValue: number | string | boolean
   envKey: string
+  tags: string[]
   min?: number
   max?: number
-  value: number | boolean
+  masked?: boolean
+  value: number | string | boolean
   source: AdminPropertySource
 }
 
@@ -126,12 +128,14 @@ interface WireProperty {
   key: string
   label_key: string
   description_key: string
-  kind: 'number' | 'boolean'
-  default_value: number | boolean
+  kind: 'number' | 'string' | 'boolean' | 'cron'
+  default_value: number | string | boolean
   env_key: string
+  tags: string[]
   min?: number
   max?: number
-  value: number | boolean
+  masked?: boolean
+  value: number | string | boolean
   source: AdminPropertySource
 }
 
@@ -151,8 +155,10 @@ function mapProperty(wire: WireProperty): AdminProperty {
     kind: wire.kind,
     defaultValue: wire.default_value,
     envKey: wire.env_key,
+    tags: wire.tags,
     min: wire.min,
     max: wire.max,
+    masked: wire.masked,
     value: wire.value,
     source: wire.source,
   }
@@ -180,7 +186,7 @@ export async function fetchAdminProperties(): Promise<AdminProperty[]> {
 }
 
 export async function updateAdminProperties(
-  properties: Array<{ key: string; value: number | boolean | null }>,
+  properties: Array<{ key: string; value: number | string | boolean | null }>,
 ): Promise<AdminProperty[]> {
   const body = await send<{ properties: WireProperty[] }>(`/properties`, 'PUT', { properties })
   return body.properties.map(mapProperty)

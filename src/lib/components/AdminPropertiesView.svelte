@@ -1,11 +1,13 @@
 <script lang="ts">
   import Button from './Button.svelte'
-  import NumberInput from './NumberInput.svelte'
-  import SelectDropdown from './SelectDropdown.svelte'
+  import Chip from './Chip.svelte'
   import ResetIcon from '$lib/icons/ResetIcon.svelte'
   import RefreshIcon from '$lib/icons/RefreshIcon.svelte'
   import SaveIcon from '$lib/icons/SaveIcon.svelte'
-  import { adminErrorMessage } from '$lib/admin-client'
+  import SearchInput from './SearchInput.svelte'
+  import CloseIcon from '$lib/icons/CloseIcon.svelte'
+  import AdminPropertyRow from './AdminPropertyRow.svelte'
+  import { adminErrorMessage, type AdminProperty } from '$lib/admin-client'
   import { getI18nContext, type MessageKey } from '$lib/i18n.svelte'
   import type { useAdminProperties } from '$lib/use-admin-properties.svelte'
 
@@ -17,38 +19,57 @@
 
   const i18n = getI18nContext()
 
-  const sourceLabels = $derived<Record<string, string>>({
-    file: i18n.t('admin.sourceFile'),
-    environment: i18n.t('admin.sourceEnvironment'),
-    default: i18n.t('admin.sourceDefault'),
-  })
-
-  const booleanOptions = $derived([
-    { value: 'true', label: i18n.t('admin.yes') },
-    { value: 'false', label: i18n.t('admin.no') },
-  ])
-
   let applyError = $state('')
   let resetError = $state('')
+  let query = $state('')
+  let selectedTags = $state(new Set<string>())
 
-  function propertyLabel(property: { labelKey: string; key: string }): string {
+  // Fixed taxonomy order; only tags present in the loaded properties render.
+  const TAG_ORDER = ['app', 'tts', 'auth']
+  const availableTags = $derived(
+    TAG_ORDER.filter(tag => propertiesState.properties.some(property => property.tags?.includes(tag))),
+  )
+
+  function toggleTag(tag: string): void {
+    const next = new Set(selectedTags)
+    if (next.has(tag)) next.delete(tag)
+    else next.add(tag)
+    selectedTags = next
+  }
+
+  function labelFor(property: AdminProperty): string {
     // Label keys arrive as wire data; fall back to the property key when the
     // server sends a key with no dictionary entry (t returns the key itself).
     const message = i18n.t(property.labelKey as MessageKey)
     return message === property.labelKey ? property.key : message
   }
 
-  function propertyDescription(property: { descriptionKey: string }): string {
-    const message = i18n.t(property.descriptionKey as MessageKey)
-    return message === property.descriptionKey ? '' : message
-  }
+  const normalizedQuery = $derived(query.trim().toLowerCase())
+  const filteredProperties = $derived(
+    propertiesState.properties.filter(property => {
+      if (selectedTags.size > 0 && !(property.tags ?? []).some(tag => selectedTags.has(tag))) {
+        return false
+      }
+      if (!normalizedQuery) return true
+      const searchable = [
+        labelFor(property),
+        i18n.t(property.descriptionKey as MessageKey),
+        property.key,
+        property.envKey,
+        (property.tags ?? []).join(' '),
+      ]
+        .join('\n')
+        .toLowerCase()
+      return searchable.includes(normalizedQuery)
+    }),
+  )
 
   function handleApply() {
     resetError = ''
     applyError = propertiesState.apply(i18n) ?? ''
   }
 
-  async function handleResetProperty(property: Parameters<typeof propertiesState.resetProperty>[0]) {
+  async function handleResetProperty(property: AdminProperty) {
     applyError = ''
     const code = await propertiesState.resetProperty(property)
     resetError = code ? adminErrorMessage(code, i18n) : ''
@@ -100,76 +121,45 @@
       {i18n.t('admin.reset')}
     </Button>
   </section>
+  <div class="flex flex-none flex-wrap items-center gap-2">
+    <SearchInput
+      bind:value={query}
+      ariaLabel={i18n.t('admin.propSearchAria')}
+      placeholder={i18n.t('admin.propSearchPlaceholder')}
+      wrapperClass="w-full sm:max-w-sm" />
+    {#if availableTags.length > 0}
+      <div class="flex min-h-7 flex-none items-center gap-2" role="group" aria-label={i18n.t('admin.tagFilter')}>
+        {#each availableTags as tag (tag)}
+          <Chip
+            label={tag}
+            chipClass="border border-slate-600 bg-slate-900 text-slate-300"
+            active={selectedTags.has(tag)}
+            onclick={() => toggleTag(tag)} />
+        {/each}
+        {#if selectedTags.size > 0}
+          <Button size="sm" ariaLabel={i18n.t('admin.clearTagFilters')} onClick={() => (selectedTags = new Set())}>
+            {#snippet icon()}
+              <CloseIcon />
+            {/snippet}
+          </Button>
+        {/if}
+      </div>
+    {/if}
+  </div>
   <div
     tabindex="-1"
     class="min-h-0 min-w-0 overflow-x-hidden overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/50">
-    {#each propertiesState.properties as property, i}
-      {@const label = propertyLabel(property)}
-      <div
-        class="grid min-w-0 grid-cols-1 items-center gap-2 p-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] {i > 0
-          ? 'border-t border-slate-800'
-          : ''}">
-        <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-sm font-medium text-slate-100">{label}</span>
-            <span
-              class="rounded-full border px-2 py-0.5 text-xs font-medium tracking-wide uppercase {property.source ===
-              'file'
-                ? 'border-cyan-700 bg-cyan-950/50 text-cyan-200'
-                : property.source === 'environment'
-                  ? 'border-violet-700 bg-violet-950/50 text-violet-200'
-                  : 'border-slate-700 bg-slate-900 text-slate-400'}">
-              {sourceLabels[property.source]}
-            </span>
-          </div>
-          <p class="mt-0.5 text-xs text-slate-400">{propertyDescription(property)}</p>
-          <p
-            class="mt-0.5 truncate text-xs text-slate-400"
-            title={`${property.key} (${i18n.t('admin.env')} ${property.envKey})`}>
-            {property.key} ({i18n.t('admin.env')}
-            {property.envKey})
-          </p>
-        </div>
-        <div class="flex min-w-0 items-center gap-2">
-          {#if property.kind === 'boolean'}
-            <SelectDropdown
-              buttonLabel={(propertiesState.draftValues[property.key] ?? String(property.value)) === 'true'
-                ? i18n.t('admin.yes')
-                : i18n.t('admin.no')}
-              options={booleanOptions}
-              activeValue={propertiesState.draftValues[property.key] ?? String(property.value)}
-              ariaLabel={label}
-              onSelect={value => propertiesState.setDraftValue(property.key, value)} />
-          {:else}
-            <NumberInput
-              bind:value={
-                () => propertiesState.draftValues[property.key] ?? String(property.value),
-                v => propertiesState.setDraftValue(property.key, v)
-              }
-              min={property.min}
-              max={property.max}
-              step={1}
-              disabled={propertiesState.pending}
-              ariaLabel={label}
-              incrementLabel={i18n.t('increment')}
-              decrementLabel={i18n.t('decrement')} />
-          {/if}
-          {#if property.source === 'file'}
-            <Button
-              size="sm"
-              ariaLabel={i18n.t('admin.revertToDefault')}
-              tooltip={i18n.t('admin.revertToDefault')}
-              tooltipAlign="right"
-              disabled={propertiesState.pending}
-              onClick={() => void handleResetProperty(property)}
-              className="shrink-0 text-slate-400 hover:text-cyan-300">
-              {#snippet icon()}
-                <ResetIcon />
-              {/snippet}
-            </Button>
-          {/if}
-        </div>
-      </div>
+    {#each filteredProperties as property, i (property.key)}
+      <AdminPropertyRow
+        {property}
+        draft={propertiesState.draftValues[property.key] ?? String(property.value)}
+        pending={propertiesState.pending}
+        isFirst={i === 0}
+        onDraft={value => propertiesState.setDraftValue(property.key, value)}
+        onReset={() => void handleResetProperty(property)} />
     {/each}
+    {#if filteredProperties.length === 0}
+      <p role="status" class="p-3 text-sm text-slate-400">{i18n.t('admin.propEmptySearch')}</p>
+    {/if}
   </div>
 </div>

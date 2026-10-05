@@ -34,7 +34,7 @@ export function useAdminProperties(onSignedOut: () => void) {
     property: AdminProperty,
     raw: string,
     i18n: I18nStore,
-  ): { ok: true; value: number | boolean } | { ok: false; error: string } {
+  ): { ok: true; value: number | string | boolean } | { ok: false; error: string } {
     // Label keys arrive as wire data; fall back to the property key when the
     // server sends a key with no dictionary entry (t returns the key itself).
     const labelKey = property.labelKey
@@ -42,6 +42,9 @@ export function useAdminProperties(onSignedOut: () => void) {
     const label = labelMessage === labelKey ? property.key : labelMessage
     if (property.kind === 'boolean') {
       return { ok: true, value: raw.trim() === 'true' }
+    }
+    if (property.kind === 'string' || property.kind === 'cron') {
+      return { ok: true, value: raw.trim() }
     }
     const parsed = Number(raw.trim())
     if (!Number.isInteger(parsed)) {
@@ -79,7 +82,7 @@ export function useAdminProperties(onSignedOut: () => void) {
     if (changed.length === 0) {
       return null
     }
-    const payload: Array<{ key: string; value: number | boolean | null }> = []
+    const payload: Array<{ key: string; value: number | string | boolean | null }> = []
     for (const property of changed) {
       const validated = validateDraft(property, draftValues[property.key] ?? '', i18n)
       if (!validated.ok) {
