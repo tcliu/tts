@@ -2,9 +2,7 @@
   import { onMount, tick } from 'svelte'
   import CodeEditor from '$lib/components/CodeEditor.svelte'
   import Button from '$lib/components/Button.svelte'
-  import Buttons from '$lib/components/Buttons.svelte'
-  import BaseDialog from '$lib/components/BaseDialog.svelte'
-  import UserAuthPanel, { type AuthPanelMode } from '$lib/components/UserAuthPanel.svelte'
+  import { type AuthPanelMode } from '$lib/components/UserAuthPanel.svelte'
   import EditableText from '$lib/components/EditableText.svelte'
   import SearchInput from '$lib/components/SearchInput.svelte'
   import PanelMenu from '$lib/components/PanelMenu.svelte'
@@ -12,7 +10,6 @@
   import AppShell from '$lib/components/AppShell.svelte'
   import { APP_SHELL_DEFAULT_WIDTH } from '$lib/app-shell'
   import DocumentsDrawer from '$lib/components/DocumentsDrawer.svelte'
-  import Toast from '$lib/components/Toast.svelte'
   import Menu from '$lib/components/Menu.svelte'
   import GlobeIcon from '$lib/icons/GlobeIcon.svelte'
   import SettingsIcon from '$lib/icons/SettingsIcon.svelte'
@@ -66,6 +63,7 @@
   import { useDocuments } from '$lib/use-documents.svelte'
   import { useDocumentEditor } from '$lib/use-document-editor.svelte'
   import { useDocumentsDrawer } from '$lib/use-documents-drawer.svelte'
+  import PageDialogs from './PageDialogs.svelte'
   let { data }: { data: { user: { id: number; username: string; email: string } | null } } = $props()
   const settings = useSettings()
   const adminPresence = useAdminPresence()
@@ -931,110 +929,22 @@
   {/await}
 {/if}
 
-{#if editor.overwriteConfirmOpen}
-  <BaseDialog
-    title={i18n.t('dialogs.overwriteTitle')}
-    maxWidth="md"
-    closeLabel={i18n.t('close')}
-    onCancel={editor.cancelOverwrite}>
-    <div class="flex flex-col gap-4">
-      <p class="text-sm leading-6 text-slate-400">{i18n.t('dialogs.overwriteMessage')}</p>
-      <Buttons align="right">
-        <Button variant="primary" accent="rose" onClick={editor.applyOverwrite}>{i18n.t('documents.save')}</Button>
-      </Buttons>
-    </div>
-  </BaseDialog>
-{/if}
-
-{#if editor.discardDialogOpen}
-  <BaseDialog
-    title={i18n.t('dialogs.discardTitle')}
-    maxWidth="md"
-    closeLabel={i18n.t('close')}
-    onCancel={editor.cancelDiscard}>
-    <div class="flex flex-col gap-4">
-      <p class="text-sm leading-6 text-slate-400">{i18n.t('dialogs.discardMessage')}</p>
-      <Buttons align="right">
-        <Button variant="primary" accent="rose" onClick={editor.confirmDiscard}
-          >{i18n.t('dialogs.discardConfirm')}</Button>
-      </Buttons>
-    </div>
-  </BaseDialog>
-{/if}
-
-{#if editor.deleteDialogOpen}
-  <BaseDialog
-    title={i18n.t('dialogs.deleteConfirmTitle')}
-    maxWidth="md"
-    closeLabel={i18n.t('close')}
-    onCancel={editor.cancelDelete}>
-    <div class="flex flex-col gap-4">
-      <div class="flex min-w-0 flex-col gap-1">
-        <p class="truncate text-sm font-medium text-slate-100">{editor.deleteTargetName}</p>
-        <p class="text-sm leading-6 text-slate-400">{i18n.t('dialogs.deleteConfirmMessage')}</p>
-      </div>
-      <Buttons align="right">
-        <Button variant="primary" accent="rose" onClick={editor.confirmDelete}>{i18n.t('documents.delete')}</Button>
-      </Buttons>
-    </div>
-  </BaseDialog>
-{/if}
-
-{#if editor.playbackConfirmOpen}
-  <BaseDialog
-    title={i18n.t('dialogs.stopPlaybackTitle')}
-    maxWidth="md"
-    closeLabel={i18n.t('close')}
-    onCancel={editor.cancelPlayback}>
-    <div class="flex flex-col gap-4">
-      <p class="text-sm leading-6 text-slate-400">{i18n.t('dialogs.stopPlaybackMessage')}</p>
-      <Buttons align="right">
-        <Button variant="primary" accent="rose" onClick={editor.confirmPlayback}
-          >{i18n.t('dialogs.stopPlaybackConfirm')}</Button>
-      </Buttons>
-    </div>
-  </BaseDialog>
-{/if}
-
-{#if accountOpen && data?.user}
-  <BaseDialog
-    title={i18n.t('auth.account')}
-    maxWidth="md"
-    closeLabel={i18n.t('close')}
-    onCancel={() => (accountOpen = false)}>
-    <div class="flex flex-col gap-4">
-      <p class="truncate text-sm font-medium text-slate-100">{data.user.username}</p>
-      {#if accountError}
-        <p class="text-sm text-rose-400">{accountError}</p>
-      {/if}
-      <Buttons align="right">
-        <Button variant="primary" accent="rose" pending={accountPending} onClick={() => void handleAccountLogout()}
-          >{i18n.t('auth.signOut.label')}</Button>
-      </Buttons>
-    </div>
-  </BaseDialog>
-{/if}
-
-{#if loginOpen}
-  <BaseDialog
-    title={loginMode === 'signin' ? i18n.t('auth.login') : i18n.t('auth.createAccount.title')}
-    maxWidth="md"
-    closeLabel={i18n.t('close')}
-    onCancel={closeLoginDialog}>
-    <UserAuthPanel embedded bind:mode={loginMode} onsuccess={closeLoginDialog} />
-  </BaseDialog>
-{/if}
-
-{#if showSessionToast}
-  <Toast
-    message={i18n.t('documents.sessionExpired')}
-    closeLabel={i18n.t('close')}
-    actionLabel={i18n.t('auth.login')}
-    onAction={handleLoginClick}
-    position="top-center"
-    type="warning"
-    onClose={() => (sessionToastDismissed = true)} />
-{/if}
+<PageDialogs
+  {i18n}
+  {editor}
+  {accountOpen}
+  {accountError}
+  {accountPending}
+  username={data?.user?.username ?? ''}
+  onAccountCancel={() => (accountOpen = false)}
+  onAccountLogout={() => void handleAccountLogout()}
+  {loginOpen}
+  bind:loginMode
+  onLoginCancel={closeLoginDialog}
+  onLoginSuccess={closeLoginDialog}
+  {showSessionToast}
+  onSessionToastAction={handleLoginClick}
+  onSessionToastClose={() => (sessionToastDismissed = true)} />
 
 <style>
   /* Until the client effect has measured the viewport, hide the docked pane
