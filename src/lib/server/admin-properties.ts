@@ -1,169 +1,38 @@
-import { readFileSync } from 'node:fs'
-import { mkdir, writeFile } from 'node:fs/promises'
-import path from 'node:path'
+import { parseCronExpression } from '../cron-expression'
+import {
+  getDefinition,
+  PROPERTY_DEFINITIONS,
+  type AdminProperty,
+  type BooleanPropertyDefinition,
+  type CronPropertyDefinition,
+  type NumberPropertyDefinition,
+  type PropertyDefinition,
+  type PropertyKind,
+  type PropertySource,
+  type StringPropertyDefinition,
+} from './property-definitions'
+import { readFileValues, resetFileCache, writeFileValues } from './property-store'
 
-export type PropertySource = 'file' | 'environment' | 'default'
-export type PropertyKind = 'number' | 'boolean'
-
-export interface PropertyDefinition {
-  key: string
-  labelKey: string
-  descriptionKey: string
-  envKey: string
-  kind: PropertyKind
-  defaultValue: number | boolean
-  min?: number
-  max?: number
-}
-
-export interface AdminProperty extends PropertyDefinition {
-  value: number | boolean
-  source: PropertySource
-}
-
-export const PROPERTY_DEFINITIONS: PropertyDefinition[] = [
-  {
-    key: 'app_active',
-    labelKey: 'admin.propAppActiveLabel',
-    descriptionKey: 'admin.propAppActiveDesc',
-    envKey: 'APP_ACTIVE',
-    kind: 'boolean',
-    defaultValue: true,
-  },
-  {
-    key: 'tts_rate_limit_max',
-    labelKey: 'admin.propRateLimitMaxLabel',
-    descriptionKey: 'admin.propRateLimitMaxDesc',
-    envKey: 'TTS_RATE_LIMIT_MAX',
-    kind: 'number',
-    defaultValue: 60,
-    min: 1,
-    max: 10000,
-  },
-  {
-    key: 'tts_max_text_length',
-    labelKey: 'admin.propMaxTextLengthLabel',
-    descriptionKey: 'admin.propMaxTextLengthDesc',
-    envKey: 'TTS_MAX_TEXT_LENGTH',
-    kind: 'number',
-    defaultValue: 2000,
-    min: 1,
-    max: 10000,
-  },
-  {
-    key: 'tts_cache_ttl_ms',
-    labelKey: 'admin.propCacheTtlLabel',
-    descriptionKey: 'admin.propCacheTtlDesc',
-    envKey: 'TTS_CACHE_TTL_MS',
-    kind: 'number',
-    defaultValue: 7 * 24 * 60 * 60 * 1000,
-    min: 60 * 1000,
-    max: 365 * 24 * 60 * 60 * 1000,
-  },
-  {
-    key: 'tts_cache_max_entries',
-    labelKey: 'admin.propCacheMaxEntriesLabel',
-    descriptionKey: 'admin.propCacheMaxEntriesDesc',
-    envKey: 'TTS_CACHE_MAX_ENTRIES',
-    kind: 'number',
-    defaultValue: 500,
-    min: 1,
-    max: 100000,
-  },
-  {
-    key: 'tts_cache_max_bytes',
-    labelKey: 'admin.propCacheMaxBytesLabel',
-    descriptionKey: 'admin.propCacheMaxBytesDesc',
-    envKey: 'TTS_CACHE_MAX_BYTES',
-    kind: 'number',
-    defaultValue: 200 * 1024 * 1024,
-    min: 1024 * 1024,
-    max: 10 * 1024 * 1024 * 1024,
-  },
-  {
-    key: 'edge_tts_timeout_ms',
-    labelKey: 'admin.propEdgeTtsTimeoutLabel',
-    descriptionKey: 'admin.propEdgeTtsTimeoutDesc',
-    envKey: 'EDGE_TTS_TIMEOUT_MS',
-    kind: 'number',
-    defaultValue: 30_000,
-    min: 1000,
-    max: 120_000,
-  },
-  {
-    key: 'auth_password_min_length',
-    labelKey: 'admin.propPasswordMinLengthLabel',
-    descriptionKey: 'admin.propPasswordMinLengthDesc',
-    envKey: 'AUTH_PASSWORD_MIN_LENGTH',
-    kind: 'number',
-    defaultValue: 8,
-    min: 4,
-    max: 128,
-  },
-  {
-    key: 'auth_login_max_attempts',
-    labelKey: 'admin.propLoginMaxAttemptsLabel',
-    descriptionKey: 'admin.propLoginMaxAttemptsDesc',
-    envKey: 'AUTH_LOGIN_MAX_ATTEMPTS',
-    kind: 'number',
-    defaultValue: 5,
-    min: 1,
-    max: 1000,
-  },
-  {
-    key: 'auth_login_window_ms',
-    labelKey: 'admin.propLoginWindowLabel',
-    descriptionKey: 'admin.propLoginWindowDesc',
-    envKey: 'AUTH_LOGIN_WINDOW_MS',
-    kind: 'number',
-    defaultValue: 15 * 60 * 1000,
-    min: 1000,
-    max: 24 * 60 * 60 * 1000,
-  },
-]
-
-function getDefinition(key: string): PropertyDefinition | undefined {
-  return PROPERTY_DEFINITIONS.find(definition => definition.key === key)
-}
+// Re-exported so importers keep one canonical source for the property surface.
+export {
+  getDefinition,
+  PROPERTY_DEFINITIONS,
+  type AdminProperty,
+  type BooleanPropertyDefinition,
+  type CronPropertyDefinition,
+  type NumberPropertyDefinition,
+  type PropertyDefinition,
+  type PropertyKind,
+  type PropertySource,
+  type StringPropertyDefinition,
+} from './property-definitions'
 
 export function assertKnownPropertyKey(key: string): PropertyDefinition {
   const definition = getDefinition(key)
   if (!definition) {
-    throw new Error(`Unknown property: ${key}`)
+    throw new PropertyValidationError('unknown', key)
   }
   return definition
-}
-
-function propertiesFile(): string {
-  const override = (process.env.TTS_PROPERTIES_FILE || '').trim()
-  if (override) return override
-  if (process.env.VERCEL === '1') return path.resolve('/tmp', '.data', 'admin-properties.json')
-  return path.resolve(process.cwd(), '.data', 'admin-properties.json')
-}
-
-// Hot synthesis-path getters (`rate-limit`, `edge-tts`, `tts-cache`) read through
-// this cache, so keep the window generous: a sync `readFileSync` happens at
-// most once per window per process, and `setPropertyValues` invalidates it.
-const FILE_CACHE_TTL_MS = 30_000
-let fileCache: { values: Record<string, unknown>; expiresAt: number } | null = null
-
-function readFileValues(): Record<string, unknown> {
-  const now = Date.now()
-  if (fileCache && now < fileCache.expiresAt) {
-    return fileCache.values
-  }
-  let values: Record<string, unknown> = {}
-  try {
-    const raw = readFileSync(propertiesFile(), 'utf-8')
-    const parsed: unknown = JSON.parse(raw)
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-      values = parsed as Record<string, unknown>
-    }
-  } catch {
-    values = {}
-  }
-  fileCache = { values, expiresAt: now + FILE_CACHE_TTL_MS }
-  return values
 }
 
 function readNumber(raw: string | undefined): number | null {
@@ -174,12 +43,8 @@ function readNumber(raw: string | undefined): number | null {
   return Number.isFinite(parsed) ? parsed : null
 }
 
-function isInRange(definition: PropertyDefinition, value: number): boolean {
-  return (
-    Number.isInteger(value) &&
-    value >= (definition.min ?? Number.NEGATIVE_INFINITY) &&
-    value <= (definition.max ?? Number.POSITIVE_INFINITY)
-  )
+function isInRange(definition: NumberPropertyDefinition, value: number): boolean {
+  return Number.isInteger(value) && value >= definition.min && (definition.max === undefined || value <= definition.max)
 }
 
 // Boolean values are stored as JSON booleans in the file; environment values
@@ -202,18 +67,51 @@ function readBoolean(raw: string | undefined): boolean | null {
   return null
 }
 
-function effectiveValue(definition: PropertyDefinition): { value: number | boolean; source: PropertySource } {
-  const stored = readFileValues()[definition.key]
-  if (definition.kind === 'boolean') {
-    if (typeof stored === 'boolean') {
-      return { value: stored, source: 'file' }
-    }
-    const envValue = readBoolean(process.env[definition.envKey])
-    if (envValue !== null) {
-      return { value: envValue, source: 'environment' }
-    }
-    return { value: definition.defaultValue, source: 'default' }
+function effectiveBoolean(
+  definition: BooleanPropertyDefinition,
+  stored: unknown,
+): { value: boolean; source: PropertySource } {
+  if (typeof stored === 'boolean') {
+    return { value: stored, source: 'file' }
   }
+  const envValue = readBoolean(process.env[definition.envKey])
+  if (envValue !== null) {
+    return { value: envValue, source: 'environment' }
+  }
+  return { value: definition.defaultValue, source: 'default' }
+}
+
+function effectiveString(
+  definition: StringPropertyDefinition,
+  stored: unknown,
+): { value: string; source: PropertySource } {
+  if (typeof stored === 'string' && stored) {
+    return { value: stored, source: 'file' }
+  }
+  const envValue = (process.env[definition.envKey] ?? '').trim()
+  if (envValue) {
+    return { value: envValue, source: 'environment' }
+  }
+  return { value: definition.defaultValue, source: 'default' }
+}
+
+// A cron value only counts when it parses, so an invalid stored/env expression
+// degrades to the default instead of stopping a scheduler.
+function effectiveCron(definition: CronPropertyDefinition, stored: unknown): { value: string; source: PropertySource } {
+  if (typeof stored === 'string' && parseCronExpression(stored)) {
+    return { value: stored.trim(), source: 'file' }
+  }
+  const envValue = (process.env[definition.envKey] ?? '').trim()
+  if (envValue && parseCronExpression(envValue)) {
+    return { value: envValue, source: 'environment' }
+  }
+  return { value: definition.defaultValue, source: 'default' }
+}
+
+function effectiveNumber(
+  definition: NumberPropertyDefinition,
+  stored: unknown,
+): { value: number; source: PropertySource } {
   if (typeof stored === 'number' && isInRange(definition, stored)) {
     return { value: stored, source: 'file' }
   }
@@ -224,43 +122,71 @@ function effectiveValue(definition: PropertyDefinition): { value: number | boole
   return { value: definition.defaultValue, source: 'default' }
 }
 
-function getNumberValue(key: string): number {
-  const value = effectiveValue(assertKnownPropertyKey(key)).value
-  if (typeof value !== 'number') {
-    throw new Error(`Property ${key} is not a number`)
+function effectiveValue(
+  definition: PropertyDefinition,
+  stored: unknown,
+): { value: number | string | boolean; source: PropertySource } {
+  if (definition.kind === 'boolean') {
+    return effectiveBoolean(definition, stored)
   }
-  return value
-}
-
-function getBooleanValue(key: string): boolean {
-  const value = effectiveValue(assertKnownPropertyKey(key)).value
-  if (typeof value !== 'boolean') {
-    throw new Error(`Property ${key} is not a boolean`)
+  if (definition.kind === 'string') {
+    return effectiveString(definition, stored)
   }
-  return value
+  if (definition.kind === 'cron') {
+    return effectiveCron(definition, stored)
+  }
+  return effectiveNumber(definition, stored)
 }
 
 export function listProperties(): AdminProperty[] {
-  return PROPERTY_DEFINITIONS.map(definition => ({ ...definition, ...effectiveValue(definition) }))
+  const stored = readFileValues()
+  return PROPERTY_DEFINITIONS.map(definition => {
+    const { value, source } = effectiveValue(definition, stored[definition.key])
+    const base = {
+      key: definition.key,
+      labelKey: definition.labelKey,
+      descriptionKey: definition.descriptionKey,
+      envKey: definition.envKey,
+      tags: [...definition.tags],
+      kind: definition.kind as PropertyKind,
+      defaultValue: definition.defaultValue,
+      value,
+      source,
+    }
+    if (definition.kind === 'number') {
+      return { ...base, min: definition.min, max: definition.max }
+    }
+    if (definition.kind === 'string') {
+      return { ...base, masked: definition.masked }
+    }
+    return base
+  }).sort((left, right) => (left.key < right.key ? -1 : left.key > right.key ? 1 : 0))
 }
 
-export type PropertyValidationReason = 'unknown' | 'integer' | 'range' | 'invalid'
+export type PropertyValidationReason = 'unknown' | 'integer' | 'range' | 'empty' | 'invalid'
 
 export class PropertyValidationError extends Error {
   readonly reason: PropertyValidationReason
   readonly propertyKey: string
-  constructor(reason: PropertyValidationReason, propertyKey: string) {
-    super(reason === 'unknown' ? `Unknown property: ${propertyKey}` : reason)
+  constructor(reason: PropertyValidationReason, propertyKey: string, message?: string) {
+    super(message ?? (reason === 'unknown' ? `Unknown property: ${propertyKey}` : reason))
     this.name = 'PropertyValidationError'
     this.reason = reason
     this.propertyKey = propertyKey
   }
 }
 
-export function validatePropertyValue(key: string, value: unknown): number | boolean {
+export function validatePropertyValue(key: string, value: unknown): number | string | boolean {
   const definition = getDefinition(key)
   if (!definition) {
     throw new PropertyValidationError('unknown', key)
+  }
+  if (definition.kind === 'string') {
+    const text = typeof value === 'string' ? value : value === null || value === undefined ? '' : String(value)
+    if (!text.trim()) {
+      throw new PropertyValidationError('empty', key)
+    }
+    return text
   }
   if (definition.kind === 'boolean') {
     if (typeof value === 'boolean') {
@@ -268,22 +194,45 @@ export function validatePropertyValue(key: string, value: unknown): number | boo
     }
     const parsed = typeof value === 'string' ? readBoolean(value) : value === 0 || value === 1 ? value === 1 : null
     if (parsed === null) {
-      throw new PropertyValidationError('invalid', key)
+      throw new PropertyValidationError('invalid', key, `${key} must be a boolean`)
     }
     return parsed
   }
+  if (definition.kind === 'cron') {
+    const text = typeof value === 'string' ? value.trim() : ''
+    if (!parseCronExpression(text)) {
+      throw new PropertyValidationError('invalid', key, `${key} must be a valid cron expression`)
+    }
+    return text
+  }
   const parsed = typeof value === 'number' ? value : typeof value === 'string' ? Number(value.trim()) : NaN
   if (!Number.isInteger(parsed)) {
-    throw new PropertyValidationError('integer', key)
+    throw new PropertyValidationError('integer', key, `${key} must be an integer`)
   }
-  if (parsed < (definition.min ?? Number.NEGATIVE_INFINITY) || parsed > (definition.max ?? Number.POSITIVE_INFINITY)) {
-    throw new PropertyValidationError('range', key)
+  if (parsed < definition.min || (definition.max !== undefined && parsed > definition.max)) {
+    throw new PropertyValidationError('range', key, `${key} must be between ${definition.min} and ${definition.max}`)
   }
   return parsed
 }
 
+function getNumberValue(key: string): number {
+  const value = effectiveValue(assertKnownPropertyKey(key), readFileValues()[key]).value
+  if (typeof value !== 'number') {
+    throw new Error(`Property ${key} is not a number`)
+  }
+  return value
+}
+
+function getBooleanValue(key: string): boolean {
+  const value = effectiveValue(assertKnownPropertyKey(key), readFileValues()[key]).value
+  if (typeof value !== 'boolean') {
+    throw new Error(`Property ${key} is not a boolean`)
+  }
+  return value
+}
+
 export async function setPropertyValues(
-  updates: Array<{ key: string; value: number | boolean | null }>,
+  updates: Array<{ key: string; value: number | string | boolean | null }>,
 ): Promise<AdminProperty[]> {
   const current = { ...readFileValues() }
   for (const update of updates) {
@@ -294,10 +243,7 @@ export async function setPropertyValues(
       current[update.key] = update.value
     }
   }
-  const file = propertiesFile()
-  await mkdir(path.dirname(file), { recursive: true })
-  await writeFile(file, JSON.stringify(current, null, 2), 'utf-8')
-  fileCache = null
+  await writeFileValues(current)
   return listProperties()
 }
 
@@ -306,7 +252,7 @@ export async function deletePropertyValue(key: string): Promise<AdminProperty[]>
 }
 
 export function resetPropertiesCache(): void {
-  fileCache = null
+  resetFileCache()
 }
 
 // Opt-out flag served as the `active` field of `GET /api/info`; a catalog scan
