@@ -36,7 +36,10 @@ Project-specific development conventions for the TTS web app.
 
 - The project root hosts the browser app; `tts.mjs` stays in the repo as the
   behavioral reference for supported voices, speeds, segmentation, and playback
-  flow.
+  flow. Segmentation/highlight parity between `tts.mjs` and `src/lib/tts/**` is
+  guarded by `src/lib/segmentation-parity.test.ts` over a shared corpus; keep
+  both implementations in step (the reference script exports its segmentation
+  helpers behind a direct-execution guard so tests can import it).
 - The canonical source for the shared UI primitives, icons, actions, and generic
   scripts is the sibling `ui-lib` project. Vendor them through the `unify` skill
   and port a shared-component fix back there in the same change; `ui-lib`'s
@@ -71,14 +74,19 @@ Project-specific development conventions for the TTS web app.
   `terminateProcessesInPath` (SIGTERM then SIGKILL on re-verified individual
   PIDs only, never the invoker's chain).
 - Dev-server probe scripts matching by `GET /api/info` must require a string app identity; the catalog service itself answers 200 with an identity-less envelope and otherwise surfaces as null-identity noise.
-- Z ladder: sticky content `z-10`, overlays (drawer, dialogs, menus) `z-40`, dev tag
-  `z-50` — keep overlays at or below `z-40` so the tag is never covered.
+- Z ladder: sticky content `z-10`, resize handles `z-40` (exception: they match
+  the overlay tier so a demo's own overlay/backdrop cannot cover the frame
+  handles and trap the pointer), overlays (drawer, dialogs, menus) `z-40`, dev
+  tag `z-50` — keep overlays at or below `z-40` so the tag is never covered.
   Exception: the transient `use:tooltip` hint host uses the `--z-index-tooltip`
   token (45), above portalled `z-40` dialogs that paint after it in body
   order, still below the dev tag.
 - Log server-side state-changing actions through `src/lib/server/logging` per
   `logging.md` (structured `ip=<ip> action=<action> ...`, `_start`/`_end` with
   `elapsed_ms` for async ops); never log secrets, tokens, or document contents.
+  The line format is owned by the dependency-free `src/lib/log-format.mjs`,
+  imported by both `src/lib/server/logging.ts` and `scripts/log-event.mjs`, so
+  the server and CLI runtimes cannot drift.
 - Validate required prod env at startup and fail fast on missing credentials.
 - Authenticate via self-registration at `/login` with HMAC-signed `httpOnly`
   `sameSite=strict` sessions; normalize usernames/emails, hash with scrypt,
@@ -95,10 +103,12 @@ Project-specific development conventions for the TTS web app.
 - Enforce per-user document quotas on writes inside a transaction; enable
   SQLite foreign keys so development matches production ownership and cascade
   behavior.
-- Expose tunable policy thresholds as managed admin properties (`number |
-  boolean`; file → environment → compiled default) instead of hardcoded
-  constants, per `js-ts.md`. `app_active` (`APP_ACTIVE`) is the `/api/info`
-  active opt-out a catalog scan honors.
+- Expose as a managed property every numeric limit that gates a security,
+  quota, or rate decision — rate-limit max/window, per-user quotas,
+  synthesis/text caps, timeouts, login attempt max/window, and minimum
+  password length — with file → environment → compiled default precedence,
+  per `js-ts.md`. `app_active` (`APP_ACTIVE`) is the `/api/info` active
+  opt-out a catalog scan honors.
 - Throwaway e2e accounts use `e2e_<purpose>_<timestamp>` usernames
   (`load_<purpose>_<timestamp>` for stress runs, which never target prod);
   machine rows are identifiable via `LIKE 'e2e\_%'` and must be deleted after
