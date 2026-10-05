@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte'
   import Button from './Button.svelte'
+  import SearchInput from './SearchInput.svelte'
   import RefreshIcon from '$lib/icons/RefreshIcon.svelte'
   import FollowIcon from '$lib/icons/FollowIcon.svelte'
   import MaximizeIcon from '$lib/icons/MaximizeIcon.svelte'
@@ -155,22 +156,18 @@
     : 'w-[32%] min-w-[18rem]'} flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-950/60 p-3">
   <div class="flex min-h-0 w-full flex-1 flex-col gap-2">
     <div class="flex flex-none items-center gap-2">
-      <label class="relative block flex-1">
-        <span class="sr-only">{i18n.t('metadata.search')}</span>
-        <input
-          type="search"
-          bind:value={() => metadata.search, v => metadata.setSearch(v)}
-          placeholder={i18n.t('metadata.search')}
-          aria-label={i18n.t('metadata.search')}
-          class="w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-sm text-slate-100 transition outline-none placeholder:text-slate-500 focus-visible:border-cyan-500 motion-reduce:transition-none" />
-      </label>
+      <SearchInput
+        bind:value={() => metadata.search, v => metadata.setSearch(v)}
+        wrapperClass="min-w-0 flex-1"
+        ariaLabel={i18n.t('metadata.search')}
+        placeholder={i18n.t('metadata.search')} />
       <Button
         variant="ghost"
         size="sm"
         ariaLabel={i18n.t('cache.reset')}
         tooltip={i18n.t('cache.reset')}
         onClick={onResetCache}
-        className="border border-slate-700 text-slate-400 hover:text-slate-200">
+        className="text-slate-400 hover:text-slate-200">
         {#snippet icon()}
           <RefreshIcon size="sm" />
         {/snippet}
@@ -182,9 +179,7 @@
         ariaLabel={i18n.t('playback.followSentence')}
         tooltip={i18n.t('playback.followSentence')}
         onClick={() => (metadata.followSentence = !metadata.followSentence)}
-        className={metadata.followSentence
-          ? 'border border-cyan-500/50 bg-cyan-500/10 text-cyan-200'
-          : 'border border-slate-700 text-slate-400 hover:text-slate-200'}>
+        className={metadata.followSentence ? 'bg-cyan-500/10 text-cyan-200' : 'text-slate-400 hover:text-slate-200'}>
         {#snippet icon()}
           <FollowIcon size="sm" />
         {/snippet}
@@ -196,7 +191,7 @@
         ariaLabel={expanded ? i18n.t('metadata.restore') : i18n.t('metadata.expand')}
         tooltip={expanded ? i18n.t('metadata.restore') : i18n.t('metadata.expand')}
         onClick={onToggleExpand}
-        className={`border ${expanded ? 'border-cyan-500/50 bg-cyan-500/10 text-cyan-200' : 'border-slate-700 text-slate-400 hover:text-slate-200'}`}>
+        className={expanded ? 'bg-cyan-500/10 text-cyan-200' : 'text-slate-400 hover:text-slate-200'}>
         {#snippet icon()}
           {#if expanded}
             <MinimizeIcon size="sm" />
@@ -211,7 +206,7 @@
         ariaLabel={i18n.t('info.collapse')}
         tooltip={i18n.t('info.collapse')}
         onClick={onCollapse}
-        className="border border-slate-700 text-slate-400 hover:text-slate-200 lg:hidden">
+        className="text-slate-400 hover:text-slate-200 lg:hidden">
         {#snippet icon()}
           <ChevronDownIcon size="sm" variant="solid" />
         {/snippet}
@@ -270,9 +265,9 @@
                 use:registerActiveRow={row.active}
                 data-active={row.active}
                 aria-current={row.active ? 'true' : undefined}
-                class="border-t border-slate-800 align-top {row.active
+                class="border-t border-slate-800 align-middle transition-colors motion-reduce:transition-none {row.active
                   ? 'bg-cyan-500/15 text-cyan-100'
-                  : 'text-slate-300'}">
+                  : 'text-slate-300 hover:bg-slate-800/40'}">
                 <td class="px-1 py-1 text-center">
                   {#if row.hasWords}
                     <button
@@ -311,7 +306,7 @@
                     type="button"
                     aria-label={`${i18n.t('metadata.playFromPosition')} ${row.sentenceIndex + 1}`}
                     onclick={() => playback.playFromSegment(row.segmentIndex, row.offset)}
-                    class="block w-full rounded-none px-2 py-1 text-left break-words transition outline-none hover:bg-slate-800/60 focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:outline-none focus-visible:ring-inset motion-reduce:transition-none">
+                    class="block w-full rounded-none px-2 py-1 text-left break-words transition outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:outline-none focus-visible:ring-inset motion-reduce:transition-none">
                     {row.text}
                   </button>
                 </td>
@@ -354,9 +349,9 @@
                               <tr
                                 use:registerActiveWordRow={{ sentenceOffset: row.offset, active: word.active }}
                                 data-active={word.active}
-                                class="border-t border-slate-800/60 align-top {word.active
+                                class="border-t border-slate-800/60 align-middle transition-colors motion-reduce:transition-none {word.active
                                   ? 'bg-cyan-500/15 text-cyan-100'
-                                  : 'text-slate-300'}">
+                                  : 'text-slate-300 hover:bg-slate-800/40'}">
                                 <td class="px-1 py-1">
                                   <button
                                     type="button"
@@ -377,7 +372,7 @@
                                     type="button"
                                     aria-label={`${i18n.t('sentences.playFromPosition')} ${word.text}`}
                                     onclick={() => playback.playFromSegment(word.segmentIndex, word.offset)}
-                                    class="block w-full rounded-none px-2 py-1 text-left break-words transition outline-none hover:bg-slate-800/60 focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:outline-none focus-visible:ring-inset motion-reduce:transition-none">
+                                    class="block w-full rounded-none px-2 py-1 text-left break-words transition outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:outline-none focus-visible:ring-inset motion-reduce:transition-none">
                                     {word.text}
                                   </button>
                                 </td>
