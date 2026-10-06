@@ -152,7 +152,7 @@ describe('tts-client', () => {
     const client = await loadFresh()
 
     const result = await client.getCachedSynthesis(TEXT, VOICE, RATE, undefined, 'doc-a')
-    expect(result.blob.text()).resolves.toBe('DYX')
+    await expect(result.blob.text()).resolves.toBe('DYX')
     expect(result.etag).toBe('fresh')
     expect(idb.putPersistedSegment).toHaveBeenCalledOnce()
   })
