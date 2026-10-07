@@ -1,4 +1,5 @@
 import type { Handle } from '@sveltejs/kit'
+import { setPlatformEnv } from '$lib/server/db'
 import { assertProdEnv } from '$lib/server/env'
 import { getRequestIp, logEvent } from '$lib/server/logging'
 import { isCrossSiteApiMutation } from '$lib/server/request-origin'
@@ -8,6 +9,9 @@ import { findUserById } from '$lib/server/users'
 assertProdEnv()
 
 export const handle: Handle = async ({ event, resolve }) => {
+  // Stash the per-isolate platform env (Cloudflare vars + bindings) before any
+  // database access so the selector can resolve the D1 backend.
+  setPlatformEnv(event.platform?.env)
   if (isCrossSiteApiMutation(event.request, event.url)) {
     logEvent({
       ip: getRequestIp(event),

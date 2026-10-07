@@ -7,3 +7,10 @@ export function isUniqueViolation(error: unknown) {
   }
   return error instanceof Error && error.message.includes('UNIQUE constraint failed')
 }
+
+// The Neon driver surfaces transport failures as non-Error values (DOM-style
+// ErrorEvent from the underlying fetch/WebSocket); normalize those so every
+// database failure is a real Error with a classifiable message.
+export function toDbError(error: unknown): Error {
+  return error instanceof Error ? error : new Error('Database unavailable', { cause: error })
+}

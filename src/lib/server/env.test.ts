@@ -28,6 +28,12 @@ describe('prodEnvIssues', () => {
     expect(prodEnvIssues(env({ PROFILE: 'prod', SESSION_SECRET: 's3cret', DATABASE_URL: 'postgres://db' }))).toEqual([])
   })
 
+  it('accepts a D1-backed prod runtime without DATABASE_URL', () => {
+    expect(
+      prodEnvIssues(env({ PROFILE: 'prod', SESSION_SECRET: 's3cret', CLOUDFLARE_D1_DATABASE: 'tts-db' })),
+    ).toEqual([])
+  })
+
   it('treats blank values as missing', () => {
     expect(prodEnvIssues(env({ PROFILE: 'prod', SESSION_SECRET: '  ' }))).toEqual(['SESSION_SECRET', 'DATABASE_URL'])
   })

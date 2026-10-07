@@ -17,7 +17,7 @@ const { mockConnect, MockPool } = vi.hoisted(() => {
 
 vi.mock('@neondatabase/serverless', () => ({ Pool: MockPool }))
 
-import { createNeonDb } from './db-neon'
+import { createNeonDb } from './neon'
 
 let savedDatabaseUrl: string | undefined
 let savedSchemaName: string | undefined

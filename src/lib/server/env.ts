@@ -14,7 +14,11 @@ export function prodEnvIssues(env: Record<string, string | undefined> = process.
   if (!(env.SESSION_SECRET || '').trim()) {
     issues.push('SESSION_SECRET')
   }
-  if (resolveProfile(env) === 'prod' && !(env.DATABASE_URL || '').trim()) {
+  // A D1-backed Cloudflare runtime carries no DATABASE_URL by design (it is
+  // forbidden on that target); CLOUDFLARE_D1_DATABASE is synced as a var and is
+  // the startup-time signal that the D1 binding replaces it.
+  const hasD1 = Boolean((env.CLOUDFLARE_D1_DATABASE || '').trim())
+  if (resolveProfile(env) === 'prod' && !(env.DATABASE_URL || '').trim() && !hasD1) {
     issues.push('DATABASE_URL')
   }
   return issues

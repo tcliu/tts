@@ -93,11 +93,16 @@ tts/
 8. **`src/lib/server/users.ts` + `user-auth.ts`** — user accounts and HMAC
   user-session tokens; `hooks.server.ts` resolves `event.locals.user`.
 9. **`src/lib/server/documents.ts`** — per-user document rows (`user_documents`)
-   in the configured SQLite/Neon backend behind `GET`/`PUT`/`DELETE /api/documents`.
+   in the configured SQLite/Neon/D1 backend behind `GET`/`PUT`/`DELETE /api/documents`.
 
-The development backend is SQLite and applies `sql/schema.sql` on boot. The
-production backend is Neon selected through `DATABASE_URL`; production schema
-changes are applied explicitly with `npm run schema:apply` and never during
+The development backend is SQLite and applies `sql/schema.sql` on boot. Production
+is Neon selected through `DATABASE_URL`, or D1 when a D1 binding is present and no
+`DATABASE_URL` is configured; `src/lib/server/db/` owns backend resolution (one file
+per provider), the SQLite and D1 statements share one dependency-free translator
+(`src/lib/sql-rewrite.mjs`), and `hooks.server.ts` feeds it the platform bindings. The deploy flow
+resolves the same backend from configuration (`scripts/_deploy/backend.mjs`), never
+from the target. Production schema changes are applied explicitly with
+`npm run schema:apply` (Neon) or by the Cloudflare deploy flow (D1), never during
 request startup. SQLite foreign-key enforcement is enabled to match Neon.
 
 ## Layering

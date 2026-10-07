@@ -1,5 +1,5 @@
 import { getDb } from './db'
-import { isUniqueViolation } from './db-errors'
+import { isUniqueViolation } from './db/errors'
 import { hashPassword, verifyPassword } from './admin-auth'
 import { getPasswordMinLength } from './admin-properties'
 

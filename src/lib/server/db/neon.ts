@@ -1,6 +1,6 @@
 import { Pool, type PoolClient } from '@neondatabase/serverless'
-import { logEvent } from './logging'
-import type { Db, DbQuery, DbResult } from './db-types'
+import { logEvent } from '../logging'
+import type { Db, DbQuery, DbResult } from './types'
 
 function toSchemaName(value: string): string | null {
   const schemaName = value.trim()

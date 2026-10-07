@@ -3,35 +3,13 @@ import { readFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Database } from 'better-sqlite3'
-import type { Db, DbQuery, DbResult } from './db-types'
+import { isRowsReturningSql, toSqliteQuery, toSqliteSql } from '../../sql-rewrite.mjs'
+import type { Db, DbQuery, DbResult } from './types'
 
 export const DEFAULT_SQLITE_PATH = '.data/dev.sqlite'
 
-function isRowsReturningSql(sql: string) {
-  return /^\s*(select|with\b)/i.test(sql) || /returning\b/i.test(sql)
-}
-
-export function toSqliteSql(sql: string) {
-  return sql
-    .replace(/\$\d+/g, () => '?')
-    .replaceAll('bigserial', 'integer')
-    .replaceAll('current_timestamp', "(strftime('%Y-%m-%dT%H:%M:%fZ','now'))")
-}
-
-type SqliteValue = null | number | bigint | string | Uint8Array
-
-function toSqliteParam(value: unknown): SqliteValue {
-  if (typeof value === 'boolean') {
-    return value ? 1 : 0
-  }
-  if (value instanceof Date) {
-    return value.toISOString()
-  }
-  return value as SqliteValue
-}
-
 export async function readSchemaSql() {
-  const schemaUrl = new URL('../../../sql/schema.sql', import.meta.url)
+  const schemaUrl = new URL('../../../../sql/schema.sql', import.meta.url)
   return readFile(fileURLToPath(schemaUrl), 'utf8')
 }
 
@@ -63,13 +41,15 @@ export async function createSqliteDb(
   }
 
   function execute<T>(sql: string, params: unknown[]): DbResult<T> {
-    const statement = database.prepare(toSqliteSql(sql))
-    const args = params.map(toSqliteParam)
+    // `toSqliteQuery` rewrites `$n` to positional `?`, emits the value once per
+    // occurrence, and coerces it, so `values` binds straight through.
+    const { text, values } = toSqliteQuery(sql, params)
+    const statement = database.prepare(text)
     if (isRowsReturningSql(sql)) {
-      const rows = statement.all(...args)
+      const rows = statement.all(...values)
       return { rows: rows as T[], rowCount: rows.length }
     }
-    const result = statement.run(...args)
+    const result = statement.run(...values)
     return { rows: [], rowCount: Number(result.changes) }
   }
 
