@@ -295,13 +295,16 @@ export function createPlaybackEngine(deps: PlaybackEngineDeps) {
         progress.setPlaybackDuration(result.duration)
 
         const segmentMeta = core.getSegmentMetaMap()[index]
+        const spokenStart = segmentMeta?.spokenStart ?? 0
         const highlightMarks = highlightBoundaries(
           segmentMeta,
           result.wordBoundaries.length > 0 ? result.wordBoundaries : result.boundaries,
         )
 
+        // `updateHighlightForPosition` takes spoken-relative time; `currentTime`
+        // from the audio element is media-absolute.
         const applyHighlight = (currentTime: number) => {
-          highlight.updateHighlightForPosition(index, currentTime)
+          highlight.updateHighlightForPosition(index, currentTime - spokenStart)
         }
         const selectWholeSegment = () => {
           const trimmed = trimWhitespaceRange(segment.text, 0, segment.text.length)
@@ -309,7 +312,8 @@ export function createPlaybackEngine(deps: PlaybackEngineDeps) {
         }
         let segAt = index === startIndex ? startAt : 0
         if (highlightMarks.length > 0) {
-          applyHighlight(segAt)
+          // `segAt` is spoken-relative; `applyHighlight` expects media-absolute.
+          applyHighlight(segAt + spokenStart)
         } else {
           selectWholeSegment()
         }
@@ -323,10 +327,12 @@ export function createPlaybackEngine(deps: PlaybackEngineDeps) {
             }
             break
           }
-          segAt = candidateAt
+          // `candidateAt` is media-absolute for the raw highlight lookup below;
+          // `segAt` is spoken-relative, the base `playAudioBlob` seeks with.
+          segAt = Math.max(0, candidateAt - spokenStart)
           progress.setPlaybackElapsed(segAt)
           if (segAt > 0) {
-            const range = activeHighlightRange(ranges, highlightMarks, segAt)
+            const range = activeHighlightRange(ranges, highlightMarks, candidateAt)
             if (range) {
               const trimmed = trimWhitespaceRange(segment.text, range.start, range.end)
               highlight.applyPlaybackHighlight(absoluteBase + trimmed.start, absoluteBase + trimmed.end)
@@ -334,7 +340,6 @@ export function createPlaybackEngine(deps: PlaybackEngineDeps) {
           }
         }
 
-        const spokenStart = segmentMeta?.spokenStart ?? 0
         const spokenEnd = segmentMeta?.spokenEnd
         await deps.playAudioBlob(
           controller,

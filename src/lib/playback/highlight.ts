@@ -23,14 +23,17 @@ export function getHighlightRangeForPosition(
   if (!meta || meta.ranges.length === 0 || boundaries.length === 0) {
     return setWholeSegmentSelection()
   }
-  const activeBoundary = at < (boundaries[0]?.at ?? 0) ? boundaries[0] : activeBoundaryAt(boundaries, at)
+  // `at` is spoken-relative (measured from `spokenStart`); boundary timestamps
+  // are media-absolute, so re-base before matching.
+  const mediaAt = at + (meta.spokenStart ?? 0)
+  const activeBoundary = mediaAt < (boundaries[0]?.at ?? 0) ? boundaries[0] : activeBoundaryAt(boundaries, mediaAt)
   if (activeBoundary?.text) {
     const wordStart = activeBoundary.offset
     const wordEnd = wordStart + activeBoundary.text.length
     const trimmed = trimWhitespaceRange(segment.text, wordStart, wordEnd)
     return { from: absoluteBase + trimmed.start, to: absoluteBase + trimmed.end }
   }
-  const range = activeHighlightRange(meta.ranges, boundaries, at)
+  const range = activeHighlightRange(meta.ranges, boundaries, mediaAt)
   if (!range) {
     return setWholeSegmentSelection()
   }
