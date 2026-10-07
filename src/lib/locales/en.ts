@@ -240,10 +240,6 @@ export const en = {
   chip: {
     remove: 'Remove {name}',
   },
-  combobox: {
-    remove: 'Remove {name}',
-    placeholder: 'Select or type...',
-  },
   range: {
     selectDates: 'Select dates',
     calendar: 'Choose a date range',

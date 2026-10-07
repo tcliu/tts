@@ -240,10 +240,6 @@ export const zhCN = {
   chip: {
     remove: '移除 {name}',
   },
-  combobox: {
-    remove: '移除 {name}',
-    placeholder: '选择或输入...',
-  },
   range: {
     selectDates: '选择日期',
     calendar: '选择日期范围',

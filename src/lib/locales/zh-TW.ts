@@ -240,10 +240,6 @@ export const zhTW = {
   chip: {
     remove: '移除 {name}',
   },
-  combobox: {
-    remove: '移除 {name}',
-    placeholder: '選擇或輸入...',
-  },
   range: {
     selectDates: '選擇日期',
     calendar: '選擇日期範圍',
