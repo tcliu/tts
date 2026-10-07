@@ -64,7 +64,7 @@ afterEach(async () => {
 describe('admin-properties', () => {
   it('lists compiled defaults when nothing is set', () => {
     const properties = listProperties()
-    expect(properties).toHaveLength(10)
+    expect(properties).toHaveLength(11)
     expect(properties.find(p => p.key === 'app_active')).toMatchObject({
       kind: 'boolean',
       value: true,
@@ -81,6 +81,7 @@ describe('admin-properties', () => {
     expect(getPasswordMinLength()).toBe(8)
     expect(getLoginMaxAttempts()).toBe(5)
     expect(getLoginWindowMs()).toBe(15 * 60 * 1000)
+    expect(properties.find(p => p.key === 'document_max_per_user')).toMatchObject({ value: 500, source: 'default' })
   })
 
   it('prefers environment over defaults and file over environment', async () => {

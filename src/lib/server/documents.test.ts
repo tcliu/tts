@@ -3,12 +3,14 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
+  DocumentQuotaError,
   deleteUserDocument,
   listUserDocuments,
   normalizeDocumentId,
   normalizeDocumentName,
   upsertUserDocument,
 } from './documents'
+import { getDocumentMaxPerUser } from './admin-properties'
 import { createUser } from './users'
 import { closeDb } from './db'
 
@@ -81,5 +83,19 @@ describe('user documents', () => {
     ).rejects.toThrow()
     expect(normalizeDocumentId(' doc1 ')).toBe('doc1')
     expect(normalizeDocumentName(' Notes ')).toBe('Notes')
+  })
+
+  it('enforces the per-user quota while still allowing updates at the limit', async () => {
+    const userId = await createTestUser('quota')
+    const maxDocuments = getDocumentMaxPerUser()
+    for (let i = 0; i < maxDocuments; i += 1) {
+      await upsertUserDocument(userId, { id: `doc-${i}`, name: 'Notes', content: '', updatedAt: i })
+    }
+    await expect(
+      upsertUserDocument(userId, { id: 'one-too-many', name: 'Notes', content: '', updatedAt: 1 }),
+    ).rejects.toThrow(DocumentQuotaError)
+    const updated = await upsertUserDocument(userId, { id: 'doc-0', name: 'Renamed', content: 'x', updatedAt: 1 })
+    expect(updated.name).toBe('Renamed')
+    expect(await listUserDocuments(userId)).toHaveLength(maxDocuments)
   })
 })

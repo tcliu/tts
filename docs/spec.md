@@ -85,7 +85,8 @@ speeds, text segmentation, and sequential segment playback behavior.
   does not leak the previous user's listing. It sorts the visible list by
   `updatedAt` descending. Sign-out invalidates the active sync generation, so
   a delayed server response cannot reinsert server-only rows. The server
-  enforces `MAX_DOCUMENTS_PER_USER` on writes: updates to existing ids remain
+  enforces the per-user document quota (`document_max_per_user`, admin-tunable)
+  on writes: updates to existing ids remain
   allowed at the limit, while new ids return `document_quota_exceeded`. SQLite
   enables foreign-key enforcement so local cascades match Neon.
 - `use-document-editor` tracks the open document id and a baseline snapshot of

@@ -1,3 +1,4 @@
+import { getDocumentMaxPerUser } from './admin-properties'
 import { getDb } from './db'
 
 export interface UserDocument {
@@ -10,7 +11,6 @@ export interface UserDocument {
 export const MAX_DOCUMENT_ID_LENGTH = 64
 export const MAX_DOCUMENT_NAME_LENGTH = 200
 export const MAX_DOCUMENT_CONTENT_LENGTH = 1_000_000
-export const MAX_DOCUMENTS_PER_USER = 500
 export class DocumentValidationError extends Error {
   readonly code: string
   constructor(code: string, message: string) {
@@ -96,7 +96,7 @@ export async function listUserDocuments(userId: number): Promise<UserDocument[]>
   const db = await getDb()
   const result = await db.query<UserDocumentRow>(
     'select id, name, content, updated_at from user_documents where user_id = $1 order by updated_at desc limit $2',
-    [userId, MAX_DOCUMENTS_PER_USER],
+    [userId, getDocumentMaxPerUser()],
   )
   return result.rows.map(toUserDocument)
 }
@@ -113,28 +113,25 @@ export async function upsertUserDocument(
     updatedAt: normalizeDocumentUpdatedAt(updatedAt),
   }
   const db = await getDb()
-  return db.transaction(async query => {
-    const existing = await query<{ id: string }>('select id from user_documents where user_id = $1 and id = $2', [
-      userId,
-      document.id,
-    ])
-    if (existing.rows.length === 0) {
-      const count = await query<{ count: number }>('select count(*) as count from user_documents where user_id = $1', [
-        userId,
-      ])
-      if (Number(count.rows[0]?.count ?? 0) >= MAX_DOCUMENTS_PER_USER) {
-        throw new DocumentQuotaError()
-      }
-    }
-    const result = await query<UserDocumentRow>(
-      `insert into user_documents (user_id, id, name, content, updated_at)
-       values ($1, $2, $3, $4, $5)
-       on conflict (user_id, id) do update set name = excluded.name, content = excluded.content, updated_at = excluded.updated_at
-       returning id, name, content, updated_at`,
-      [userId, document.id, document.name, document.content, document.updatedAt],
-    )
-    return toUserDocument(result.rows[0])
-  })
+  // One atomic statement enforces the quota and upserts in a single round trip:
+  // the row is written only when the user is under quota or the document
+  // already exists (an update never counts against the quota). This replaces a
+  // read-then-write transaction that D1 cannot make atomic, so the guard holds
+  // on every backend. A no-op insert returns no rows, signalling the quota.
+  const result = await db.query<UserDocumentRow>(
+    `insert into user_documents (user_id, id, name, content, updated_at)
+     select $1, $2, $3, $4, $5
+     where (select count(*) from user_documents where user_id = $1) < $6
+        or exists (select 1 from user_documents where user_id = $1 and id = $2)
+     on conflict (user_id, id) do update set name = excluded.name, content = excluded.content, updated_at = excluded.updated_at
+     returning id, name, content, updated_at`,
+    [userId, document.id, document.name, document.content, document.updatedAt, getDocumentMaxPerUser()],
+  )
+  const row = result.rows[0]
+  if (!row) {
+    throw new DocumentQuotaError()
+  }
+  return toUserDocument(row)
 }
 
 export async function deleteUserDocument(userId: number, id: unknown): Promise<boolean> {

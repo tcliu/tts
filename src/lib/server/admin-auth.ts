@@ -115,23 +115,19 @@ export async function isLoginRateLimited(ip: string): Promise<boolean> {
 }
 
 export async function recordLoginAttempt(ip: string): Promise<void> {
-  const now = Date.now()
+  const windowMs = getLoginWindowMs()
+  const resetAt = Date.now() + windowMs
   const db = await getDb()
-  await db.transaction(async query => {
-    const current = await query<{ count: number; reset_at: number }>(
-      'select count, reset_at from login_attempts where ip = $1',
-      [ip],
-    )
-    const row = current.rows[0]
-    if (!row || now >= Number(row.reset_at)) {
-      const resetAt = now + getLoginWindowMs()
-      if (!row) {
-        await query('insert into login_attempts (ip, count, reset_at) values ($1, 1, $2)', [ip, resetAt])
-      } else {
-        await query('update login_attempts set count = 1, reset_at = $2 where ip = $1', [ip, resetAt])
-      }
-      return
-    }
-    await query('update login_attempts set count = count + 1 where ip = $1', [ip])
-  })
+  // Single atomic upsert (D1 has no interactive transactions): a first attempt,
+  // or one whose window has expired, resets the count to 1; otherwise it
+  // increments. `excluded.reset_at - $3` is the current time, so the comparison
+  // needs no repeated placeholder.
+  await db.query(
+    `insert into login_attempts (ip, count, reset_at)
+     values ($1, 1, $2)
+     on conflict (ip) do update set
+       count = case when login_attempts.reset_at <= excluded.reset_at - $3 then 1 else login_attempts.count + 1 end,
+       reset_at = case when login_attempts.reset_at <= excluded.reset_at - $3 then excluded.reset_at else login_attempts.reset_at end`,
+    [ip, resetAt, windowMs],
+  )
 }

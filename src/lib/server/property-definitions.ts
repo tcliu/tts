@@ -176,6 +176,17 @@ export const PROPERTY_DEFINITIONS: PropertyDefinition[] = [
     min: 1000,
     max: 24 * 60 * 60 * 1000,
   },
+  {
+    key: 'document_max_per_user',
+    labelKey: 'admin.propDocumentMaxPerUserLabel',
+    descriptionKey: 'admin.propDocumentMaxPerUserDesc',
+    envKey: 'DOCUMENT_MAX_PER_USER',
+    tags: ['documents'],
+    kind: 'number',
+    defaultValue: 500,
+    min: 1,
+    max: 100000,
+  },
 ]
 
 export function getDefinition(key: string): PropertyDefinition | undefined {

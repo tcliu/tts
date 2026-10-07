@@ -296,3 +296,7 @@ export function getLoginMaxAttempts(): number {
 export function getLoginWindowMs(): number {
   return getNumberValue('auth_login_window_ms')
 }
+
+export function getDocumentMaxPerUser(): number {
+  return getNumberValue('document_max_per_user')
+}

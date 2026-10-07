@@ -308,6 +308,8 @@ export const zhTW = {
     propLoginMaxAttemptsDesc: '每個 IP 在登入被限流前允許的失敗登入嘗試次數。',
     propLoginWindowLabel: '登入嘗試視窗（毫秒）',
     propLoginWindowDesc: '每個 IP 的失敗登入嘗試計數在被重設前保留的時長。',
+    propDocumentMaxPerUserLabel: '每位使用者的文件數上限',
+    propDocumentMaxPerUserDesc: '單一使用者可儲存的文件數上限；更新既有文件不計入此額度。',
     errorGeneric: '發生錯誤。',
     errorBadRequest: '請求無效。',
     errorRateLimited: '嘗試次數過多，請稍後再試。',

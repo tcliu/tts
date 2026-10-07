@@ -310,6 +310,9 @@ export const en = {
     propLoginMaxAttemptsDesc: 'Failed sign-in attempts allowed per IP before sign-in is throttled.',
     propLoginWindowLabel: 'Login attempt window (ms)',
     propLoginWindowDesc: 'How long the per-IP failed sign-in attempt count is retained before it resets.',
+    propDocumentMaxPerUserLabel: 'Documents per user',
+    propDocumentMaxPerUserDesc:
+      'Maximum saved documents a single user may store; updates to existing documents never count against it.',
     errorGeneric: 'Something went wrong.',
     errorBadRequest: 'Invalid request.',
     errorRateLimited: 'Too many attempts. Try again later.',

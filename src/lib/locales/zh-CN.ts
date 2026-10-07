@@ -308,6 +308,8 @@ export const zhCN = {
     propLoginMaxAttemptsDesc: '每个 IP 在登录被限流前允许的失败登录尝试次数。',
     propLoginWindowLabel: '登录尝试窗口（毫秒）',
     propLoginWindowDesc: '每个 IP 的失败登录尝试计数在被重置前保留的时长。',
+    propDocumentMaxPerUserLabel: '每位用户的文档数上限',
+    propDocumentMaxPerUserDesc: '单个用户可保存的文档数上限；更新既有文档不计入此额度。',
     errorGeneric: '发生错误。',
     errorBadRequest: '请求无效。',
     errorRateLimited: '尝试次数过多，请稍后再试。',
