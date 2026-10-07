@@ -1,11 +1,42 @@
 import { describe, expect, it } from 'vitest'
 import {
   activeHighlightRange,
+  defaultGroupByLanguage,
+  defaultGroupForLanguage,
+  defaultVoiceByLanguage,
+  defaultVoiceForLanguage,
   parseEdgeMetadata,
   splitHighlightRanges,
   splitTtsSegments,
   toWrittenLang,
+  voiceForSelection,
 } from './tts-reference'
+
+describe('default voice and group', () => {
+  it('prefers the largest group over the lexical-first group', () => {
+    // en voices start with en-AU in lexical order; the primary region is the US.
+    expect(defaultGroupForLanguage('en')).toBe('United States')
+    expect(defaultGroupByLanguage()['en']).toBe('United States')
+    expect(defaultVoiceForLanguage('en')?.edge).toBe('en-US-AnaNeural')
+    expect(defaultVoiceByLanguage()['en']).toBe('en-US-AnaNeural')
+  })
+
+  it('keeps group-less languages on their first voice', () => {
+    expect(defaultGroupForLanguage('ja')).toBe('')
+    expect(defaultVoiceForLanguage('ja')?.edge).toBe('ja-JP-KeitaNeural')
+  })
+
+  it('returns empty fallbacks for unknown languages', () => {
+    expect(defaultGroupForLanguage('xx')).toBe('')
+    expect(defaultVoiceForLanguage('xx')).toBeUndefined()
+    expect(voiceForSelection('xx', 'anything')).toBeUndefined()
+  })
+
+  it('falls back to the default voice when the stored selection is stale', () => {
+    expect(voiceForSelection('en', 'en-AU-NonExistentNeural', 'Australia')?.edge).toBe('en-AU-NatashaNeural')
+    expect(voiceForSelection('en', 'stale-voice', 'Unknown Group')?.edge).toBe('en-US-AnaNeural')
+  })
+})
 
 describe('toWrittenLang', () => {
   it('collapses spoken aliases onto their written language', () => {

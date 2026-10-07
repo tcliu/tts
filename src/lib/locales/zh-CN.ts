@@ -97,6 +97,8 @@ export const zhCN = {
   },
   voices: {
     search: '搜索语言或语音',
+    resetToDefaults: '将语音重置为默认值',
+    resetSegmentVoice: '将段落语音重置为默认值',
     noMatching: '没有匹配的语音。',
     model: '语音模型',
     tab: '语音',
@@ -114,8 +116,12 @@ export const zhCN = {
   },
   settings: {
     speedTab: '速度',
+    actions: '设置操作',
     defaultSpeed: '默认速度',
+    resetSpeed: '重置默认速度',
     concurrency: '并行合成数',
+    resetConcurrency: '重置并行合成数',
+    reset: '重置',
   },
   documents: {
     label: '文档',

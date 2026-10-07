@@ -14,6 +14,7 @@ import {
   handleLocaleChipSelect,
   handleSpeedChipSelect,
   handleVoiceChipSelect,
+  handleVoiceResetSelect,
   speedChipOptions,
 } from './chips'
 
@@ -118,6 +119,23 @@ describe('chip selection handlers', () => {
     expect(overrideSegmentVoice).not.toHaveBeenCalled()
     await handleVoiceChipSelect({ positionSegmentIndex: 0, overrideSegmentVoice }, 'edge')
     expect(overrideSegmentVoice).toHaveBeenCalledWith(0, 'edge')
+  })
+
+  it('resets the position segment voice, guarding no-position and errors', async () => {
+    const resetSegmentVoice = vi.fn(async () => {})
+    await handleVoiceResetSelect({ positionSegmentIndex: -1, resetSegmentVoice })
+    expect(resetSegmentVoice).not.toHaveBeenCalled()
+
+    await handleVoiceResetSelect({ positionSegmentIndex: 2, resetSegmentVoice })
+    expect(resetSegmentVoice).toHaveBeenCalledWith(2)
+
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const failing = vi.fn(async () => {
+      throw new Error('nope')
+    })
+    await expect(
+      handleVoiceResetSelect({ positionSegmentIndex: 0, resetSegmentVoice: failing }),
+    ).resolves.toBeUndefined()
   })
 
   it('resolves a locale pick to the language first matching voice', async () => {

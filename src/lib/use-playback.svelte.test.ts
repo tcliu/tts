@@ -1737,6 +1737,94 @@ describe('usePlayback voice override during playback', () => {
     dispose()
   })
 
+  it('resets a voice override back to the default voice', async () => {
+    mockSynthesisPerVoice()
+    const { deps, content } = createSpyDeps()
+    const { playback, dispose } = createPlaybackHost(deps)
+    const segments = splitTtsSegments(content)
+    playback.primeSession(segments, 0)
+    playback.recordSegment(0, createSegmentMeta(0, segments[0]))
+    flushSync()
+    expect(playback.positionVoiceIsDefault).toBe(true)
+
+    await playback.overrideSegmentVoice(0, OVERRIDE_VOICE)
+    flushSync()
+    expect(playback.effectiveVoiceEdge('en')).toBe(OVERRIDE_VOICE)
+    expect(playback.positionVoiceIsDefault).toBe(false)
+
+    await playback.resetSegmentVoice(0)
+    flushSync()
+    expect(getCachedSynthesis).toHaveBeenCalledWith(segments[0].text, DEFAULT_VOICE, 1, undefined, 'doc-a')
+    expect(playback.effectiveVoiceEdge('en')).toBe(DEFAULT_VOICE)
+    expect(playback.positionVoiceIsDefault).toBe(true)
+    dispose()
+  })
+
+  it('resets a language override back to the original segment language', async () => {
+    const { deps, content } = createSpyDeps()
+    const { playback, dispose } = createPlaybackHost(deps)
+    const segments = splitTtsSegments(content)
+    playback.primeSession(segments, 0)
+    playback.recordSegment(0, createSegmentMeta(0, segments[0]))
+
+    await playback.overrideSegmentLanguage(0, 'ja')
+    flushSync()
+    expect(playback.positionSegmentLang).toBe('ja')
+    expect(playback.positionVoiceIsDefault).toBe(false)
+
+    await playback.resetSegmentVoice(0)
+    flushSync()
+    expect(playback.positionSegmentLang).toBe('en')
+    expect(playback.effectiveVoiceEdge('en')).toBe(DEFAULT_VOICE)
+    expect(playback.positionVoiceIsDefault).toBe(true)
+    dispose()
+  })
+
+  it('resets to the currently configured settings voice', async () => {
+    mockSynthesisPerVoice()
+    const configured: { edge: string; name: string; gender: 'Female'; source: 'edge' } = {
+      edge: DEFAULT_VOICE,
+      name: 'Aria',
+      gender: 'Female',
+      source: 'edge',
+    }
+    const { deps, content } = createSpyDeps()
+    deps.settings.resolveVoiceForSegment = () => configured
+    const { playback, dispose } = createPlaybackHost(deps)
+    const segments = splitTtsSegments(content)
+    playback.primeSession(segments, 0)
+    playback.recordSegment(0, createSegmentMeta(0, segments[0]))
+
+    await playback.overrideSegmentVoice(0, OVERRIDE_VOICE)
+    flushSync()
+    expect(playback.effectiveVoiceEdge('en')).toBe(OVERRIDE_VOICE)
+
+    // The SettingsDialog voice is reconfigured after the chip override.
+    configured.edge = 'en-US-JennyNeural'
+    configured.name = 'Jenny'
+    await playback.resetSegmentVoice(0)
+    flushSync()
+    expect(getCachedSynthesis).toHaveBeenCalledWith(segments[0].text, 'en-US-JennyNeural', 1, undefined, 'doc-a')
+    expect(playback.effectiveVoiceEdge('en')).toBe('en-US-JennyNeural')
+    dispose()
+  })
+
+  it('does nothing when the position segment already uses the default voice', async () => {
+    mockSynthesisPerVoice()
+    const { deps, content } = createSpyDeps()
+    const { playback, dispose } = createPlaybackHost(deps)
+    const segments = splitTtsSegments(content)
+    playback.primeSession(segments, 0)
+    playback.recordSegment(0, createSegmentMeta(0, segments[0]))
+
+    await playback.resetSegmentVoice(0)
+    expect(getCachedSynthesis).not.toHaveBeenCalled()
+
+    await playback.resetSegmentVoice(-1)
+    expect(getCachedSynthesis).not.toHaveBeenCalled()
+    dispose()
+  })
+
   it('remaps the paused resume time onto the new voice timing', async () => {
     mockSynthesisPerVoice()
     const { deps, content } = createSpyDeps('First paragraph here.')

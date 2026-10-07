@@ -13,6 +13,8 @@ const STORAGE_KEY = 'tts:web-settings'
 const SAVE_DEBOUNCE_MS = 300
 const MIN_CONCURRENCY = 1
 const MAX_CONCURRENCY = 8
+export const DEFAULT_SPEED = 1
+export const DEFAULT_CONCURRENCY = 4
 
 export type UiTheme =
   'dark' | 'light' | 'ember' | 'sepia' | 'nebula' | 'sky' | 'forest' | 'midnight' | 'mint' | 'lavender'
@@ -25,6 +27,8 @@ export interface SettingsHandle {
   setSpeed: (speed: number) => void
   readonly synthesisConcurrency: number
   setSynthesisConcurrency: (value: number) => void
+  resetSpeed: () => void
+  resetSynthesisConcurrency: () => void
   readonly theme: UiTheme
   setTheme: (theme: UiTheme) => void
   readonly voiceSelections: Record<string, string>
@@ -33,6 +37,7 @@ export interface SettingsHandle {
   resolveVoiceForSegment: (segmentLang: string) => ReturnType<typeof voiceForSelection>
   selectGroup: (languageCode: string, group: string) => void
   selectVoice: (languageCode: string, voiceId: string) => void
+  resetVoices: () => void
   hydrate: () => () => void
 }
 
@@ -42,8 +47,8 @@ export function useSettings(provided?: I18nStore): SettingsHandle {
   let saveTimer: ReturnType<typeof setTimeout> | null = null
   let pendingSave: Record<string, unknown> | null = null
   let content = $state('')
-  let speed = $state<number>(1)
-  let synthesisConcurrency = $state<number>(4)
+  let speed = $state<number>(DEFAULT_SPEED)
+  let synthesisConcurrency = $state<number>(DEFAULT_CONCURRENCY)
   let voiceSelections = $state<Record<string, string>>(defaultVoiceByLanguage())
   let groupSelections = $state<Record<string, string>>(defaultGroupByLanguage())
   let theme = $state<UiTheme>('dark')
@@ -182,6 +187,11 @@ export function useSettings(provided?: I18nStore): SettingsHandle {
     voiceSelections = { ...voiceSelections, [languageCode]: voiceId }
   }
 
+  function resetVoices() {
+    voiceSelections = defaultVoiceByLanguage()
+    groupSelections = defaultGroupByLanguage()
+  }
+
   return {
     get locale() {
       return i18n.locale
@@ -207,6 +217,12 @@ export function useSettings(provided?: I18nStore): SettingsHandle {
     setSynthesisConcurrency(next) {
       synthesisConcurrency = next
     },
+    resetSpeed() {
+      speed = DEFAULT_SPEED
+    },
+    resetSynthesisConcurrency() {
+      synthesisConcurrency = DEFAULT_CONCURRENCY
+    },
     get theme() {
       return theme
     },
@@ -225,6 +241,7 @@ export function useSettings(provided?: I18nStore): SettingsHandle {
     resolveVoiceForSegment,
     selectGroup,
     selectVoice,
+    resetVoices,
     hydrate,
   }
 }

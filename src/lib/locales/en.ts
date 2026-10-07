@@ -97,6 +97,8 @@ export const en = {
   },
   voices: {
     search: 'Search languages or voices',
+    resetToDefaults: 'Reset voices to defaults',
+    resetSegmentVoice: 'Reset segment voice to default',
     noMatching: 'No matching voices.',
     model: 'Voice model',
     tab: 'Voices',
@@ -114,8 +116,12 @@ export const en = {
   },
   settings: {
     speedTab: 'Speed',
+    actions: 'Settings actions',
     defaultSpeed: 'Default speed',
+    resetSpeed: 'Reset default speed',
     concurrency: 'Synthesis concurrency',
+    resetConcurrency: 'Reset synthesis concurrency',
+    reset: 'Reset',
   },
   documents: {
     label: 'Documents',

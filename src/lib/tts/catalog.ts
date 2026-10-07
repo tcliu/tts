@@ -27,14 +27,49 @@ export const SPEED_STEP = (() => {
 
 export const REFERENCE_LANGUAGES: TtsLanguage[] = referenceLanguages as TtsLanguage[]
 
+export function defaultGroupForLanguage(languageCode: string): string {
+  const language = REFERENCE_LANGUAGES.find(item => item.code === languageCode)
+  if (!language) return ''
+  const groups = getVoiceGroups(languageCode)
+  if (groups.length === 0) return ''
+  // The reference list is sorted lexically by voice id, so the first group
+  // (e.g. Australia for en) is rarely the primary region. Default to the
+  // group with the most voices (United States for en, Mandarin for zh,
+  // Spain for es, ...); ties keep first-seen order.
+  let best = groups[0]
+  let bestCount = -1
+  for (const group of groups) {
+    let count = 0
+    for (const voice of language.voices) {
+      if (voice.group === group) count += 1
+    }
+    if (count > bestCount) {
+      best = group
+      bestCount = count
+    }
+  }
+  return best
+}
+
+export function defaultVoiceForLanguage(languageCode: string): TtsVoice | undefined {
+  const language = REFERENCE_LANGUAGES.find(item => item.code === languageCode)
+  if (!language) return undefined
+  const group = defaultGroupForLanguage(languageCode)
+  if (group) {
+    const first = language.voices.find(voice => voice.group === group)
+    if (first) return first
+  }
+  return language.voices[0]
+}
+
 export function defaultVoiceByLanguage(): Record<string, string> {
-  return Object.fromEntries(REFERENCE_LANGUAGES.map(language => [language.code, language.voices[0]?.edge ?? '']))
+  return Object.fromEntries(
+    REFERENCE_LANGUAGES.map(language => [language.code, defaultVoiceForLanguage(language.code)?.edge ?? '']),
+  )
 }
 
 export function defaultGroupByLanguage(): Record<string, string> {
-  return Object.fromEntries(
-    REFERENCE_LANGUAGES.map(language => [language.code, getVoiceGroups(language.code)[0] ?? '']),
-  )
+  return Object.fromEntries(REFERENCE_LANGUAGES.map(language => [language.code, defaultGroupForLanguage(language.code)]))
 }
 
 export function getVoiceGroups(languageCode: string): string[] {
@@ -61,7 +96,7 @@ export function voiceForSelection(languageCode: string, voiceId: string, group =
   if (options.length > 0) {
     return options.find(option => option.edge === voiceId) ?? options[0]
   }
-  return language.voices.find(option => option.edge === voiceId) ?? language.voices[0]
+  return language.voices.find(option => option.edge === voiceId) ?? defaultVoiceForLanguage(languageCode)
 }
 
 const SPOKEN_TO_WRITTEN: Record<string, string> = Object.fromEntries(

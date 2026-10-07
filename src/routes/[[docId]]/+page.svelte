@@ -42,6 +42,7 @@
     handleGenderChipSelect as handleGenderChipSelectImpl,
     handleLangChipSelect as handleLangChipSelectImpl,
     handleVoiceChipSelect as handleVoiceChipSelectImpl,
+    handleVoiceResetSelect as handleVoiceResetSelectImpl,
     speedChipOptions,
   } from '$lib/page/chips'
   import { createPlaybackArrowHandler as handlePlaybackArrowKeyImpl } from '$lib/page/toolbar'
@@ -830,6 +831,18 @@
                     {`${metadata.positionSentenceIndex + 1}/${metadata.totalSentences}`}
                   </span>
                 {/if}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  ariaLabel={i18n.t('voices.resetSegmentVoice')}
+                  tooltip={i18n.t('voices.resetSegmentVoice')}
+                  disabled={playback.isPlaying || playback.voiceSwitching || playback.positionVoiceIsDefault}
+                  onClick={() => void handleVoiceResetSelectImpl(playback)}
+                  className="text-slate-400 hover:text-slate-200">
+                  {#snippet icon()}
+                    <RefreshIcon size="sm" />
+                  {/snippet}
+                </Button>
               </div>
             {/if}
           </div>
@@ -904,8 +917,11 @@
       onCancel={() => (settingsOpen = false)}
       onSelectVoice={settings.selectVoice}
       onSelectGroup={settings.selectGroup}
+      onResetVoices={settings.resetVoices}
       onSelectSpeed={settings.setSpeed}
+      onResetSpeed={settings.resetSpeed}
       onSelectConcurrent={settings.setSynthesisConcurrency}
+      onResetConcurrency={settings.resetSynthesisConcurrency}
       onClearCache={() => void synthesisCache.clearAll()}
       onViewCache={() => void synthesisCache.openDialog()} />
   {:catch}

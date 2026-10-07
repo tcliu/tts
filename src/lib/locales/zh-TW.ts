@@ -97,6 +97,8 @@ export const zhTW = {
   },
   voices: {
     search: '搜尋語言或語音',
+    resetToDefaults: '將語音重設為預設值',
+    resetSegmentVoice: '將段落語音重設為預設值',
     noMatching: '沒有符合的語音。',
     model: '語音模型',
     tab: '語音',
@@ -114,8 +116,12 @@ export const zhTW = {
   },
   settings: {
     speedTab: '速度',
+    actions: '設定操作',
     defaultSpeed: '預設速度',
+    resetSpeed: '重設預設速度',
     concurrency: '並行合成數',
+    resetConcurrency: '重設並行合成數',
+    reset: '重設',
   },
   documents: {
     label: '文件',

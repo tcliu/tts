@@ -103,6 +103,7 @@ export interface PlaybackHandle {
   readonly positionVoiceGender: string
   readonly positionVoiceLocale: string
   readonly positionVoiceEdge: string
+  readonly positionVoiceIsDefault: boolean
   readonly positionSegmentLang: string
   readonly positionLanguageCode: string
   readonly positionSegmentText: string
@@ -144,6 +145,7 @@ export interface PlaybackHandle {
   resynthesizeSegment: (index: number, voiceEdge: string) => Promise<void>
   overrideSegmentLanguage: (index: number, lang: string) => Promise<void>
   overrideSegmentVoice: (index: number, voiceEdge: string) => Promise<void>
+  resetSegmentVoice: (index: number) => Promise<void>
   effectiveVoiceEdge: (segmentLang: string) => string
   setPlaybackSpeed: (speed: number) => void
 }
@@ -331,6 +333,17 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
   const positionVoiceLocale = $derived(positionVoiceFacts(positionVoice).locale)
   const positionVoiceEdge = $derived(positionVoiceFacts(positionVoice).edge)
   const positionSegmentText = $derived.by(() => positionSegmentTextAt(session, positionSegmentIndex))
+
+  // True when the position row shows the settings defaults: no language
+  // override on the segment and the effective voice matches the default.
+  const positionVoiceIsDefault = $derived.by(() => {
+    if (positionSegmentIndex < 0) return true
+    const original = session.segments[positionSegmentIndex]?.lang ?? ''
+    if (!original) return true
+    if (session.langOverrides.has(positionSegmentIndex)) return false
+    const defaultEdge = deps.settings.resolveVoiceForSegment(original)?.edge ?? ''
+    return positionVoiceEdge === defaultEdge
+  })
 
   function currentStatusForReason(reason: typeof lastStatusReason): string {
     return statusForReason(deps.i18n, reason)
@@ -1027,6 +1040,7 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
     resynthesizeSegment,
     overrideSegmentLanguage,
     overrideSegmentVoice,
+    resetSegmentVoice,
     recordSessionVoiceOverride,
     setPlaybackSpeed,
   } = voiceSwitch
@@ -1076,6 +1090,9 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
     },
     get positionVoiceEdge() {
       return positionVoiceEdge
+    },
+    get positionVoiceIsDefault() {
+      return positionVoiceIsDefault
     },
     get positionSegmentLang() {
       return positionSegmentLang
@@ -1143,6 +1160,7 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
     resynthesizeSegment,
     overrideSegmentLanguage,
     overrideSegmentVoice,
+    resetSegmentVoice,
     effectiveVoiceEdge: (segmentLang: string) => resolveEffectiveVoice(segmentLang)?.edge ?? '',
     setPlaybackSpeed,
   }

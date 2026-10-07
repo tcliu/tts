@@ -6,6 +6,8 @@ export {
   SPEED_STEP,
   defaultVoiceByLanguage,
   defaultGroupByLanguage,
+  defaultGroupForLanguage,
+  defaultVoiceForLanguage,
   getVoiceGroups,
   getVoiceOptions,
   voiceForSelection,

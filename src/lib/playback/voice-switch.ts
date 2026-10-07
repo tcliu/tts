@@ -164,6 +164,40 @@ export function createVoiceSwitch(deps: VoiceSwitchDeps) {
     await run
   }
 
+  async function resetSegmentVoice(index: number): Promise<void> {
+    const segments = session.getSegments()
+    if (index < 0 || index >= segments.length) return
+    const segment = segments[index]
+    if (!segment) return
+    const originalLang = segment.lang
+    const defaultEdge = voice.resolveVoiceForSegment(originalLang)?.edge
+    const effectiveLang = voice.getEffectiveSegmentLang(index)
+    const hasLangOverride = session.getLangOverrides().has(index)
+    const effectiveEdge = voice.getResolveEffectiveVoice(effectiveLang)?.edge
+    if (!hasLangOverride && effectiveEdge === defaultEdge) return
+    if (hasLangOverride) {
+      const next = new Map(session.getLangOverrides())
+      next.delete(index)
+      session.setLangOverrides(next)
+    }
+    // Restore the default voice for every written language this row touches,
+    // so a language pick and a voice pick both unwind.
+    const nextVoices = new Map(session.getVoiceSelections())
+    for (const code of new Set([toWrittenLang(originalLang), toWrittenLang(effectiveLang)])) {
+      const edge = voice.resolveVoiceForSegment(code)?.edge
+      if (edge) nextVoices.set(code, edge)
+      else nextVoices.delete(code)
+    }
+    session.setVoiceSelections(nextVoices)
+    if (!defaultEdge) return
+    playback.setSwitching(true)
+    try {
+      await resynthesizeSegment(index, defaultEdge)
+    } finally {
+      playback.setSwitching(false)
+    }
+  }
+
   async function applyVoiceOverride(index: number, voiceEdge: string): Promise<void> {
     const segments = session.getSegments()
     if (index < 0 || index >= segments.length) return
@@ -248,6 +282,7 @@ export function createVoiceSwitch(deps: VoiceSwitchDeps) {
     resynthesizeSegment,
     overrideSegmentLanguage,
     overrideSegmentVoice,
+    resetSegmentVoice,
     recordSessionVoiceOverride,
     setPlaybackSpeed,
     // exposed for testing / wiring

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createSettingsHost } from '../test/create-settings.svelte'
-import { SPEEDS } from './tts-reference'
+import { defaultGroupByLanguage, defaultVoiceByLanguage, REFERENCE_LANGUAGES, SPEEDS } from './tts-reference'
 
 describe('useSettings persistence', () => {
   afterEach(() => {
@@ -105,6 +105,37 @@ describe('useSettings persistence', () => {
     const { settings, dispose } = createSettingsHost()
     settings.hydrate()
     expect(settings.theme).toBe('dark')
+    dispose()
+  })
+
+  it('resets voice and group selections to their defaults', () => {
+    const { settings, dispose } = createSettingsHost()
+    settings.hydrate()
+    const language = REFERENCE_LANGUAGES.find(item => item.voices.length > 1) ?? REFERENCE_LANGUAGES[0]
+    const defaults = defaultVoiceByLanguage()
+    const alternate = language.voices.find(voice => voice.edge !== defaults[language.code])?.edge
+    expect(alternate).toBeDefined()
+    settings.selectVoice(language.code, alternate as string)
+    expect(settings.voiceSelections[language.code]).toBe(alternate)
+
+    settings.resetVoices()
+    expect(settings.voiceSelections).toEqual(defaultVoiceByLanguage())
+    expect(settings.groupSelections).toEqual(defaultGroupByLanguage())
+    dispose()
+  })
+
+  it('resets speed and synthesis concurrency to their defaults', () => {
+    const { settings, dispose } = createSettingsHost()
+    settings.hydrate()
+    settings.setSpeed(1.5)
+    settings.setSynthesisConcurrency(8)
+    expect(settings.speed).toBe(1.5)
+    expect(settings.synthesisConcurrency).toBe(8)
+
+    settings.resetSpeed()
+    settings.resetSynthesisConcurrency()
+    expect(settings.speed).toBe(1)
+    expect(settings.synthesisConcurrency).toBe(4)
     dispose()
   })
 })

@@ -119,6 +119,18 @@ export async function handleVoiceChipSelect(
   await applyVoiceOverride(playback, edge)
 }
 
+export async function handleVoiceResetSelect(
+  playback: { positionSegmentIndex: number; resetSegmentVoice: (idx: number) => Promise<void> },
+): Promise<void> {
+  const idx = playback.positionSegmentIndex
+  if (idx < 0) return
+  try {
+    await playback.resetSegmentVoice(idx)
+  } catch (error) {
+    console.error(error)
+  }
+}
+
 export async function handleLocaleChipSelect(
   playback: {
     positionSegmentIndex: number
