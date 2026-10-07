@@ -237,6 +237,9 @@ export const zhCN = {
     resize: '调整面板大小',
     resizeRight: '调整右侧面板大小',
   },
+  chip: {
+    remove: '移除 {name}',
+  },
   combobox: {
     remove: '移除 {name}',
     placeholder: '选择或输入...',

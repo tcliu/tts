@@ -237,6 +237,9 @@ export const en = {
     resize: 'Resize pane',
     resizeRight: 'Resize right pane',
   },
+  chip: {
+    remove: 'Remove {name}',
+  },
   combobox: {
     remove: 'Remove {name}',
     placeholder: 'Select or type...',
