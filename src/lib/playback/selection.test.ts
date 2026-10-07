@@ -15,7 +15,7 @@ interface HarnessOptions {
   isSuppressed?: boolean
   selectionScoped?: boolean
   sourceContent?: string
-  meta?: Record<number, { boundaries: import('../tts-reference').TtsBoundary[] }>
+  meta?: Record<number, { boundaries: import('../tts-reference').TtsBoundary[]; spokenStart?: number }>
 }
 
 function harness(options: HarnessOptions = {}) {
@@ -165,6 +165,22 @@ describe('selection.syncSelectionStart caret handling', () => {
     })
     h.sync.syncSelectionStart(null)
     expect(h.calls.setResume).toEqual([[0, 0, false]])
+  })
+
+  it('threads the segment spokenStart into the caret-boundary lookup', () => {
+    const h = harness({
+      content: 'hello',
+      segments: [segment(0, 4)],
+      caret: 2,
+      meta: { 0: { boundaries: [{ offset: 0, at: 1 }], spokenStart: 0.4 } },
+    })
+    h.sync.syncSelectionStart(null)
+    expect(h.deps.playback.locateCaretBoundaryAtOrBefore).toHaveBeenCalledWith(
+      [{ offset: 0, at: 1 }],
+      0,
+      2,
+      0.4,
+    )
   })
 
   it('primes the full scope for a collapsed caret in a scoped session', () => {
