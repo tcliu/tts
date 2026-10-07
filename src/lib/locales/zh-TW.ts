@@ -237,6 +237,9 @@ export const zhTW = {
     resize: '調整面板大小',
     resizeRight: '調整右側面板大小',
   },
+  chip: {
+    remove: '移除 {name}',
+  },
   combobox: {
     remove: '移除 {name}',
     placeholder: '選擇或輸入...',
