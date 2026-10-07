@@ -524,8 +524,13 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
 
   const setResumePosition = positioning.setResumePosition
 
-  function locateCaretBoundaryAtOrBefore(boundaries: TtsBoundary[], absoluteBase: number, caretOffset: number): number {
-    return locateCaretBoundaryAtOrBeforeImpl(boundaries, absoluteBase, caretOffset)
+  function locateCaretBoundaryAtOrBefore(
+    boundaries: TtsBoundary[],
+    absoluteBase: number,
+    caretOffset: number,
+    spokenStart = 0,
+  ): number {
+    return locateCaretBoundaryAtOrBeforeImpl(boundaries, absoluteBase, caretOffset, spokenStart)
   }
 
   function charOffsetAtPosition(index: number, at: number): number {

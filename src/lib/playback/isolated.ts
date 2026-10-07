@@ -178,8 +178,9 @@ export function createIsolatedPlayer(deps: IsolatedDeps) {
       )
       const applyIsolatedHighlight = (currentTime: number) => {
         if (isolatedHighlights.length === 0) return
-        const relativeAt = currentTime - spokenStart
-        const active = activeBoundaryAt(isolatedHighlights, relativeAt)
+        // Boundary timestamps are media-absolute, matching the blob's
+        // `currentTime`; do not re-base by `spokenStart` here.
+        const active = activeBoundaryAt(isolatedHighlights, currentTime)
         if (active?.text) {
           const wordStart = active.offset
           const wordEnd = wordStart + active.text.length
@@ -189,7 +190,7 @@ export function createIsolatedPlayer(deps: IsolatedDeps) {
           }
           return
         }
-        const activeRange = activeHighlightRange(fragmentRanges, isolatedHighlights, relativeAt)
+        const activeRange = activeHighlightRange(fragmentRanges, isolatedHighlights, currentTime)
         if (activeRange) {
           const trimmed = trimWhitespaceRange(fragmentText, activeRange.start, activeRange.end)
           if (trimmed.end > trimmed.start) {

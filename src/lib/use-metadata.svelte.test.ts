@@ -95,7 +95,40 @@ describe('useMetadata rows', () => {
 
     const { metadata, dispose } = createMetadata(playback)
     try {
-      expect(metadata.rows.map(row => row.at)).toEqual([2, 3])
+      // Segment 0's leading 2s of silence is not part of the spoken timeline,
+      // so the first row starts at 0 and the next segment at its 3s spoken end.
+      expect(metadata.rows.map(row => row.at)).toEqual([0, 3])
+    } finally {
+      dispose()
+    }
+  })
+
+  it('advances the sentence counter in spoken time across a leading-silence segment', () => {
+    const segments: Record<number, SegmentMeta> = {
+      0: segment(0, 'Intro one. Intro two.', {
+        boundaries: [
+          { offset: 0, at: 2, text: 'Intro one.' },
+          { offset: 11, at: 3.5, text: 'Intro two.' },
+        ],
+        duration: 10,
+        spokenStart: 2,
+        spokenEnd: 5,
+      }),
+    }
+    const playback = {
+      isPlaying: false,
+      currentSegmentIndex: 0,
+      playbackElapsed: 0,
+      totalElapsed: 2,
+      segments,
+    } as unknown as PlaybackHandle
+
+    const { metadata, dispose } = createMetadata(playback)
+    try {
+      expect(metadata.rows.map(row => row.at)).toEqual([0, 1.5])
+      // 2s of spoken time reaches the second sentence; media-absolute rows
+      // would still report the first.
+      expect(metadata.positionSentenceIndex).toBe(1)
     } finally {
       dispose()
     }
@@ -190,6 +223,41 @@ describe('useMetadata rows', () => {
       expect(metadata.totalSentences).toBe(2)
       // 3s lands inside the second segment (first spans 0-2s).
       expect(metadata.positionSentenceIndex).toBe(1)
+    } finally {
+      dispose()
+    }
+  })
+
+  it('times word rows from the segment spoken start', () => {
+    const segments: Record<number, SegmentMeta> = {
+      0: segment(0, 'Alpha beta.', {
+        boundaries: [{ offset: 0, at: 2, text: 'Alpha' }],
+        wordBoundaries: [
+          { offset: 0, at: 2, text: 'Alpha' },
+          { offset: 6, at: 2.4, text: 'beta.' },
+        ],
+        duration: 10,
+        spokenStart: 2,
+        spokenEnd: 5,
+      }),
+    }
+    const playback = {
+      isPlaying: false,
+      currentSegmentIndex: 0,
+      playbackElapsed: 0,
+      totalElapsed: 0,
+      segments,
+    } as unknown as PlaybackHandle
+
+    const { metadata, dispose } = createMetadata(playback)
+    try {
+      const words = metadata.rows.flatMap(row => row.words)
+      // Word timings drop the 2s leading silence, both absolute and in-segment.
+      expect(words).toHaveLength(2)
+      expect(words[0].at).toBeCloseTo(0, 9)
+      expect(words[1].at).toBeCloseTo(0.4, 9)
+      expect(words[0].atInSegment).toBeCloseTo(0, 9)
+      expect(words[1].atInSegment).toBeCloseTo(0.4, 9)
     } finally {
       dispose()
     }

@@ -27,6 +27,7 @@ export interface PlaybackDeps {
     boundaries: import('../tts/segment').TtsBoundary[],
     base: number,
     offset: number,
+    spokenStart?: number,
   ) => number
 }
 
@@ -71,7 +72,7 @@ export function createSelectionSync(deps: SelectionSyncDeps) {
     const absoluteBase = session.segments[start.index]?.indexStart ?? 0
     let targetAt = 0
     if (boundaries.length > 0) {
-      targetAt = locateBoundaryStartWithinOrBefore(boundaries, absoluteBase, range)
+      targetAt = locateBoundaryStartWithinOrBefore(boundaries, absoluteBase, range, meta?.spokenStart ?? 0)
     }
     deps.playback.stopPlayback()
     deps.playback.setPlaybackEnded(false)
@@ -88,7 +89,7 @@ export function createSelectionSync(deps: SelectionSyncDeps) {
     const absoluteBase = session.segments[start.index]?.indexStart ?? 0
     let targetAt = 0
     if (boundaries.length > 0) {
-      targetAt = deps.playback.locateCaretBoundaryAtOrBefore(boundaries, absoluteBase, caretOffset)
+      targetAt = deps.playback.locateCaretBoundaryAtOrBefore(boundaries, absoluteBase, caretOffset, meta?.spokenStart ?? 0)
     }
     deps.playback.stopPlayback()
     deps.playback.setPlaybackEnded(false)
@@ -183,7 +184,7 @@ export function createSelectionSync(deps: SelectionSyncDeps) {
       if (boundaries.length === 0) return
       deps.session.setResumePosition(
         start.index,
-        deps.playback.locateCaretBoundaryAtOrBefore(boundaries, absoluteBase, caretOffset),
+        deps.playback.locateCaretBoundaryAtOrBefore(boundaries, absoluteBase, caretOffset, meta.spokenStart ?? 0),
         false,
       )
     }

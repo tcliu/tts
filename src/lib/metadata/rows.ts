@@ -77,10 +77,12 @@ export function buildSortedRows(segmentMetaMap: Record<number, SegmentMeta>): Me
           meta.ranges.find(r => boundary.offset >= r.start && boundary.offset < r.end) ??
           meta.ranges[meta.ranges.length - 1]
         const text = boundary.text ?? (range ? meta.text.slice(range.start, range.end) : '')
+        // Row timing shares the spoken timeline with `totalElapsed`: boundary
+        // timestamps are media-absolute, so drop the segment's leading silence.
         result.push({
           segmentIndex: meta.index,
           sentenceIndex: 0,
-          at: cumulative + boundary.at,
+          at: cumulative + Math.max(0, boundary.at - (meta.spokenStart ?? 0)),
           offset: meta.baseOffset + boundary.offset,
           lang: meta.lang,
           text,
@@ -114,12 +116,13 @@ export function buildSortedRows(segmentMetaMap: Record<number, SegmentMeta>): Me
       const next = rows[idx + 1]
       const sentenceEndRel = next ? next.offset - meta.baseOffset : meta.text.length
       const filtered = sortedWords.filter(wb => wb.offset >= sentenceStartRel && wb.offset < sentenceEndRel)
+      const spokenStart = meta.spokenStart ?? 0
       const words: MetadataWord[] = filtered.map((wb, wordIdx) => ({
         segmentIndex: meta.index,
         sentenceIndex: row.sentenceIndex,
         wordIndex: wordIdx,
-        at: cumulativeStart + wb.at,
-        atInSegment: wb.at,
+        at: cumulativeStart + Math.max(0, wb.at - spokenStart),
+        atInSegment: Math.max(0, wb.at - spokenStart),
         offset: meta.baseOffset + wb.offset,
         offsetInSegment: wb.offset,
         text: wb.text ?? '',

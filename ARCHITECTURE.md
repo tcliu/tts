@@ -156,3 +156,16 @@ Server endpoints (+server.ts) ──► edge-tts.ts, server/tts-cache.ts
 - **Reference data** — `tts.mjs` and `src/lib/reference-languages.json` are the
   source of truth for voices, speeds, and segmentation rules. The app
   mirrors their behavior.
+- **Playback timing coordinates** — every `TtsBoundary.at` is media-absolute:
+  it is measured from the start of the segment audio and therefore includes
+  the leading silence up to `spokenStart`. Resume/start times (`startAt`,
+  `session.resumeTime`) and the `at` argument of `updateHighlightForPosition`
+  are spoken-relative (measured from `spokenStart`). The bases are converted
+  only at the boundaries: spoken→media in `charOffsetAtPosition`,
+  `getHighlightRangeForPosition`, and the audio seek in `playAudioBlob`;
+  media→spoken in `locateCaretBoundaryAtOrBefore`,
+  `locateBoundaryStartWithinOrBefore`, and `startAtForCharOffset`. The raw
+  `activeBoundaryAt` and `activeHighlightRange` helpers always take
+  media-absolute times. Mixing the two bases double-counts the leading
+  silence, which either skips the first spoken word on seek or highlights the
+  wrong one.

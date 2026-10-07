@@ -3,10 +3,16 @@ import type { TtsBoundary } from '../tts-reference'
 import type { SegmentMeta } from './types'
 import type { TtsSegment } from '../tts-reference'
 
+// Boundary timestamps (`boundary.at`) are media-absolute — they include the
+// segment's leading silence up to `spokenStart` — while the playback model
+// measures resume/start times from `spokenStart`. Convert here so callers can
+// hand the result straight to `setResumePosition`/`runPlayback`, which add
+// `spokenStart` back once when seeking the audio element.
 export function locateCaretBoundaryAtOrBefore(
   boundaries: TtsBoundary[],
   absoluteBase: number,
   caretOffset: number,
+  spokenStart = 0,
 ): number {
   let candidate: number | null = null
   for (const b of boundaries) {
@@ -14,7 +20,7 @@ export function locateCaretBoundaryAtOrBefore(
     if (abs <= caretOffset) candidate = b.at
     else break
   }
-  return candidate ?? 0
+  return candidate == null ? 0 : Math.max(0, candidate - spokenStart)
 }
 
 export function charOffsetAtPosition(
@@ -25,8 +31,12 @@ export function charOffsetAtPosition(
 ): number {
   if (!meta || !segment) return 0
   const boundaries = highlightBoundaries(meta)
+  // `at` is spoken-relative; boundary timestamps are media-absolute.
+  const mediaAt = at + (meta.spokenStart ?? 0)
   const active =
-    boundaries.length > 0 && at < (boundaries[0]?.at ?? 0) ? boundaries[0] : activeBoundaryAt(boundaries, at)
+    boundaries.length > 0 && mediaAt < (boundaries[0]?.at ?? 0)
+      ? boundaries[0]
+      : activeBoundaryAt(boundaries, mediaAt)
   if (active?.text) {
     return active.offset
   }
@@ -47,7 +57,7 @@ export function resumeTimeForCharOffset(
   const boundaries = highlightBoundaries(meta)
   if (boundaries.length > 0) {
     const absoluteBase = sessionOffset + segment.indexStart
-    return locateCaretBoundaryAtOrBefore(boundaries, absoluteBase, absoluteBase + charOffset)
+    return locateCaretBoundaryAtOrBefore(boundaries, absoluteBase, absoluteBase + charOffset, meta.spokenStart ?? 0)
   }
   if (segmentDuration > 0) {
     return (charOffset / Math.max(1, segment.text.length)) * segmentDuration

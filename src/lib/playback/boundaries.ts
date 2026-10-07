@@ -40,16 +40,19 @@ export function locateSegmentStartByCharOffset(
   return { index: segments.length - 1, charOffset }
 }
 
+// Returns a spoken-relative resume time (see `locateCaretBoundaryAtOrBefore`):
+// boundary timestamps are media-absolute and must drop `spokenStart`.
 export function locateBoundaryStartWithinOrBefore(
   boundaries: TtsBoundary[],
   absoluteBase: number,
   range: { from: number; to: number },
+  spokenStart = 0,
 ): number {
   let candidateAt: number | null = null
   for (const boundary of boundaries) {
     const absoluteOffset = absoluteBase + boundary.offset
     if (absoluteOffset >= range.from && absoluteOffset < range.to) {
-      return boundary.at
+      return Math.max(0, boundary.at - spokenStart)
     }
     if (absoluteOffset <= range.from) {
       candidateAt = boundary.at
@@ -57,7 +60,7 @@ export function locateBoundaryStartWithinOrBefore(
     }
     break
   }
-  return candidateAt ?? 0
+  return candidateAt == null ? 0 : Math.max(0, candidateAt - spokenStart)
 }
 
 export function trimWhitespaceRange(text: string, start: number, end: number): { start: number; end: number } {

@@ -1963,3 +1963,188 @@ describe('usePlayback playback speed session', () => {
     dispose()
   })
 })
+
+describe('usePlayback leading-silence seek', () => {
+  beforeEach(() => {
+    AudioStub.instances.length = 0
+    vi.stubGlobal('Audio', AudioStub)
+    URL.createObjectURL = vi.fn(() => `blob:test-${Math.random()}`)
+    URL.revokeObjectURL = vi.fn()
+  })
+
+  it('resumes a caret-synced cached document at the first word, not past it', async () => {
+    // A segment starts 0.4s into its media; seeking to `spokenStart + startAt`
+    // must not double-count the leading silence and skip the first word.
+    const content = 'Alpha beta gamma.'
+    const segments = splitTtsSegments(content)
+    const editor: CodeEditorHandle = {
+      ...createEditor(),
+      getCaretPosition: () => 0,
+      getSelectionRange: () => null,
+    }
+    const { playback, dispose } = createPlaybackHost(createDeps(content, editor))
+    playback.primeSession(segments, 0)
+    playback.recordSegment(
+      0,
+      createSegmentMeta(0, segments[0], {
+        boundaries: [{ offset: 0, at: 0.4, text: content }],
+        wordBoundaries: [
+          { offset: 0, at: 0.4, text: 'Alpha' },
+          { offset: 6, at: 0.8, text: 'beta' },
+          { offset: 11, at: 1.2, text: 'gamma.' },
+        ],
+        spokenStart: 0.4,
+        spokenEnd: 2,
+        duration: 1.6,
+      }),
+    )
+    // Opening a cached document collapses the editor to a caret and syncs it.
+    playback.syncSelectionStart(null)
+
+    const finished = playback.startPlayback()
+    const audio = await vi.waitFor(() => {
+      const instance = AudioStub.instances[AudioStub.instances.length - 1]
+      expect(instance?.paused).toBe(false)
+      return instance
+    })
+    expect(audio.currentTime).toBeCloseTo(0.4, 5)
+
+    playback.stopPlayback()
+    await finished
+    dispose()
+  })
+
+  it('highlights the resumed word, not the first, when a cached segment has leading silence', async () => {
+    const content = 'Alpha beta gamma.'
+    const segments = splitTtsSegments(content)
+    const highlights: Array<{ from: number; to: number }> = []
+    const editor: CodeEditorHandle = {
+      ...createSelectionEditor(null, (from, to) => highlights.push({ from, to })),
+      getCaretPosition: () => 6,
+    }
+    const { playback, dispose } = createPlaybackHost(createDeps(content, editor))
+    playback.primeSession(segments, 0)
+    const wordBoundaries = [
+      { offset: 0, at: 0.4, text: 'Alpha' },
+      { offset: 6, at: 0.8, text: 'beta' },
+      { offset: 11, at: 1.2, text: 'gamma.' },
+    ]
+    playback.recordSegment(
+      0,
+      createSegmentMeta(0, segments[0], {
+        boundaries: wordBoundaries,
+        wordBoundaries,
+        spokenStart: 0.4,
+        spokenEnd: 2,
+        duration: 1.6,
+      }),
+    )
+    // Caret sync stores a spoken-relative resume time (0.4 for the word at
+    // media 0.8); playback must highlight that word, not the leading silence.
+    playback.syncSelectionStart(null)
+
+    const finished = playback.startPlayback()
+    await vi.waitFor(() => expect(highlights.length).toBeGreaterThan(0))
+    expect(highlights[0]).toEqual({ from: 6, to: 10 })
+
+    playback.stopPlayback()
+    await finished
+    dispose()
+  })
+
+  it('highlights a later sentence when play starts from a collapsed caret with leading silence', async () => {
+    const content = 'First sentence. Second sentence.'
+    const segments = splitTtsSegments(content)
+    const highlights: Array<{ from: number; to: number }> = []
+    const editor: CodeEditorHandle = {
+      ...createSelectionEditor({ from: 16, to: 16 }, (from, to) => highlights.push({ from, to })),
+      getCaretPosition: () => 16,
+    }
+    const { playback, dispose } = createPlaybackHost(createDeps(content, editor))
+    playback.primeSession(segments, 0)
+    const wordBoundaries = [
+      { offset: 0, at: 0.4, text: 'First' },
+      { offset: 16, at: 1.2, text: 'Second' },
+    ]
+    playback.recordSegment(
+      0,
+      createSegmentMeta(0, segments[0], {
+        boundaries: wordBoundaries,
+        wordBoundaries,
+        spokenStart: 0.4,
+        spokenEnd: 2.2,
+        duration: 1.8,
+      }),
+    )
+
+    // Starting from a caret clears the session metadata, so the engine
+    // re-records it from this synthesis result.
+    vi.mocked(getCachedSynthesis).mockImplementationOnce(async () => ({
+      blob: new Blob(['a'], { type: 'audio/mpeg' }),
+      boundaries: wordBoundaries,
+      wordBoundaries,
+      spokenStart: 0.4,
+      spokenEnd: 2.2,
+    }))
+
+    const finished = playback.startPlayback()
+    await vi.waitFor(() => expect(highlights.some(highlight => highlight.from === 16)).toBe(true))
+
+    playback.stopPlayback()
+    await finished
+    dispose()
+  })
+})
+
+describe('usePlayback isolated leading-silence highlight', () => {
+  beforeEach(() => {
+    AudioStub.instances.length = 0
+    vi.stubGlobal('Audio', AudioStub)
+    URL.createObjectURL = vi.fn(() => `blob:test-${Math.random()}`)
+    URL.revokeObjectURL = vi.fn()
+  })
+
+  it('refines the isolated highlight to the first word, not the whole fragment, with leading silence', async () => {
+    // The fragment's boundaries are media-absolute and its audio begins at
+    // `spokenStart`; the progress callback must match boundary times directly.
+    const content = 'Alpha beta'
+    const segments = splitTtsSegments(content)
+    const highlights: Array<{ from: number; to: number }> = []
+    const editor: CodeEditorHandle = {
+      ...createSelectionEditor(null, (from, to) => highlights.push({ from, to })),
+      getCaretPosition: () => 0,
+    }
+    const { playback, dispose } = createPlaybackHost(createDeps(content, editor))
+    playback.primeSession(segments, 0)
+    playback.recordSegment(
+      0,
+      createSegmentMeta(0, segments[0], {
+        boundaries: [{ offset: 0, at: 0.4, text: content }],
+        wordBoundaries: [
+          { offset: 0, at: 0.4, text: 'Alpha' },
+          { offset: 6, at: 0.8, text: 'beta' },
+        ],
+        spokenStart: 0.4,
+        spokenEnd: 2,
+        duration: 1.6,
+      }),
+    )
+    vi.mocked(getCachedSynthesis).mockImplementationOnce(async () => ({
+      blob: new Blob(['a'], { type: 'audio/mpeg' }),
+      boundaries: [{ offset: 0, at: 0.4, text: 'Alpha' }],
+      wordBoundaries: [
+        { offset: 0, at: 0.4, text: 'Alpha' },
+        { offset: 6, at: 0.8, text: 'beta' },
+      ],
+      spokenStart: 0.4,
+      spokenEnd: 2,
+    }))
+
+    const finished = playback.playSentence(0, 0)
+    await vi.waitFor(() => expect(highlights[highlights.length - 1]).toEqual({ from: 0, to: 5 }))
+
+    playback.stopPlayback()
+    await finished
+    dispose()
+  })
+})

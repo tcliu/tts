@@ -7,11 +7,14 @@ import {
   positionVoiceFacts,
 } from './position-facts'
 import { startAtForCharOffset } from './info-panel'
+import { getHighlightRangeForPosition } from './highlight'
+import { locateBoundaryStartWithinOrBefore } from './boundaries'
+import { charOffsetAtPosition, locateCaretBoundaryAtOrBefore } from './voice-remap'
 import { statusForReason } from './position-info'
 import { ensureSegments, sessionMatchesEditor } from './session-access'
 import { createEmptySession } from './session'
 import type { SegmentMeta } from './types'
-import type { TtsVoice } from '../tts-reference'
+import type { TtsSegment, TtsVoice } from '../tts-reference'
 import type { I18nStore } from '../i18n.svelte'
 
 const voice: TtsVoice = {
@@ -94,6 +97,89 @@ describe('info-panel startAtForCharOffset', () => {
   it('returns 0 for a missing meta or an unmatched offset', () => {
     expect(startAtForCharOffset(deps(undefined), 0, 6)).toBe(0)
     expect(startAtForCharOffset(deps(meta({})), 0, 6)).toBe(0)
+  })
+
+  it('drops the segment spokenStart from a matched boundary', () => {
+    // Boundary timestamps are media-absolute; resume times are spoken-relative.
+    expect(
+      startAtForCharOffset(deps(meta({ spokenStart: 0.4, wordBoundaries: [{ offset: 6, at: 1.2 }] })), 0, 6),
+    ).toBeCloseTo(0.8, 5)
+    expect(
+      startAtForCharOffset(deps(meta({ spokenStart: 0.4, boundaries: [{ offset: 6, at: 1.2 }] })), 0, 6),
+    ).toBeCloseTo(0.8, 5)
+  })
+})
+
+describe('spoken-relative boundary time helpers', () => {
+  const segment = { text: 'Alpha beta gamma.', lang: 'en', indexStart: 0, indexEnd: 17 } as TtsSegment
+  function metaWith(overrides: Partial<SegmentMeta>): SegmentMeta {
+    return {
+      index: 0,
+      lang: 'en',
+      text: segment.text,
+      ranges: [],
+      boundaries: [],
+      baseOffset: 0,
+      spokenStart: 0.4,
+      ...overrides,
+    }
+  }
+  const boundaries = [
+    { offset: 0, at: 0.4, text: 'Alpha' },
+    { offset: 6, at: 0.8, text: 'beta' },
+  ]
+
+  it('drops spokenStart when resolving a caret boundary', () => {
+    expect(locateCaretBoundaryAtOrBefore(boundaries, 0, 0, 0.4)).toBe(0)
+    expect(locateCaretBoundaryAtOrBefore(boundaries, 0, 6, 0.4)).toBeCloseTo(0.4, 5)
+    // Default spokenStart 0 keeps the media-absolute time for callers that do
+    // not track the leading silence.
+    expect(locateCaretBoundaryAtOrBefore(boundaries, 0, 0)).toBeCloseTo(0.4, 5)
+  })
+
+  it('drops spokenStart when locating a selected range boundary', () => {
+    expect(locateBoundaryStartWithinOrBefore(boundaries, 0, { from: 6, to: 10 }, 0.4)).toBeCloseTo(0.4, 5)
+    expect(locateBoundaryStartWithinOrBefore(boundaries, 0, { from: 6, to: 10 })).toBeCloseTo(0.8, 5)
+  })
+
+  it('drops spokenStart in the before-range fallback', () => {
+    // Range after every boundary: fall through to the last boundary at or before.
+    expect(locateBoundaryStartWithinOrBefore(boundaries, 0, { from: 20, to: 25 }, 0.4)).toBeCloseTo(0.4, 5)
+    // Range between boundaries: the loop breaks on the first boundary past it.
+    expect(locateBoundaryStartWithinOrBefore(boundaries, 0, { from: 2, to: 5 }, 0.4)).toBeCloseTo(0, 5)
+  })
+
+  it('re-bases a spoken-relative position onto media-absolute boundaries', () => {
+    const meta = metaWith({ boundaries, wordBoundaries: boundaries })
+    expect(charOffsetAtPosition(meta, segment, 0, 1.6)).toBe(0)
+    expect(charOffsetAtPosition(meta, segment, 0.4, 1.6)).toBe(6)
+  })
+})
+
+describe('getHighlightRangeForPosition spoken-relative input', () => {
+  const segment = { text: 'Alpha beta gamma.', lang: 'en', indexStart: 0, indexEnd: 17 } as TtsSegment
+  const wordBoundaries = [
+    { offset: 0, at: 0.4, text: 'Alpha' },
+    { offset: 6, at: 0.8, text: 'beta' },
+    { offset: 11, at: 1.2, text: 'gamma.' },
+  ]
+  const meta: SegmentMeta = {
+    index: 0,
+    lang: 'en',
+    text: segment.text,
+    ranges: [{ start: 0, end: 17, lang: 'en' }],
+    boundaries: wordBoundaries,
+    wordBoundaries,
+    baseOffset: 0,
+    spokenStart: 0.4,
+    spokenEnd: 2,
+    duration: 1.6,
+  }
+
+  it('re-bases a spoken-relative position before matching boundaries', () => {
+    // at=0 is the start of speech (media 0.4); at=0.4 is media 0.8.
+    expect(getHighlightRangeForPosition(meta, segment, 0, 0)).toEqual({ from: 0, to: 5 })
+    expect(getHighlightRangeForPosition(meta, segment, 0.4, 0)).toEqual({ from: 6, to: 10 })
   })
 })
 
