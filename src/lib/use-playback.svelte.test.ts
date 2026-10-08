@@ -1760,6 +1760,34 @@ describe('usePlayback voice override during playback', () => {
     dispose()
   })
 
+  it('resets a voice override back to the default voice during playback', async () => {
+    mockSynthesisPerVoice()
+    const { deps, content } = createSpyDeps()
+    const { playback, dispose } = createPlaybackHost(deps)
+    const segments = splitTtsSegments(content)
+    playback.primeSession(segments, 0)
+    playback.recordSegment(0, createSegmentMeta(0, segments[0]))
+
+    await playback.overrideSegmentVoice(0, OVERRIDE_VOICE)
+    flushSync()
+    expect(playback.positionVoiceIsDefault).toBe(false)
+
+    const { finished, audio } = await startPlaybackAndGetAudio(playback)
+    audio.currentTime = 0.6
+
+    await playback.resetSegmentVoice(0)
+    flushSync()
+
+    expect(getCachedSynthesis).toHaveBeenCalledWith(segments[0].text, DEFAULT_VOICE, 1, undefined, 'doc-a')
+    expect(playback.effectiveVoiceEdge('en')).toBe(DEFAULT_VOICE)
+    expect(playback.positionVoiceIsDefault).toBe(true)
+    await vi.waitFor(() => expect(playback.isPlaying).toBe(true))
+
+    playback.stopPlayback()
+    await finished
+    dispose()
+  })
+
   it('resets a language override back to the original segment language', async () => {
     const { deps, content } = createSpyDeps()
     const { playback, dispose } = createPlaybackHost(deps)
