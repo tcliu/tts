@@ -793,7 +793,6 @@
                       filterable
                       filterPlaceholder={i18n.t('languages.localeSearch')}
                       emptyText={i18n.t('languages.noMatchingLocales')}
-                      disabled={playback.isPlaying}
                       onSelect={v => void handleLocaleChipSelectImpl(playback, v)} />
                   {/if}
                   {#if chipGenderOptions.length > 1}
@@ -803,7 +802,6 @@
                       activeValue={playback.positionVoiceGender}
                       ariaLabel={i18n.t('voices.segmentGender')}
                       variant="fuchsia"
-                      disabled={playback.isPlaying}
                       onSelect={v => void handleGenderChipSelectImpl(playback, v)} />
                   {/if}
                   <ChipDropdown
@@ -836,7 +834,7 @@
                   size="sm"
                   ariaLabel={i18n.t('voices.resetSegmentVoice')}
                   tooltip={i18n.t('voices.resetSegmentVoice')}
-                  disabled={playback.isPlaying || playback.voiceSwitching || playback.positionVoiceIsDefault}
+                  disabled={playback.voiceSwitching || playback.positionVoiceIsDefault}
                   onClick={() => void handleVoiceResetSelectImpl(playback)}
                   className="text-slate-400 hover:text-slate-200">
                   {#snippet icon()}

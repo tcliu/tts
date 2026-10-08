@@ -167,6 +167,17 @@ export function createVoiceSwitch(deps: VoiceSwitchDeps) {
   async function resetSegmentVoice(index: number): Promise<void> {
     const segments = session.getSegments()
     if (index < 0 || index >= segments.length) return
+    const run = voiceSwitchChain.then(() => applySegmentVoiceReset(index))
+    voiceSwitchChain = run.catch(() => {})
+    await run
+  }
+
+  async function applySegmentVoiceReset(index: number): Promise<void> {
+    if (playback.getIsPlaying()) {
+      await resetVoiceDuringPlayback()
+      return
+    }
+    const segments = session.getSegments()
     const segment = segments[index]
     if (!segment) return
     const originalLang = segment.lang
@@ -196,6 +207,36 @@ export function createVoiceSwitch(deps: VoiceSwitchDeps) {
     } finally {
       playback.setSwitching(false)
     }
+  }
+
+  async function resetVoiceDuringPlayback(): Promise<void> {
+    const segments = session.getSegments()
+    const playIndex = Math.max(0, playback.getCurrentSegmentIndex() - 1)
+    const segment = segments[playIndex]
+    if (!segment) return
+    const originalLang = segment.lang
+    const defaultEdge = voice.resolveVoiceForSegment(originalLang)?.edge
+    const effectiveLang = voice.getEffectiveSegmentLang(playIndex)
+    const hasLangOverride = session.getLangOverrides().has(playIndex)
+    const effectiveEdge = voice.getResolveEffectiveVoice(effectiveLang)?.edge
+    if (!hasLangOverride && effectiveEdge === defaultEdge) return
+    if (hasLangOverride) {
+      const next = new Map(session.getLangOverrides())
+      next.delete(playIndex)
+      session.setLangOverrides(next)
+    }
+    // Restore the default voice for every written language this row touches,
+    // so a language pick and a voice pick both unwind. The switch below
+    // re-records the default for the playing language; this is idempotent.
+    const nextVoices = new Map(session.getVoiceSelections())
+    for (const code of new Set([toWrittenLang(originalLang), toWrittenLang(effectiveLang)])) {
+      const edge = voice.resolveVoiceForSegment(code)?.edge
+      if (edge) nextVoices.set(code, edge)
+      else nextVoices.delete(code)
+    }
+    session.setVoiceSelections(nextVoices)
+    if (!defaultEdge) return
+    await switchVoiceDuringPlayback(playIndex, defaultEdge)
   }
 
   async function applyVoiceOverride(index: number, voiceEdge: string): Promise<void> {
