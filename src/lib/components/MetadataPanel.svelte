@@ -163,30 +163,27 @@
         placeholder={i18n.t('metadata.search')} />
       <Button
         variant="ghost"
-        size="sm"
         ariaLabel={i18n.t('cache.reset')}
         tooltip={i18n.t('cache.reset')}
         onClick={onResetCache}
         className="text-slate-400 hover:text-slate-200">
         {#snippet icon()}
-          <RefreshIcon size="sm" />
+          <RefreshIcon />
         {/snippet}
       </Button>
       <Button
         variant="ghost"
-        size="sm"
         ariaPressed={metadata.followSentence}
         ariaLabel={i18n.t('playback.followSentence')}
         tooltip={i18n.t('playback.followSentence')}
         onClick={() => (metadata.followSentence = !metadata.followSentence)}
         className={metadata.followSentence ? 'bg-cyan-500/10 text-cyan-200' : 'text-slate-400 hover:text-slate-200'}>
         {#snippet icon()}
-          <FollowIcon size="sm" />
+          <FollowIcon />
         {/snippet}
       </Button>
       <Button
         variant="ghost"
-        size="sm"
         ariaExpanded={!expanded}
         ariaLabel={expanded ? i18n.t('metadata.restore') : i18n.t('metadata.expand')}
         tooltip={expanded ? i18n.t('metadata.restore') : i18n.t('metadata.expand')}
@@ -194,21 +191,20 @@
         className={expanded ? 'bg-cyan-500/10 text-cyan-200' : 'text-slate-400 hover:text-slate-200'}>
         {#snippet icon()}
           {#if expanded}
-            <MinimizeIcon size="sm" />
+            <MinimizeIcon />
           {:else}
-            <MaximizeIcon size="sm" />
+            <MaximizeIcon />
           {/if}
         {/snippet}
       </Button>
       <Button
         variant="ghost"
-        size="sm"
         ariaLabel={i18n.t('info.collapse')}
         tooltip={i18n.t('info.collapse')}
         onClick={onCollapse}
         className="text-slate-400 hover:text-slate-200 lg:hidden">
         {#snippet icon()}
-          <ChevronDownIcon size="sm" variant="solid" />
+          <ChevronDownIcon />
         {/snippet}
       </Button>
     </div>
@@ -237,7 +233,6 @@
                 {#if visibleExpandableOffsets.length > 0}
                   <Button
                     variant="ghost"
-                    size="sm"
                     ariaLabel={allVisibleExpanded ? i18n.t('sentences.collapseAll') : i18n.t('sentences.expandAll')}
                     ariaExpanded={allVisibleExpanded}
                     tooltip={allVisibleExpanded ? i18n.t('sentences.collapseAll') : i18n.t('sentences.expandAll')}
@@ -295,7 +290,7 @@
                     }}
                     onpointerdown={e => e.preventDefault()}
                     class="inline-flex h-6 w-6 items-center justify-center rounded text-cyan-400 transition outline-none hover:bg-cyan-500/10 hover:text-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-500 motion-reduce:transition-none">
-                    <SpeakerIcon size="sm" />
+                    <SpeakerIcon />
                   </button>
                 </td>
                 <td class="px-2 py-1 font-mono whitespace-nowrap">{row.sentenceIndex + 1}</td>

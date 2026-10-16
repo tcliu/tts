@@ -49,9 +49,12 @@ Project-specific development conventions for the TTS web app.
   without it the component silently loses its styling — no `position: fixed`
   drops the portaled box into normal flow and adds a page scrollbar.
 - Component attributes stay camelCase.
-- Plain-text hints use `data-tip` with the shared `use:tooltip` engine (the
-  route layout hosts the `#tip` box via `setTipBox`); rich positioned content
-  keeps the `Tooltip` component.
+- Plain-text hints on the shared controls use the `tooltip` prop, rendered
+  through the shared `Tooltip` component; a disabled `Button`'s tooltip rides
+  its non-disabled wrapper (a disabled trigger fires no events), and rich
+  positioned content keeps the `Tooltip` component too. App-private markup can
+  still use the per-element `data-tip` engine (`use:tooltip`, the route layout's
+  `#tip` box registered via `setTipBox`).
 - Reuse this project's existing UI primitives and patterns when they fit,
   especially dialog, form, dropdown, editor, and icon components; do not build a
   parallel design system for equivalent controls. Every button is the shared
@@ -59,6 +62,14 @@ Project-specific development conventions for the TTS web app.
   `~/.agents/references/ui-patterns.md` (Shared components), never a raw
   `<button>`; skin-carrying buttons keep raw markup per that reference's
   documented exceptions.
+- Icons are single-purpose components in `src/lib/icons/`, one per glyph, each
+  taking optional `className` and `size` props and sized by the shared
+  `resolveIconPx(size)`. Every square glyph is authored directly in the one
+  square viewBox (`0 0 20 20`) with its artwork already normalized to fill the
+  box on the dominant axis and written on the 0.01 unit grid, so no per-icon
+  transform fit sits between the artwork and the grid; only the sort pair keeps
+  a tight non-square crop. Reuse an existing icon component instead of inlining
+  an SVG; `src/lib/icons/__tests__/icon-viewbox.test.ts` guards the convention.
 - Do not read or reuse any archived web implementation under `archive/`; it is
   out of scope for this project.
 - Apply code changes in a separate git branch and worktree under `.worktrees/`
@@ -189,9 +200,11 @@ Project-specific development conventions for the TTS web app.
   `?login=1`, which auto-opens the sign-in dialog once (param stripped via
   `replaceState`, no navigation). Explicit sign-out lands on `/`; only expired
   sessions redirect to `/login`.
-- Icon-only `Button` uses uniform padding (`p-1.5` for `sm`, `p-2.5` for `md`);
-  text buttons keep `px`/`py` distinction. Every size carries a `before:`
-  hit-area expansion so the target reaches 44px (`-inset-2` on `sm`, `-inset-0.5` on `md`).
+- Icon-only `Button` padding is derived from the row height
+  (`padY + (line - glyph) / 2`), so its box matches the text row instead of a
+  hand-copied constant; text buttons keep the `px`/`py` distinction. Each shape
+  carries one `before:` hit-area expansion (`-inset-2` icon-only, `-inset-1.5`
+  text), and the icon-only box floors at 44px under 28rem.
 - Dropdown/menu option panels show one shared hover/keyboard highlight; the
   committed value is `aria-selected`/`aria-checked` only. Panels hide only when
   their trigger is clipped or out of viewport after scroll, never on own-list
@@ -251,7 +264,7 @@ Project-specific development conventions for the TTS web app.
   narratives. Keep each bullet to the rule plus the briefest rationale;
   architecture detail belongs in `ARCHITECTURE.md` and user-facing behavior in
   `docs/design.md`.
-- When the user corrects a mistake, approves a fix, or states a new convention, invoke the `learn` skill so the lesson is not repeated.
+- Offer `learn` on a correction, approval, or new convention per `~/.agents/references/learning-flow.md`, the single owner of the correction signals; do not restate them here.
 
 ## Quality checks
 
