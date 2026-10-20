@@ -3,12 +3,12 @@ create table if not exists users (
   username text unique not null,
   email text unique not null,
   password_hash text not null,
-  status text not null default 'active',
+  status text not null default 'active' check (status in ('active', 'inactive')),
   created_at timestamptz not null default current_timestamp
 );
 
 create table if not exists login_attempts (
-  ip text primary key,
+  ip text not null primary key,
   count integer not null,
   reset_at bigint not null
 );
