@@ -79,6 +79,7 @@ export default defineConfig(async ({ command, mode }) => {
               'src/lib/tailwind-source.test.ts',
               'src/lib/theme-parity.test.ts',
               'src/lib/toolbar-ladder.test.ts',
+              'src/routes/**/*.test.ts',
             ],
             environment: 'jsdom',
             globals: true,
@@ -99,6 +100,18 @@ export default defineConfig(async ({ command, mode }) => {
               'src/lib/segmentation-parity.test.ts',
               'src/lib/toolbar-ladder.test.ts',
             ],
+            environment: 'node',
+            globals: true,
+          },
+        },
+        {
+          extends: true,
+          test: {
+            // Route handlers exercise the real server modules (database,
+            // sessions, logging, filesystem cache), so they run in node rather
+            // than the client project's jsdom.
+            name: 'routes',
+            include: ['src/routes/**/*.test.ts'],
             environment: 'node',
             globals: true,
           },
@@ -129,8 +142,9 @@ export default defineConfig(async ({ command, mode }) => {
         reportsDirectory: './coverage',
         reporter: ['text', 'json-summary', 'html'],
         all: true,
-        // Gate the app-logic surface; UI components and routes are covered by
-        // e2e instead, and the one-off operational scripts are excluded.
+        // Gate the app-logic surface, including the route handlers (exercised by
+        // the `routes` project); `.svelte` components are covered by e2e instead,
+        // and the one-off operational scripts are excluded.
         thresholds: {
           lines: 54,
           statements: 51,
@@ -141,13 +155,7 @@ export default defineConfig(async ({ command, mode }) => {
           'src/lib/tts/**': { lines: 74, statements: 60, functions: 66, branches: 48 },
         },
         include: ['src/**/*.ts'],
-        exclude: [
-          'src/**/*.test.ts',
-          'src/test/**',
-          'src/app.d.ts',
-          'src/routes/**',
-          'src/lib/icons/**',
-        ],
+        exclude: ['src/**/*.test.ts', 'src/test/**', 'src/app.d.ts', 'src/lib/icons/**'],
       },
     },
   }
