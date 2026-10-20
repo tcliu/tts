@@ -79,3 +79,28 @@ deploy to Vercel.
 endpoint runs on the Node.js runtime with a 60s `maxDuration` to cover Edge TTS
 latency, and the cache falls back to `/tmp/.tts` on Vercel's read-only
 filesystem.
+
+## Deployment (Cloudflare Pages)
+
+Second target: `CF_PAGES=1` selects `@sveltejs/adapter-cloudflare` (see
+`svelte.config.js`). The backend is configuration, not target identity:
+`DATABASE_URL` keeps the Neon database, while `CLOUDFLARE_D1_DATABASE`
+provisions and binds a D1 database the app reads through the `DB` binding.
+The two are mutually exclusive — D1 mode forbids a synced `DATABASE_URL`,
+because a Neon URL silently wins over the D1 binding.
+
+```bash
+npm run deploy -- --target cloudflare
+```
+
+Cloudflare-only values live in the git-ignored `.env.cloudflare`
+(`CLOUDFLARE_PROJECT`, `CLOUDFLARE_ACCOUNT_ID`), overlaid on `.env.prod`;
+sync with `npm run env:sync:cloudflare`. The live URL is the Pages
+production hostname derived from `CLOUDFLARE_PROJECT` — no `APP_BASE_URL`
+exists on this target.
+
+Beyond the keys in `.env.cloudflare`, the deploy needs `CLOUDFLARE_API_TOKEN`
+and, per `deploy.config.json`, `CLOUDFLARE_PROJECT` plus either
+`DATABASE_URL` or `CLOUDFLARE_D1_DATABASE`. The D1 schema is applied by the
+deploy flow (`scripts/apply-d1-schema.mjs`); the Neon schema is applied
+separately with `npm run schema:apply`. See `.env.example` for all knobs.
