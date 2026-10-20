@@ -1,6 +1,13 @@
 @import 'tailwindcss';
 
 @theme {
+  /* The shared text scale names the steps the size stack does not cover:
+     `text-md` is the middle step between Tailwind's `text-sm` and `text-lg`,
+     and the shared `TEXT_SIZE` map (kept byte-identical with ui-lib) still
+     emits it. Without this variable `text-md` would generate no utility and
+     silently fall back to the inherited size. */
+  --text-md: 1rem; /* 16px */
+
   /* Transient hint layer: above portalled z-40 dialogs (which paint after the
      layout host in body order) and below the z-50 dev tag. The `--z-index-*`
      namespace is what Tailwind v4 turns into the `z-tooltip` utility; a
