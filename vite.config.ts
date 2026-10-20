@@ -61,6 +61,12 @@ export default defineConfig(async ({ command, mode }) => {
       projects: [
         {
           extends: true,
+          // Vitest runs the SSR transform pipeline, so `svelte` resolves to its
+          // server entry and component mounting is unavailable. Scope the
+          // browser export conditions to the client project only (Svelte's
+          // testing guidance); the server project keeps the server entry, and
+          // dev/build keep the framework's own resolution.
+          resolve: process.env.VITEST ? { conditions: ['browser'] } : undefined,
           test: {
             name: 'client',
             include: ['src/**/*.{test,spec}.{ts,js}'],
