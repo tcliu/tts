@@ -177,13 +177,14 @@ Project-specific development conventions for the TTS web app.
 - Never move focus away from the editor via preview toggles, drawer buttons,
   or list-collapse buttons.
 - Settings dialog keeps a fixed outer size anchored to the Voices tab via the
-  `BaseDialog` `height="fixed"` preset with the Voices list scrolling
+  `BaseDialog` `heightVariant="xl"` preset with the Voices list scrolling
   internally.
 - Text/number inputs use a single custom `focus-visible` treatment; Tab into a
   number input places the caret at the end instead of selecting the value.
 - `BaseDialog` sheet mode and header menu bottom sheets share the phone-class
   threshold (container token `md`, 28rem, not the viewport breakpoint); dialog
-  sizing is preset via `maxWidth`/`height`, never hardcoded `w-`/`h-`.
+  sizing is preset via `widthVariant`/`heightVariant` (or the `size`
+  shorthand), never hardcoded `w-`/`h-`.
 - Settings Voices tab uses aligned label + control-group rows, stacking below
   `sm`. Pin the documents drawer's docking to the `lg` breakpoint so docking
   and overlay-only dismissals (Escape, backdrop) derive from one docked state

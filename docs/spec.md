@@ -108,12 +108,12 @@ speeds, text segmentation, and sequential segment playback behavior.
   `REVEAL_CLASS` literals; thresholds are calibrated at `--text-sm`
   worst-Latin via `--container-tts-*` in `src/styles.css` (`4→352`, `5→432`,
   `6→508`).
-- The Synthesis cache View dialog is a `BaseDialog` `maxWidth="wide"
-  height="tall"` shell (`w-[min(96vw,96rem)] h-[min(88vh,860px)] flex-col`)
-  whose selectable `DataTable` (`w-full`, `resizable` via `use-column-resize`,
-  `storageKey` `synthesis-cache`) fills the dialog with `fillHeight`
-  (`min-h-0 overflow-auto`); pagination handles overflow and the dialog itself
-  never vertically scrolls.
+- The Synthesis cache View dialog is a `BaseDialog` `widthVariant="wide"
+  heightVariant="4xl"` shell (`w-[min(96vw,96rem)] h-[56rem] flex-col`, capped
+  by the panel's `max-h-[90vh]`) whose selectable `DataTable` (`w-full`,
+  `resizable` via `use-table-columns`, `storageKey` `synthesis-cache`) fills
+  the dialog with `fillHeight` (`min-h-0 overflow-auto`); pagination handles
+  overflow and the dialog body scrolls, never the page behind it.
 
 ## Upload model
 
@@ -184,10 +184,11 @@ speeds, text segmentation, and sequential segment playback behavior.
 - The Voices tab has a search box filtering by language name or voice name.
 - The settings dialog keeps the same outer size across all tabs, sized to the
   Voices tab (largest); other tabs do not shrink it. The shell is `BaseDialog`
-  `height="fixed"`: `h-[min(78vh,640px)] min-h-[480px] sm:min-h-[520px]`, with
-  the Voices list scrolled internally. `BaseDialog` presets: `maxWidth`
-  (`md`/`lg`/`xl`/`2xl`/`3xl`/`4xl`/`5xl`/`6xl`/`7xl`/`fit`/`wide`) and `height`
-  (`auto`/`fixed`/`tall`); sheet mode (full-screen on phone-class viewports)
+  `heightVariant="xl"`: `h-[36rem]`, capped by the panel's `max-h-[90vh]`, with
+  the Voices list scrolled internally. `BaseDialog` presets: `widthVariant`
+  (`xs`…`7xl`/`fit`/`wide`) and `heightVariant` (`auto` plus the same size
+  steps), with `size` as a shorthand that sets both to one step; sheet mode
+  (full-screen on phone-class viewports)
   puts `@container` on the fixed scrim, `@max-md:*` on the padded centering row
   plus panel, and the scrim padding (`px-3 py-4`) on the centering row because
   a container cannot query itself.
