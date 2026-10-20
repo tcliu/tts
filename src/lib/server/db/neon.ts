@@ -52,6 +52,7 @@ async function ensureSearchPath(client: PoolClient): Promise<void> {
 
 export function createNeonDb(): Db {
   return {
+    kind: 'neon',
     async query<T>(sql: string, params: unknown[] = []): Promise<DbResult<T>> {
       const client = await getPool().connect()
       try {

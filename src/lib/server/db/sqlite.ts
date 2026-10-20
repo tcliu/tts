@@ -54,6 +54,7 @@ export async function createSqliteDb(
   }
 
   return {
+    kind: 'sqlite',
     query<T>(sql: string, params: unknown[] = []): Promise<DbResult<T>> {
       return enqueue(() => Promise.resolve(execute<T>(sql, params)))
     },

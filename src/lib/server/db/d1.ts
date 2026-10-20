@@ -40,6 +40,7 @@ export function createD1Db(database: D1DatabaseLike): Db {
   }
 
   return {
+    kind: 'd1',
     query: run,
     // D1 has no interactive transactions, so a multi-statement `transaction`
     // cannot be atomic and would silently weaken callers' invariants (the

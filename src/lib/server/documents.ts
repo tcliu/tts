@@ -1,5 +1,5 @@
 import { getDocumentMaxPerUser } from './admin-properties'
-import { getDb } from './db'
+import { getDb, type Db } from './db'
 
 export interface UserDocument {
   id: string
@@ -101,23 +101,18 @@ export async function listUserDocuments(userId: number): Promise<UserDocument[]>
   return result.rows.map(toUserDocument)
 }
 
-export async function upsertUserDocument(
+type NormalizedDocument = Pick<UserDocument, 'id' | 'name' | 'content' | 'updatedAt'>
+
+// D1 has no interactive transactions, so it relies on one statement that both
+// enforces the quota and upserts; D1 serializes writes, which makes the count
+// subquery race-free there. The transactional path below serves the backends
+// that can interleave writers.
+async function upsertAtomically(
+  db: Db,
   userId: number,
-  input: { id: unknown; name: unknown; content: unknown; updatedAt: unknown },
+  document: NormalizedDocument,
+  quota: number,
 ): Promise<UserDocument> {
-  const { id, name, content, updatedAt } = input
-  const document = {
-    id: normalizeDocumentId(id),
-    name: normalizeDocumentName(name),
-    content: normalizeDocumentContent(content),
-    updatedAt: normalizeDocumentUpdatedAt(updatedAt),
-  }
-  const db = await getDb()
-  // One atomic statement enforces the quota and upserts in a single round trip:
-  // the row is written only when the user is under quota or the document
-  // already exists (an update never counts against the quota). This replaces a
-  // read-then-write transaction that D1 cannot make atomic, so the guard holds
-  // on every backend. A no-op insert returns no rows, signalling the quota.
   const result = await db.query<UserDocumentRow>(
     `insert into user_documents (user_id, id, name, content, updated_at)
      select $1, $2, $3, $4, $5
@@ -125,13 +120,65 @@ export async function upsertUserDocument(
         or exists (select 1 from user_documents where user_id = $1 and id = $2)
      on conflict (user_id, id) do update set name = excluded.name, content = excluded.content, updated_at = excluded.updated_at
      returning id, name, content, updated_at`,
-    [userId, document.id, document.name, document.content, document.updatedAt, getDocumentMaxPerUser()],
+    [userId, document.id, document.name, document.content, document.updatedAt, quota],
   )
   const row = result.rows[0]
   if (!row) {
     throw new DocumentQuotaError()
   }
   return toUserDocument(row)
+}
+
+export async function upsertUserDocument(
+  userId: number,
+  input: { id: unknown; name: unknown; content: unknown; updatedAt: unknown },
+): Promise<UserDocument> {
+  const { id, name, content, updatedAt } = input
+  const document: NormalizedDocument = {
+    id: normalizeDocumentId(id),
+    name: normalizeDocumentName(name),
+    content: normalizeDocumentContent(content),
+    updatedAt: normalizeDocumentUpdatedAt(updatedAt),
+  }
+  const db = await getDb()
+  if (db.kind === 'd1') {
+    return upsertAtomically(db, userId, document, getDocumentMaxPerUser())
+  }
+  // The quota count and the write must see one snapshot: two concurrent saves of
+  // different ids otherwise both pass the count on a READ COMMITTED backend and
+  // exceed the quota. Postgres needs the row lock to serialize them; SQLite gets
+  // the same guarantee from its single serialized connection and cannot express
+  // `for update`.
+  return db.transaction(async query => {
+    if (db.kind === 'neon') {
+      await query('select id from users where id = $1 for update', [userId])
+    }
+    const existing = await query<{ id: string }>(
+      'select id from user_documents where user_id = $1 and id = $2',
+      [userId, document.id],
+    )
+    if (!existing.rows[0]) {
+      const counted = await query<{ total: number }>(
+        'select count(*) as total from user_documents where user_id = $1',
+        [userId],
+      )
+      if (Number(counted.rows[0]?.total ?? 0) >= getDocumentMaxPerUser()) {
+        throw new DocumentQuotaError()
+      }
+    }
+    const result = await query<UserDocumentRow>(
+      `insert into user_documents (user_id, id, name, content, updated_at)
+       values ($1, $2, $3, $4, $5)
+       on conflict (user_id, id) do update set name = excluded.name, content = excluded.content, updated_at = excluded.updated_at
+       returning id, name, content, updated_at`,
+      [userId, document.id, document.name, document.content, document.updatedAt],
+    )
+    const row = result.rows[0]
+    if (!row) {
+      throw new DocumentQuotaError()
+    }
+    return toUserDocument(row)
+  })
 }
 
 export async function deleteUserDocument(userId: number, id: unknown): Promise<boolean> {

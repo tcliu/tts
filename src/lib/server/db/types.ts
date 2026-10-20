@@ -9,6 +9,10 @@ export interface DbResult<T> {
 export type DbQuery = <T>(sql: string, params?: unknown[]) => Promise<DbResult<T>>
 
 export interface Db {
+  // Backend identity. Callers that need engine-specific SQL (the document
+  // quota's per-user row lock, which only Postgres and SQLite can express)
+  // branch on this once instead of guessing from the connection.
+  readonly kind: DbKind
   query<T>(sql: string, params?: unknown[]): Promise<DbResult<T>>
   transaction<T>(fn: (query: DbQuery) => Promise<T>): Promise<T>
   close(): Promise<void>
