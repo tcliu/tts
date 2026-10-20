@@ -1986,6 +1986,68 @@ describe('usePlayback voice override during playback', () => {
     dispose()
   })
 
+  it('keeps the specific localized error when no voice is configured', async () => {
+    mockSynthesisPerVoice()
+    const { deps } = createSpyDeps('First paragraph here.')
+    deps.settings.resolveVoiceForSegment = () => undefined
+    const { playback, dispose } = createPlaybackHost(deps)
+
+    await playback.startPlayback()
+    // Let the locale-sync effect run; it must not replace the specific message
+    // with the generic failure text.
+    flushSync()
+
+    expect(playback.statusMessage).toBe('No voice is configured for this language. (English)')
+    expect(playback.isPlaying).toBe(false)
+    dispose()
+  })
+
+  it('surfaces the scoped-selection voice error instead of rejecting', async () => {
+    mockSynthesisPerVoice()
+    const { deps } = createSpyDeps('First paragraph here.')
+    deps.settings.resolveVoiceForSegment = () => undefined
+    const editor = createSelectionEditor({ from: 0, to: 5 })
+    editor.getSelectionText = () => 'First'
+    deps.getEditor = () => editor
+    const { playback, dispose } = createPlaybackHost(deps)
+
+    // `playSelectedText` throws before any internal handler; `startPlayback`
+    // must convert that into a status line rather than an unhandled rejection.
+    await expect(playback.startPlayback()).resolves.toBeUndefined()
+    flushSync()
+
+    expect(playback.statusMessage).toBe('No voice is configured for this language. (English)')
+    expect(playback.isPlaying).toBe(false)
+    dispose()
+  })
+
+  it('serializes a language pick and a voice pick on the same segment', async () => {
+    mockSynthesisPerVoice({ holdOverride: true })
+    const { deps, content } = createSpyDeps('First paragraph here.')
+    const { playback, dispose } = createPlaybackHost(deps)
+    const segments = splitTtsSegments(content)
+    playback.primeSession(segments, 0)
+    playback.recordSegment(0, createSegmentMeta(0, segments[0]))
+
+    // The voice pick holds its synthesis. A language pick queued behind it must
+    // wait its turn instead of synthesizing concurrently and clobbering the
+    // newer metadata when it resolves last.
+    const voice = playback.overrideSegmentVoice(0, OVERRIDE_VOICE)
+    await vi.waitFor(() => expect(releaseOverrideSynthesis).not.toBeNull())
+    const language = playback.overrideSegmentLanguage(0, 'ja')
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(vi.mocked(getCachedSynthesis).mock.calls.map(call => call[1])).toEqual([OVERRIDE_VOICE])
+
+    releaseOverrideSynthesis?.()
+    await voice
+    await language
+    expect(vi.mocked(getCachedSynthesis).mock.calls.map(call => call[1])).toEqual([
+      OVERRIDE_VOICE,
+      DEFAULT_VOICE,
+    ])
+    dispose()
+  })
+
   it('takes the re-synthesized duration when merging into same-text boundary-less meta', async () => {
     // A boundary-less segment synthesized ahead (same text, stale duration)
     // must not keep its old voice timing when the pipeline re-synthesizes it:

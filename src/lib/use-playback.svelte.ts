@@ -354,7 +354,17 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
     return statusForReason(deps.i18n, reason)
   }
 
+  // Re-localize the status line when the locale changes, not when the reason
+  // changes: `failPlaybackRun` records a specific localized error and this effect
+  // runs after it, so recomputing on a reason change would replace the actionable
+  // message with the generic failure text.
+  let localizedLocale = deps.i18n.locale
   $effect(() => {
+    const locale = deps.i18n.locale
+    if (locale === localizedLocale) {
+      return
+    }
+    localizedLocale = locale
     if (isPlaying) {
       return
     }
@@ -741,7 +751,15 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
     const selectedRange = editor.getSelectionRange()
     if (hasNonEmptySelection(selectedRange) && selectedRange) {
       deps.prepareForPlayback()
-      await playSelectedText(selectedRange)
+      // `playSelectedText` can reject before it reaches an internal handler (an
+      // unconfigured scoped language). Route that through `failPlaybackRun` so the
+      // user sees the localized status instead of a silent no-op plus an
+      // unhandled rejection.
+      try {
+        await playSelectedText(selectedRange)
+      } catch (error) {
+        failPlaybackRun(error)
+      }
       return
     }
     if (sessionMatchesEditor(editor, content)) {

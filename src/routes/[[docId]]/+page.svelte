@@ -785,7 +785,7 @@
                   filterable
                   filterPlaceholder={i18n.t('languages.search')}
                   emptyText={i18n.t('languages.noMatching')}
-                  disabled={playback.isPlaying}
+                  disabled={playback.isPlaying || playback.voiceSwitching}
                   onSelect={v => void handleLangChipSelectImpl(playback, v)} />
                 {#if playback.positionVoiceName}
                   {#if chipLocaleOptions.length > 1}
@@ -798,6 +798,7 @@
                       filterable
                       filterPlaceholder={i18n.t('languages.localeSearch')}
                       emptyText={i18n.t('languages.noMatchingLocales')}
+                      disabled={playback.voiceSwitching}
                       onSelect={v => void handleLocaleChipSelectImpl(playback, v)} />
                   {/if}
                   {#if chipGenderOptions.length > 1}
@@ -807,6 +808,7 @@
                       activeValue={playback.positionVoiceGender}
                       ariaLabel={i18n.t('voices.segmentGender')}
                       variant="fuchsia"
+                      disabled={playback.voiceSwitching}
                       onSelect={v => void handleGenderChipSelectImpl(playback, v)} />
                   {/if}
                   <ChipDropdown
@@ -818,7 +820,7 @@
                     filterable
                     filterPlaceholder={i18n.t('voices.search')}
                     emptyText={i18n.t('voices.noMatching')}
-                    disabled={voiceChipOptions.length === 0}
+                    disabled={voiceChipOptions.length === 0 || playback.voiceSwitching}
                     onSelect={v => void handleVoiceChipSelectImpl(playback, v)} />
                 {/if}
                 <ChipDropdown

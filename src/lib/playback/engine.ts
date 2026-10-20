@@ -269,8 +269,13 @@ export function createPlaybackEngine(deps: PlaybackEngineDeps) {
             })
           }
           voice.pinVoiceForWrittenLang(toWrittenLang(res.effectiveLang), res.voiceEdge)
-        })
-        tasks.set(index, task)
+        },
+        // The loop below awaits `task` and reports the failure through
+        // `failPlaybackRun`; without a rejection handler here this derived
+        // promise would also reject unobserved.
+        () => {},
+      )
+      tasks.set(index, task)
         return task
       }
 

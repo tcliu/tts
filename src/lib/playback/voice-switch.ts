@@ -87,7 +87,8 @@ export function createVoiceSwitch(deps: VoiceSwitchDeps) {
     const segment = segments[index]
     if (!segment) return
     const taskGeneration = session.getTaskGeneration()
-    taskGeneration.set(index, (taskGeneration.get(index) ?? 0) + 1)
+    const generation = (taskGeneration.get(index) ?? 0) + 1
+    taskGeneration.set(index, generation)
     const effectiveLang = voice.getEffectiveSegmentLang(index)
     const effective = { ...segment, lang: effectiveLang }
     const rate = CANONICAL_SYNTHESIS_RATE
@@ -109,6 +110,11 @@ export function createVoiceSwitch(deps: VoiceSwitchDeps) {
       },
       baseOffset,
     )
+    // A newer switch for this segment superseded this run while it awaited;
+    // recording here would overwrite that switch's voice and boundaries.
+    if ((taskGeneration.get(index) ?? 0) !== generation) {
+      return
+    }
     ops.recordSegmentMeta(index, meta)
     // Pin the voice for this language so the chip stays sticky after synthesis
     // (default before synthesis, sticky after). Manual picks overwrite via
@@ -121,12 +127,7 @@ export function createVoiceSwitch(deps: VoiceSwitchDeps) {
     }
   }
 
-  async function overrideSegmentLanguage(index: number, lang: string): Promise<void> {
-    const segments = session.getSegments()
-    if (index < 0 || index >= segments.length) return
-    const effectiveVoice = voice.resolveVoiceForSegment(lang)
-    const edge = effectiveVoice?.edge
-    if (!edge) return
+  async function applyLanguageOverride(index: number, lang: string, edge: string): Promise<void> {
     const next = new Map(session.getLangOverrides())
     next.set(index, lang)
     session.setLangOverrides(next)
@@ -138,6 +139,19 @@ export function createVoiceSwitch(deps: VoiceSwitchDeps) {
     } finally {
       playback.setSwitching(false)
     }
+  }
+
+  // Serialized through the same chain as the voice path: a language pick and a
+  // voice pick on one segment must not synthesize concurrently, or the slower
+  // result overwrites the newer metadata.
+  async function overrideSegmentLanguage(index: number, lang: string): Promise<void> {
+    const segments = session.getSegments()
+    if (index < 0 || index >= segments.length) return
+    const edge = voice.resolveVoiceForSegment(lang)?.edge
+    if (!edge) return
+    const run = voiceSwitchChain.then(() => applyLanguageOverride(index, lang, edge))
+    voiceSwitchChain = run.catch(() => {})
+    await run
   }
 
   function recordSessionVoiceOverride(languageCode: string, voiceEdge: string) {
