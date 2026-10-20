@@ -8,6 +8,11 @@
      silently fall back to the inherited size. */
   --text-md: 1rem; /* 16px */
 
+  /* Phone cutoff shared with PHONE_SHEET_MAX in dropdown-chrome (matchMedia).
+     Named so the touch-row height floors use `max-phone:` instead of an
+     arbitrary media value. */
+  --breakpoint-phone: 27.999rem;
+
   /* Transient hint layer: above portalled z-40 dialogs (which paint after the
      layout host in body order) and below the z-50 dev tag. The `--z-index-*`
      namespace is what Tailwind v4 turns into the `z-tooltip` utility; a
