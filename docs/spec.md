@@ -328,7 +328,10 @@ speeds, text segmentation, and sequential segment playback behavior.
   drag snap-back are disabled under `prefers-reduced-motion`. `Menu` owns
   the open state, portal placement for anchored popovers via
   `positionPanel`, dismissal via `useDropdown`, drag dismissal via
-  `dragCloseDown`, and roving keyboard handling via `useListSelection`.
+  `dragCloseDown`, and roving keyboard handling via `useListSelection`. Its
+  trigger is the shared icon-only `Button` (carrying `aria-haspopup` and
+  `aria-controls`), so the trigger's box, glyph ratio, focus ring, and hit
+  area match every other icon button.
 - In-dialog dropdowns (e.g. Settings Voices) keep the anchored popover on
   every viewport instead of a bottom sheet: a sheet stacked over the
   full-screen phone dialog would fight the dialog focus trap, since sheet

@@ -67,7 +67,6 @@
 {#if editor.overwriteConfirmOpen}
   <BaseDialog
     title={i18n.t('dialogs.overwriteTitle')}
-    maxWidth="md"
     closeLabel={i18n.t('close')}
     onCancel={editor.cancelOverwrite}>
     <div class="flex flex-col gap-4">
@@ -82,7 +81,6 @@
 {#if editor.discardDialogOpen}
   <BaseDialog
     title={i18n.t('dialogs.discardTitle')}
-    maxWidth="md"
     closeLabel={i18n.t('close')}
     onCancel={editor.cancelDiscard}>
     <div class="flex flex-col gap-4">
@@ -98,7 +96,6 @@
 {#if editor.deleteDialogOpen}
   <BaseDialog
     title={i18n.t('dialogs.deleteConfirmTitle')}
-    maxWidth="md"
     closeLabel={i18n.t('close')}
     onCancel={editor.cancelDelete}>
     <div class="flex flex-col gap-4">
@@ -116,7 +113,6 @@
 {#if editor.playbackConfirmOpen}
   <BaseDialog
     title={i18n.t('dialogs.stopPlaybackTitle')}
-    maxWidth="md"
     closeLabel={i18n.t('close')}
     onCancel={editor.cancelPlayback}>
     <div class="flex flex-col gap-4">
@@ -130,7 +126,7 @@
 {/if}
 
 {#if accountOpen}
-  <BaseDialog title={i18n.t('auth.account')} maxWidth="md" closeLabel={i18n.t('close')} onCancel={onAccountCancel}>
+  <BaseDialog title={i18n.t('auth.account')} closeLabel={i18n.t('close')} onCancel={onAccountCancel}>
     <div class="flex flex-col gap-4">
       <p class="truncate text-sm font-medium text-slate-100">{username}</p>
       {#if accountError}
@@ -147,7 +143,6 @@
 {#if loginOpen}
   <BaseDialog
     title={loginMode === 'signin' ? i18n.t('auth.login') : i18n.t('auth.createAccount.title')}
-    maxWidth="md"
     closeLabel={i18n.t('close')}
     onCancel={onLoginCancel}>
     <UserAuthPanel embedded bind:mode={loginMode} onsuccess={onLoginSuccess} />
@@ -158,8 +153,7 @@
   <Toast
     message={i18n.t('documents.sessionExpired')}
     closeLabel={i18n.t('close')}
-    actionLabel={i18n.t('auth.login')}
-    onAction={onSessionToastAction}
+    action={{ label: i18n.t('auth.login'), onClick: onSessionToastAction }}
     position="top-center"
     type="warning"
     onClose={onSessionToastClose} />

@@ -341,7 +341,7 @@
   }
 </script>
 
-<BaseDialog title={i18n.t('cache.detailsTitle')} maxWidth="wide" height="tall" closeLabel={i18n.t('close')} {onCancel}>
+<BaseDialog title={i18n.t('cache.detailsTitle')} widthVariant="wide" heightVariant="4xl" closeLabel={i18n.t('close')} {onCancel}>
   <div class="flex min-h-0 flex-1 flex-col gap-1.5">
     <a
       bind:this={downloadAnchor}
@@ -368,50 +368,46 @@
         <Button
           variant="outline"
           accent="cyan"
-          size="sm"
           ariaPressed={playing}
           disabled={!hasSelection}
           ariaLabel={playing ? i18n.t('cache.stopPlayback') : i18n.t('cache.playSelected')}
           onClick={() => void playSelected()}>
           {#snippet icon()}
             {#if playing}
-              <StopIcon size="sm" />
+              <StopIcon />
             {:else}
-              <SpeakerIcon size="sm" />
+              <SpeakerIcon />
             {/if}
           {/snippet}
           {playing ? i18n.t('stop') : i18n.t('playback.label')}
         </Button>
         <Button
           variant="secondary"
-          size="sm"
           disabled={!hasSelection || downloading}
           ariaLabel={i18n.t('cache.downloadSelected')}
           onClick={() => void downloadSelected()}>
           {#snippet icon()}
-            <ExportIcon size="sm" />
+            <ExportIcon />
           {/snippet}
           {downloading ? i18n.t('cache.downloading') : i18n.t('cache.download')}
         </Button>
         <Button
           variant="secondary"
-          size="sm"
           disabled={!hasSelection}
           ariaLabel={i18n.t('cache.clearSelected')}
           onClick={() => void clearSelected()}>
           {#snippet icon()}
-            <DeleteIcon size="sm" />
+            <DeleteIcon />
           {/snippet}
           {i18n.t('cache.clear')}
         </Button>
         <Button
           variant="secondary"
-          size="sm"
           disabled={entries.length === 0}
           ariaLabel={i18n.t('cache.clearAllEntries')}
           onClick={() => void onClearAll?.()}>
           {#snippet icon()}
-            <DeleteIcon size="sm" />
+            <DeleteIcon />
           {/snippet}
           {i18n.t('cache.clearAll')}
         </Button>
@@ -435,23 +431,22 @@
       someSelected={someVisibleSelected}
       selectAllAriaLabel={i18n.t('cache.selectAll')}
       rowSelectAriaLabel={() => i18n.t('cache.select')}
-      {total}
-      {pageSize}
-      currentPage={page}
-      onPageChange={handlePageChange}
-      onPageSizeChange={handlePageSizeChange}
-      bind:sortKey
-      bind:sortDirection={sortDir}
-      onSort={handleSort}
-      sortAriaLabel={(col, dir) => i18n.t(dir === 'asc' ? 'table.sortAsc' : 'table.sortDesc', { name: col.header })}
-      resizeAriaLabel={col => i18n.t('table.resize', { name: col.header })}
-      paginationPreviousLabel={i18n.t('pagination.previous')}
-      paginationNextLabel={i18n.t('pagination.next')}
-      paginationPageSizeLabel={i18n.t('pagination.pageSize')}
-      paginationCurrentLabel={i18n.t('pagination.page')}
-      paginationLabel={i18n.t('pagination.page')}
+      pagination={{
+        total,
+        pageSize,
+        currentPage: page,
+        onPageChange: handlePageChange,
+        onPageSizeChange: handlePageSizeChange,
+        labels: {
+          previous: i18n.t('pagination.previous'),
+          next: i18n.t('pagination.next'),
+          pageSize: i18n.t('pagination.pageSize'),
+          current: i18n.t('pagination.page'),
+          nav: i18n.t('pagination.page'),
+        },
+      }}
       fillHeight
-      tableClass="w-full"
+      tableClassName="w-full"
       resizable
       storageKey="synthesis-cache" />
   </div>

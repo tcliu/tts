@@ -16,7 +16,7 @@ describe('doc route drawer layout contract', () => {
     expect(pageSource).toContain('const drawerVisible = $derived(isDocked ? dockedDrawerOpen : drawer.drawerOpen)')
     expect(pageSource).toContain('<AppShell')
     expect(pageSource).toContain("mode={isDocked ? 'docked' : 'floating'}")
-    expect(pageSource).toContain('open={drawerVisible}')
+    expect(pageSource).toContain('open: drawerVisible')
     expect(pageSource).toContain('ariaExpanded={drawerVisible}')
     expect(pageSource).toContain('dockedDrawerOpen = !dockedDrawerOpen')
     expect(drawerSource).not.toContain('-translate-x-full')

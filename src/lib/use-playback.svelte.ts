@@ -114,6 +114,7 @@ export interface PlaybackHandle {
   readonly statusMessage: string
   readonly metadataAvailable: boolean
   readonly voiceSwitching: boolean
+  readonly synthesisEpoch: { start: number; done: number } | null
   readonly isSelectionScoped: boolean
   readonly activeInfoOffset: number
   readonly activeInfoKind: 'sentence' | 'word' | null
@@ -211,6 +212,10 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
   // synthesizing the current segment for the new voice. Gates Play so a
   // second playback loop cannot race the pending resume.
   let voiceSwitching = $state(false)
+  // Counts segment recordings since the latest switch-resumed run started, so
+  // the progress pill can report the tail re-synthesis whose entries the
+  // global synthesizedCount already holds from the previous voice.
+  let synthesisEpoch = $state<{ start: number; done: number } | null>(null)
   // Bumped by every stop/session invalidation; a pending switch resume whose
   // generation no longer matches is abandoned.
   let voiceSwitchGeneration = 0
@@ -371,6 +376,7 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
     // tears playback down) during the switch's synthesis must leave playback
     // stopped instead of restarting it.
     voiceSwitchGeneration += 1
+    synthesisEpoch = null
     selectionSync?.invalidatePendingSeek()
     if (playbackEnded) {
       activeInfoOffset = -1
@@ -493,6 +499,7 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
   }) {
     currentController = null
     isPlaying = false
+    synthesisEpoch = null
     if (options?.clearActiveInfo ?? true) {
       activeInfoOffset = -1
       activeInfoKind = null
@@ -515,6 +522,7 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
   function failPlaybackRun(error: unknown, options?: { clearActiveInfo?: boolean; clearHighlight?: boolean }) {
     currentController = null
     isPlaying = false
+    synthesisEpoch = null
     if (options?.clearActiveInfo ?? true) {
       activeInfoOffset = -1
       activeInfoKind = null
@@ -943,6 +951,11 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
   function recordSegment(index: number, record: SegmentMeta) {
     segmentMetaMap[index] = record
     synthesizedCount = Object.keys(segmentMetaMap).length
+    // Count only tail re-recordings: lookahead also re-synthesizes already
+    // played head segments, which must not inflate the epoch ratio.
+    if (synthesisEpoch && index >= synthesisEpoch.start) {
+      synthesisEpoch.done += 1
+    }
   }
 
   function setSegmentDuration(index: number, duration: number) {
@@ -956,6 +969,7 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
     // A cleared metadata map invalidates any pending voice-switch resume that
     // still expects to re-anchor onto the old segment timings.
     voiceSwitchGeneration += 1
+    synthesisEpoch = null
     segmentMetaMap = {}
     synthesizedCount = 0
     currentSegmentIndex = 0
@@ -999,6 +1013,25 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
     statusMessage = currentStatusForReason(lastStatusReason)
   }
 
+  // Switch-resumed runs re-synthesize the tail in the new voice while the
+  // global synthesizedCount still holds the previous voice's entries. The
+  // epoch counts this run's recordings from its start index so the progress
+  // pill can report the tail work; every exit path clears it.
+  async function runPlaybackAfterSwitch(
+    segments: TtsSegment[],
+    offset: number,
+    startIndex: number,
+    startAt: number,
+    startCharOffset?: number,
+  ): Promise<void> {
+    synthesisEpoch = { start: startIndex, done: 0 }
+    try {
+      await runPlayback(segments, offset, startIndex, startAt, startCharOffset)
+    } finally {
+      synthesisEpoch = null
+    }
+  }
+
   const voiceSwitch = createVoiceSwitch({
     session: {
       getSegments: () => session.segments,
@@ -1030,7 +1063,7 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
       getResumeTimeForCharOffset: resumeTimeForCharOffset,
       stopPlayback,
       setResumePosition,
-      runPlayback,
+      runPlayback: runPlaybackAfterSwitch,
       recordSegmentMeta,
     },
     i18n: deps.i18n,
@@ -1123,6 +1156,9 @@ export function usePlayback(deps: PlaybackDeps): PlaybackHandle {
     },
     get voiceSwitching() {
       return voiceSwitching
+    },
+    get synthesisEpoch() {
+      return synthesisEpoch
     },
     get isSelectionScoped() {
       return session.selectionScoped

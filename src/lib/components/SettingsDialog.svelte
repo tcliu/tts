@@ -106,7 +106,7 @@
   const MAX_SPEED = SPEEDS[SPEEDS.length - 1]
 </script>
 
-<BaseDialog title={i18n.t('app.settingsTitle')} maxWidth="2xl" height="fixed" closeLabel={i18n.t('close')} {onCancel}>
+<BaseDialog title={i18n.t('app.settingsTitle')} widthVariant="2xl" heightVariant="xl" closeLabel={i18n.t('close')} {onCancel}>
   <Tabs
     ariaLabel={i18n.t('app.settingsTitle')}
     state={{}}
@@ -127,14 +127,13 @@
         wrapperClass="min-w-0 flex-1" />
       <Button
         variant="secondary"
-        size="sm"
         ariaLabel={i18n.t('voices.resetToDefaults')}
-        dataTip={i18n.t('voices.resetToDefaults')}
+        tooltip={i18n.t('voices.resetToDefaults')}
         disabled={voicesAtDefault}
         onClick={onResetVoices}
         className="shrink-0">
         {#snippet icon()}
-          <ResetIcon size="sm" />
+          <ResetIcon />
         {/snippet}
       </Button>
     </div>
@@ -167,7 +166,6 @@
                   buttonLabel={group}
                   activeValue={group}
                   options={validGroups.map(group => ({ value: group, label: group }))}
-                  size="sm"
                   emptyLabel={i18n.t('noOptions')}
                   onSelect={group => onSelectGroup(language.code, group)} />
               {/if}
@@ -182,7 +180,6 @@
                   value: voice.edge,
                   label: voiceLabel(voice),
                 }))}
-                size="sm"
                 emptyLabel={i18n.t('noOptions')}
                 onSelect={voiceId => onSelectVoice(language.code, voiceId)} />
             </div>
@@ -198,12 +195,11 @@
     <section aria-label={i18n.t('settings.actions')} class="flex flex-none flex-wrap items-center gap-1.5">
       <Button
         variant="secondary"
-        size="sm"
         ariaLabel={i18n.t('settings.resetSpeed')}
         disabled={speed === DEFAULT_SPEED}
         onClick={onResetSpeed}>
         {#snippet icon()}
-          <ResetIcon size="sm" />
+          <ResetIcon />
         {/snippet}
         {i18n.t('settings.reset')}
       </Button>
@@ -241,12 +237,11 @@
     <section aria-label={i18n.t('settings.actions')} class="flex flex-none flex-wrap items-center gap-1.5">
       <Button
         variant="secondary"
-        size="sm"
         ariaLabel={i18n.t('settings.resetConcurrency')}
         disabled={synthesisConcurrency === DEFAULT_CONCURRENCY}
         onClick={onResetConcurrency}>
         {#snippet icon()}
-          <ResetIcon size="sm" />
+          <ResetIcon />
         {/snippet}
         {i18n.t('settings.reset')}
       </Button>
@@ -292,23 +287,21 @@
         <Buttons align="right">
           <Button
             variant="secondary"
-            size="sm"
             disabled={cacheStats === null || cacheStats.segments === 0}
             ariaLabel={i18n.t('cache.viewTitle')}
             onClick={onViewCache}>
             {#snippet icon()}
-              <EyeIcon size="sm" />
+              <EyeIcon />
             {/snippet}
             {i18n.t('cache.view')}
           </Button>
           <Button
             variant="secondary"
-            size="sm"
             disabled={cacheStats === null || cacheStats.segments === 0}
             ariaLabel={i18n.t('cache.clearAllEntries')}
             onClick={onClearCache}>
             {#snippet icon()}
-              <DeleteIcon size="sm" />
+              <DeleteIcon />
             {/snippet}
             {i18n.t('cache.clearAll')}
           </Button>

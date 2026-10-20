@@ -112,10 +112,9 @@
         items={LOCALES}
         itemKey={option => option.code}
         ariaLabel={i18n.t('app.language')}
-        triggerTooltip={i18n.t('app.language')}
+        triggerTooltip={{ text: i18n.t('app.language') }}
         align="right"
         autoPlace={true}
-        triggerClass="p-1.5 relative before:absolute before:-inset-1.5 before:content-['']"
         phoneSheetTitle={i18n.t('app.language')}
         closeLabel={i18n.t('close')}
         itemRole="menuitemradio"
@@ -132,7 +131,7 @@
           }`}
         onSelect={index => selectLanguage(LOCALES[index].code)}>
         {#snippet icon()}
-          <GlobeIcon size="sm" />
+          <GlobeIcon />
         {/snippet}
         {#snippet item(option)}
           <span>{option.label}</span>
@@ -142,10 +141,9 @@
         items={themeOptions}
         itemKey={option => option.value}
         ariaLabel={i18n.t('theme.label')}
-        triggerTooltip={i18n.t('theme.label')}
+        triggerTooltip={{ text: i18n.t('theme.label') }}
         align="right"
         autoPlace={true}
-        triggerClass="p-1.5 relative before:absolute before:-inset-1.5 before:content-['']"
         phoneSheetTitle={i18n.t('theme.label')}
         closeLabel={i18n.t('close')}
         itemRole="menuitemradio"
@@ -162,18 +160,17 @@
           }`}
         onSelect={index => selectTheme(themeOptions[index].value)}>
         {#snippet icon()}
-          <PaletteIcon size="sm" />
+          <PaletteIcon />
         {/snippet}
         {#snippet item(option, _state)}
           {@const OptionIcon = option.icon}
           {#if OptionIcon}
-            <OptionIcon size="sm" className="shrink-0" />
+            <OptionIcon className="shrink-0" />
           {/if}
           <span>{option.label}</span>
         {/snippet}
       </Menu>
       <Button
-        size="sm"
         ariaLabel={i18n.t('admin.backToEditor')}
         tooltip={i18n.t('admin.backToEditor')}
         onClick={() => goto(lastDocUrl())}>
@@ -182,7 +179,6 @@
         {/snippet}
       </Button>
       <Button
-        size="sm"
         ariaLabel={i18n.t('admin.signOut')}
         tooltip={i18n.t('admin.signOut')}
         onClick={() => void authState.handleLogout()}>
@@ -235,7 +231,7 @@
           tabs={adminTabs}
           state={{ propertiesState, cacheState }}
           pathname={page.url.pathname === '/admin' ? PROPERTIES_PATH : page.url.pathname}
-          class="pt-4"
+          className="pt-4"
           ariaLabel={i18n.t('admin.sections')} />
       </div>
       {@render children()}

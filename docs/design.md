@@ -54,6 +54,9 @@
 - Playback controls appear above the editor once synthesis has produced a
   result or cached synthesis is available: chips showing the current language,
   voice, and segment counter, plus a seek slider with elapsed and total time.
+  While the first synthesis is still running, the row already appears with a
+  live progress readout (`Synthesizing {done}/{total}`) instead of staying
+  hidden until the first segment lands.
   Opening or switching to a document with cached audio shows them immediately;
   editing the content hides them until the cache refreshes after a short pause.
 - Clearing all client-side synthesis cache while the editor is open hides the
@@ -74,12 +77,13 @@
   locale chip lists the locales available for the current language and the
   gender chip lists the genders for the current language and locale; each is
   hidden when only one option exists. The voice chip lists only voices in the
-  current locale. The language, locale, and gender chips require paused
-  playback; the voice chip also works during playback.
+  current locale. The language, locale, gender, and voice chips all work
+  during playback, retargeting to the playing segment.
 - Changing the voice model during playback stops at the current word,
   resynthesizes the current segment with the new voice, and resumes from the
   same word once synthesis is ready; the status line reports the switch while
-  synthesizing and Play is inert until the resume starts. A Stop during the
+  synthesizing (with a spinner) and then the tail re-synthesis progress, and
+  Play is inert until the resume starts. A Stop during the
   switch leaves playback stopped instead of resuming. When the stop lands at
   the spoken end of the segment, playback finishes instead of resuming.
 

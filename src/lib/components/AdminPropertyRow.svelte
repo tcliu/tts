@@ -115,7 +115,6 @@
     {/if}
     {#if property.source === 'file'}
       <Button
-        size="sm"
         ariaLabel={i18n.t('admin.revertToDefault')}
         tooltip={i18n.t('admin.revertToDefault')}
         tooltipAlign="right"

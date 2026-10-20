@@ -69,12 +69,11 @@
   ariaLabel={i18n.t('documents.moreActions')}
   align="right"
   autoPlace={true}
-  triggerClass="p-2 before:absolute before:-inset-1.5 before:content-['']"
   panelClass="w-44"
   itemDisabled={actionDisabled}
   {itemClass}>
   {#snippet icon()}
-    <KebabIcon size="sm" />
+    <KebabIcon />
   {/snippet}
   {#snippet item(action: PanelAction, state: MenuItemState)}
     <span

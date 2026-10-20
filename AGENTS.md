@@ -67,9 +67,12 @@ Project-specific development conventions for the TTS web app.
   `resolveIconPx(size)`. Every square glyph is authored directly in the one
   square viewBox (`0 0 20 20`) with its artwork already normalized to fill the
   box on the dominant axis and written on the 0.01 unit grid, so no per-icon
-  transform fit sits between the artwork and the grid; only the sort pair keeps
-  a tight non-square crop. Reuse an existing icon component instead of inlining
-  an SVG; `src/lib/icons/__tests__/icon-viewbox.test.ts` guards the convention.
+  transform fit sits between the artwork and the grid; the caret pair keeps its
+  non-square crop as the one triangle a quarter turn apart (up/down for the table
+  sort pair, left/right for navigation and disclosure), and the four chevrons
+  share one thin stroke weight. Reuse an existing icon component instead of
+  inlining an SVG; `src/lib/icons/__tests__/icon-viewbox.test.ts` guards the
+  convention.
 - Do not read or reuse any archived web implementation under `archive/`; it is
   out of scope for this project.
 - Apply code changes in a separate git branch and worktree under `.worktrees/`
@@ -204,7 +207,9 @@ Project-specific development conventions for the TTS web app.
   (`padY + (line - glyph) / 2`), so its box matches the text row instead of a
   hand-copied constant; text buttons keep the `px`/`py` distinction. Each shape
   carries one `before:` hit-area expansion (`-inset-2` icon-only, `-inset-1.5`
-  text), and the icon-only box floors at 44px under 28rem.
+  text), and the icon-only box floors at 44px under 28rem. `Menu` renders its
+  trigger with the shared icon-only `Button`, so menu triggers inherit that box
+  and hit area; never hand-pad them through `triggerClass`.
 - Dropdown/menu option panels show one shared hover/keyboard highlight; the
   committed value is `aria-selected`/`aria-checked` only. Panels hide only when
   their trigger is clipped or out of viewport after scroll, never on own-list

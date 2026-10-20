@@ -88,35 +88,32 @@
     <Button
       variant="outline"
       accent="cyan"
-      size="sm"
       disabled={!propertiesState.hasUnsavedChanges || propertiesState.pending}
       pending={propertiesState.pending}
       ariaLabel={i18n.t('admin.apply')}
       onClick={handleApply}>
       {#snippet icon()}
-        <SaveIcon size="sm" />
+        <SaveIcon />
       {/snippet}
       {i18n.t('admin.apply')}
     </Button>
     <Button
       variant="secondary"
-      size="sm"
       disabled={propertiesState.pending}
       ariaLabel={i18n.t('admin.reload')}
       onClick={() => void propertiesState.reload()}>
       {#snippet icon()}
-        <RefreshIcon size="sm" />
+        <RefreshIcon />
       {/snippet}
       {i18n.t('admin.reload')}
     </Button>
     <Button
       variant="secondary"
-      size="sm"
       disabled={propertiesState.pending || !propertiesState.hasUnsavedChanges}
       ariaLabel={i18n.t('admin.reset')}
       onClick={() => propertiesState.resetDraft()}>
       {#snippet icon()}
-        <ResetIcon size="sm" />
+        <ResetIcon />
       {/snippet}
       {i18n.t('admin.reset')}
     </Button>
@@ -137,7 +134,7 @@
             onclick={() => toggleTag(tag)} />
         {/each}
         {#if selectedTags.size > 0}
-          <Button size="sm" ariaLabel={i18n.t('admin.clearTagFilters')} onClick={() => (selectedTags = new Set())}>
+          <Button ariaLabel={i18n.t('admin.clearTagFilters')} onClick={() => (selectedTags = new Set())}>
             {#snippet icon()}
               <CloseIcon />
             {/snippet}

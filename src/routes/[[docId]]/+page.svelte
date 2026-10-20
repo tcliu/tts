@@ -25,6 +25,7 @@
   import CopyIcon from '$lib/icons/CopyIcon.svelte'
   import CheckIcon from '$lib/icons/CheckIcon.svelte'
   import UploadIcon from '$lib/icons/UploadIcon.svelte'
+  import Spinner from '$lib/components/Spinner.svelte'
 
   import { LOCALES, getI18nContext, type Locale } from '$lib/i18n.svelte'
   import { SPEED_OPTIONS } from '$lib/tts-reference'
@@ -45,6 +46,7 @@
     handleVoiceResetSelect as handleVoiceResetSelectImpl,
     speedChipOptions,
   } from '$lib/page/chips'
+  import { showSynthesisRow, synthesisProgressText } from '$lib/page/synthesis-progress'
   import { createPlaybackArrowHandler as handlePlaybackArrowKeyImpl } from '$lib/page/toolbar'
   import { panelActionDisabled as panelActionDisabledImpl, createPanelActionHandler } from '$lib/page/panel'
   import { createWarmCacheController } from '$lib/page/warm-cache'
@@ -203,6 +205,18 @@
             : playback.statusMessage,
   )
   const uploadNoticeIsError = $derived(editor.uploadNotice !== null && editor.uploadNotice !== 'uploaded')
+  const synthesisState = $derived({
+    isPlaying: playback.isPlaying,
+    voiceSwitching: playback.voiceSwitching,
+    synthesizedCount: playback.synthesizedCount,
+    totalSegments: playback.totalSegments,
+    epochStart: playback.synthesisEpoch?.start ?? null,
+    epochDone: playback.synthesisEpoch?.done ?? 0,
+  })
+  const showStatusRow = $derived(
+    showSynthesisRow(editor.uploadNotice !== null || playback.synthesizedCount > 0, synthesisState),
+  )
+  const progressText = $derived(synthesisProgressText(i18n, synthesisState))
   const playbackSlider = usePlaybackSlider({
     getTotalDuration: () => playback.totalDuration,
     getTotalElapsed: () => playback.totalElapsed,
@@ -479,11 +493,11 @@
 
 {#snippet copyIcon()}
   {#if editor.copyFeedback === 'copied'}
-    <CheckIcon size="sm" className="text-emerald-400" />
+    <CheckIcon className="text-emerald-400" />
   {:else if editor.copyFeedback === 'failed'}
-    <CopyIcon size="sm" className="text-rose-400" />
+    <CopyIcon className="text-rose-400" />
   {:else}
-    <CopyIcon size="sm" />
+    <CopyIcon />
   {/if}
 {/snippet}
 
@@ -492,14 +506,13 @@
     <Button
       bind:buttonEl={drawerButtonRef}
       variant="secondary"
-      size="sm"
       className="-ml-1"
       ariaLabel={i18n.t('documents.label')}
       ariaExpanded={drawerVisible}
       tooltip={i18n.t('documents.label')}
       onClick={toggleDrawer}>
       {#snippet icon()}
-        <MenuIcon size="sm" />
+        <MenuIcon />
       {/snippet}
     </Button>
     <h1 class="text-base font-semibold tracking-tight whitespace-nowrap text-slate-200 sm:text-lg">
@@ -511,10 +524,9 @@
       items={LOCALES}
       itemKey={option => option.code}
       ariaLabel={i18n.t('app.language')}
-      triggerTooltip={i18n.t('app.language')}
+      triggerTooltip={{ text: i18n.t('app.language') }}
       align="right"
       autoPlace={true}
-      triggerClass="p-1.5 relative before:absolute before:-inset-2 before:content-['']"
       phoneSheetTitle={i18n.t('app.language')}
       closeLabel={i18n.t('close')}
       itemRole="menuitemradio"
@@ -531,7 +543,7 @@
         }`}
       onSelect={index => selectLanguage(LOCALES[index].code)}>
       {#snippet icon()}
-        <GlobeIcon size="sm" />
+        <GlobeIcon />
       {/snippet}
       {#snippet item(option)}
         <span>{option.label}</span>
@@ -541,10 +553,9 @@
       items={themeOptions}
       itemKey={option => option.value}
       ariaLabel={i18n.t('theme.label')}
-      triggerTooltip={i18n.t('theme.label')}
+      triggerTooltip={{ text: i18n.t('theme.label') }}
       align="right"
       autoPlace={true}
-      triggerClass="p-1.5 relative before:absolute before:-inset-2 before:content-['']"
       phoneSheetTitle={i18n.t('theme.label')}
       closeLabel={i18n.t('close')}
       itemRole="menuitemradio"
@@ -561,34 +572,32 @@
         }`}
       onSelect={index => selectTheme(themeOptions[index].value)}>
       {#snippet icon()}
-        <PaletteIcon size="sm" />
+        <PaletteIcon />
       {/snippet}
       {#snippet item(option, _state)}
         {@const OptionIcon = option.icon}
         {#if OptionIcon}
-          <OptionIcon size="sm" className="shrink-0" />
+          <OptionIcon className="shrink-0" />
         {/if}
         <span>{option.label}</span>
       {/snippet}
     </Menu>
     <Button
       variant="secondary"
-      size="sm"
       ariaLabel={i18n.t('app.settings')}
       tooltip={i18n.t('app.settings')}
       onClick={() => (settingsOpen = true)}>
       {#snippet icon()}
-        <SettingsIcon size="sm" />
+        <SettingsIcon />
       {/snippet}
     </Button>
     <Button
       variant="secondary"
-      size="sm"
       ariaLabel={adminPresence.isAdmin ? i18n.t('admin.title') : data?.user ? data.user.username : i18n.t('auth.login')}
       tooltip={adminPresence.isAdmin ? i18n.t('admin.title') : data?.user ? data.user.username : i18n.t('auth.login')}
       onClick={handleProfileClick}>
       {#snippet icon()}
-        <ProfileIcon size="sm" />
+        <ProfileIcon />
       {/snippet}
     </Button>
   </div>
@@ -599,12 +608,15 @@
        unchanged; the shell owns the splitter, backdrop, and dismissal. -->
 <AppShell
   mode={isDocked ? 'docked' : 'floating'}
-  open={drawerVisible}
   className="flex h-dvh flex-col overflow-hidden bg-slate-950 text-slate-100"
-  headerClassName="flex-wrap"
-  bind:paneSize={drawerWidth}
-  leftPaneLabel={i18n.t('documents.label')}
-  onOpenChange={handleDrawerOpenChange}
+  classNames={{ header: 'flex-wrap' }}
+  left={{
+    open: drawerVisible,
+    size: drawerWidth,
+    paneLabel: i18n.t('documents.label'),
+    onOpenChange: handleDrawerOpenChange,
+    onSizeChange: v => (drawerWidth = v),
+  }}
   header={appHeader}>
   {#snippet leftPane()}
     <DocumentsDrawer
@@ -627,16 +639,15 @@
         <Button
           variant="outline"
           accent="cyan"
-          size="sm"
           ariaPressed={playback.isPlaying}
           disabled={playback.voiceSwitching || (playback.isPlaying ? false : !settings.canPlay)}
           ariaLabel={playback.isPlaying ? i18n.t('stop') : i18n.t('playback.label')}
           onClick={playback.isPlaying ? playback.stopPlayback : playback.startPlayback}>
           {#snippet icon()}
             {#if playback.isPlaying}
-              <StopIcon size="sm" />
+              <StopIcon />
             {:else}
-              <SpeakerIcon size="sm" />
+              <SpeakerIcon />
             {/if}
           {/snippet}
           {playback.isPlaying ? i18n.t('stop') : i18n.t('playback.label')}
@@ -646,12 +657,11 @@
       <span class={REVEAL_CLASS.reset}>
         <Button
           variant="secondary"
-          size="sm"
           disabled={editor.currentDocId ? !editor.isDirty : !settings.canPlay}
           ariaLabel={i18n.t('documents.reset')}
           onClick={editor.requestResetEditor}>
           {#snippet icon()}
-            <RefreshIcon size="sm" />
+            <RefreshIcon />
           {/snippet}
           {i18n.t('documents.reset')}
         </Button>
@@ -660,12 +670,11 @@
       <span class={REVEAL_CLASS.save}>
         <Button
           variant="secondary"
-          size="sm"
           disabled={editor.saveDisabled}
           ariaLabel={i18n.t('documents.save')}
           onClick={editor.saveDocument}>
           {#snippet icon()}
-            <SaveIcon size="sm" />
+            <SaveIcon />
           {/snippet}
           {i18n.t('documents.save')}
         </Button>
@@ -674,7 +683,6 @@
       <span class={REVEAL_CLASS.copy}>
         <Button
           variant="secondary"
-          size="sm"
           disabled={!settings.canPlay}
           ariaLabel={i18n.t('documents.copy')}
           onClick={() => void editor.copyEditorContent()}
@@ -687,7 +695,6 @@
         <span class={REVEAL_CLASS.delete}>
           <Button
             variant="secondary"
-            size="sm"
             ariaLabel={i18n.t('documents.delete')}
             onClick={() => {
               if (editor.currentDocId) {
@@ -695,7 +702,7 @@
               }
             }}>
             {#snippet icon()}
-              <DeleteIcon size="sm" />
+              <DeleteIcon />
             {/snippet}
             {i18n.t('documents.delete')}
           </Button>
@@ -705,13 +712,12 @@
       <span class={toolbarMode === 'doc' ? REVEAL_CLASS.info.doc : REVEAL_CLASS.info.fresh}>
         <Button
           variant="secondary"
-          size="sm"
           ariaPressed={showMetadata}
           disabled={!settings.canPlay}
           ariaLabel={i18n.t('info.label')}
           onClick={() => (showMetadata = !showMetadata)}>
           {#snippet icon()}
-            <InfoIcon size="sm" />
+            <InfoIcon />
           {/snippet}
           {i18n.t('info.label')}
         </Button>
@@ -721,11 +727,10 @@
         <span class={REVEAL_CLASS.clone}>
           <Button
             variant="secondary"
-            size="sm"
             ariaLabel={i18n.t('documents.clone')}
             onClick={editor.requestCloneDocument}>
             {#snippet icon()}
-              <DocumentIcon size="sm" />
+              <DocumentIcon />
             {/snippet}
             {i18n.t('documents.clone')}
           </Button>
@@ -738,9 +743,9 @@
         ondragover={handleUploadDragOver}
         ondragleave={handleUploadDragLeave}
         ondrop={handleUploadDrop}>
-        <Button variant="secondary" size="sm" ariaLabel={i18n.t('upload.label')} onClick={editor.requestUpload}>
+        <Button variant="secondary" ariaLabel={i18n.t('upload.label')} onClick={editor.requestUpload}>
           {#snippet icon()}
-            <UploadIcon size="sm" />
+            <UploadIcon />
           {/snippet}
           {i18n.t('upload.label')}
         </Button>
@@ -761,7 +766,7 @@
     </section>
 
     <div class="flex min-h-0 flex-1 flex-col gap-2">
-      {#if editor.uploadNotice || playback.synthesizedCount > 0}
+      {#if showStatusRow}
         <div class="flex flex-none flex-col gap-3">
           <div class="flex items-center gap-2 text-sm text-slate-400">
             {#if editor.uploadNotice}
@@ -831,17 +836,31 @@
                 {/if}
                 <Button
                   variant="ghost"
-                  size="sm"
                   ariaLabel={i18n.t('voices.resetSegmentVoice')}
                   tooltip={i18n.t('voices.resetSegmentVoice')}
                   disabled={playback.voiceSwitching || playback.positionVoiceIsDefault}
                   onClick={() => void handleVoiceResetSelectImpl(playback)}
                   className="text-slate-400 hover:text-slate-200">
                   {#snippet icon()}
-                    <RefreshIcon size="sm" />
+                    <RefreshIcon />
                   {/snippet}
                 </Button>
+                {#if progressText}
+                  <span aria-live="polite" class="inline-flex items-center gap-1.5 text-amber-200">
+                    {#if playback.voiceSwitching}
+                      <Spinner size={12} />
+                    {/if}
+                    {progressText}
+                  </span>
+                {/if}
               </div>
+            {:else if progressText}
+              <span aria-live="polite" class="inline-flex items-center gap-1.5 text-amber-200">
+                {#if playback.voiceSwitching}
+                  <Spinner size={12} />
+                {/if}
+                {progressText}
+              </span>
             {/if}
           </div>
           {#if playback.segments[playback.positionSegmentIndex]}
