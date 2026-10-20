@@ -49,9 +49,6 @@ export const zhTW = {
   },
   editor: {
     label: '編輯器',
-    edit: '編輯',
-    editText: '編輯文字',
-    doubleClickToEdit: '按兩下以編輯',
     toast: {
       copied: '已複製到剪貼簿',
       copyFailed: '複製失敗',
@@ -211,7 +208,7 @@ export const zhTW = {
   pagination: {
     previous: '上一頁',
     next: '下一頁',
-    pageSize: '每頁列數',
+    pageSize: '每頁筆數',
     page: '頁',
     current: '目前頁',
     label: '分頁',
@@ -243,10 +240,6 @@ export const zhTW = {
     resizeValue: '寬 {width} × 高 {height} 像素',
   },
   appShell: {
-    showPane: '顯示面板',
-    hidePane: '隱藏面板',
-    showRightPane: '顯示右側面板',
-    hideRightPane: '隱藏右側面板',
     closePane: '關閉面板',
     leftPane: '左側面板',
     rightPane: '右側面板',
@@ -257,11 +250,24 @@ export const zhTW = {
     remove: '移除 {name}',
   },
   range: {
-    selectDates: '選擇日期',
-    calendar: '選擇日期範圍',
+    from: '開始',
+    to: '結束',
+  },
+  date: {
+    select: '選擇日期',
+    selectTime: '選擇日期與時間',
+    calendar: '選擇日期',
     prevMonth: '上個月',
     nextMonth: '下個月',
     clear: '清除日期',
+  },
+  time: {
+    hour: '小時',
+    minute: '分鐘',
+    second: '秒',
+  },
+  chart: {
+    label: '圖表',
   },
   theme: {
     label: '主題',

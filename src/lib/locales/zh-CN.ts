@@ -49,9 +49,6 @@ export const zhCN = {
   },
   editor: {
     label: '编辑器',
-    edit: '编辑',
-    editText: '编辑文字',
-    doubleClickToEdit: '双击以编辑',
     toast: {
       copied: '已复制到剪贴板',
       copyFailed: '复制失败',
@@ -211,7 +208,7 @@ export const zhCN = {
   pagination: {
     previous: '上一页',
     next: '下一页',
-    pageSize: '每页行数',
+    pageSize: '每页条数',
     page: '页',
     current: '当前页',
     label: '分页',
@@ -243,10 +240,6 @@ export const zhCN = {
     resizeValue: '宽 {width} × 高 {height} 像素',
   },
   appShell: {
-    showPane: '显示面板',
-    hidePane: '隐藏面板',
-    showRightPane: '显示右侧面板',
-    hideRightPane: '隐藏右侧面板',
     closePane: '关闭面板',
     leftPane: '左侧面板',
     rightPane: '右侧面板',
@@ -257,11 +250,24 @@ export const zhCN = {
     remove: '移除 {name}',
   },
   range: {
-    selectDates: '选择日期',
-    calendar: '选择日期范围',
+    from: '开始',
+    to: '结束',
+  },
+  date: {
+    select: '选择日期',
+    selectTime: '选择日期和时间',
+    calendar: '选择日期',
     prevMonth: '上个月',
     nextMonth: '下个月',
     clear: '清除日期',
+  },
+  time: {
+    hour: '小时',
+    minute: '分钟',
+    second: '秒',
+  },
+  chart: {
+    label: '图表',
   },
   theme: {
     label: '主题',

@@ -49,9 +49,6 @@ export const en = {
   },
   editor: {
     label: 'Editor',
-    edit: 'Edit',
-    editText: 'Edit text',
-    doubleClickToEdit: 'Double-click to edit',
     toast: {
       copied: 'Copied to clipboard',
       copyFailed: 'Failed to copy',
@@ -243,10 +240,6 @@ export const en = {
     resizeValue: '{width} by {height} pixels',
   },
   appShell: {
-    showPane: 'Show pane',
-    hidePane: 'Hide pane',
-    showRightPane: 'Show right pane',
-    hideRightPane: 'Hide right pane',
     closePane: 'Close pane',
     leftPane: 'Left pane',
     rightPane: 'Right pane',
@@ -257,11 +250,24 @@ export const en = {
     remove: 'Remove {name}',
   },
   range: {
-    selectDates: 'Select dates',
-    calendar: 'Choose a date range',
+    from: 'From',
+    to: 'To',
+  },
+  date: {
+    select: 'Select date',
+    selectTime: 'Select date and time',
+    calendar: 'Choose a date',
     prevMonth: 'Previous month',
     nextMonth: 'Next month',
-    clear: 'Clear dates',
+    clear: 'Clear date',
+  },
+  time: {
+    hour: 'Hour',
+    minute: 'Minute',
+    second: 'Second',
+  },
+  chart: {
+    label: 'Chart',
   },
   theme: {
     label: 'Theme',
