@@ -1,5 +1,10 @@
 <script module>
-  let openDialogCount = 0
+  // Ids of the dialogs currently mounted. The topmost dialog is the most
+  // recently mounted one still mounted; a live id set (rather than a mount-time
+  // counter) stays correct when a base dialog unmounts while a stacked confirm
+  // is still open, so the confirm keeps handling Escape and the focus trap
+  // instead of wedging behind a stale index.
+  const liveDialogIds = new Set<number>()
   // Monotonic id sequence: title ids must never be reused across mounts, or a
   // lingering title element from a previous dialog can hijack the new dialog's
   // accessible name (the first matching id wins).
@@ -82,7 +87,7 @@
   // Derived (not a plain const) so locale switches re-resolve the label.
   const resolvedCloseLabel = $derived(closeLabel ?? i18n.t('common.closeDialog'))
 
-  let dialogIndex = 0
+  let dialogId = 0
   let dialogRef = $state<HTMLElement | null>(null)
   let titleId = $state('')
   let previouslyFocused: Element | null = null
@@ -103,22 +108,22 @@
     wide: 'w-[min(96vw,96rem)] max-w-[96rem]',
   }
 
-  // Tailwind has no named `max-h` container scale, so the height steps are
-  // literal container-equivalent values. The panel's own `max-h-[90vh]` caps
-  // them, so a tall step still fits a short viewport.
+  // Tailwind has no named `max-h` container scale, so the height steps mirror
+  // the width steps in rem through the dynamic spacing scale. The panel's own
+  // `max-h-[90vh]` caps them, so a tall step still fits a short viewport.
   const heightVariantClasses: Record<DialogHeightVariant, string> = {
     auto: '',
-    xs: 'h-[20rem]',
-    sm: 'h-[24rem]',
-    md: 'h-[28rem]',
-    lg: 'h-[32rem]',
-    xl: 'h-[36rem]',
-    '2xl': 'h-[42rem]',
-    '3xl': 'h-[48rem]',
-    '4xl': 'h-[56rem]',
-    '5xl': 'h-[64rem]',
-    '6xl': 'h-[72rem]',
-    '7xl': 'h-[80rem]',
+    xs: 'h-80',
+    sm: 'h-96',
+    md: 'h-112',
+    lg: 'h-128',
+    xl: 'h-144',
+    '2xl': 'h-168',
+    '3xl': 'h-192',
+    '4xl': 'h-224',
+    '5xl': 'h-256',
+    '6xl': 'h-288',
+    '7xl': 'h-320',
   }
 
   // `size` is the shared shorthand: an explicit variant wins, then `size`,
@@ -136,9 +141,9 @@
   })
 
   onMount(() => {
-    openDialogCount += 1
-    dialogIndex = openDialogCount
-    titleId = `dialog-title-${++dialogIdSeq}`
+    dialogId = ++dialogIdSeq
+    liveDialogIds.add(dialogId)
+    titleId = `dialog-title-${dialogId}`
     previouslyFocused = document.activeElement
     void tick().then(() => {
       const firstInput = dialogRef?.querySelector<HTMLElement>(
@@ -149,14 +154,19 @@
   })
 
   onDestroy(() => {
-    openDialogCount -= 1
+    liveDialogIds.delete(dialogId)
     if (browser && previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) {
       previouslyFocused.focus()
     }
   })
 
   function isTopmostDialog() {
-    return dialogIndex === openDialogCount
+    if (liveDialogIds.size === 0) return true
+    let highest = 0
+    for (const id of liveDialogIds) {
+      if (id > highest) highest = id
+    }
+    return dialogId === highest
   }
 
   function handleCancelRequest() {
@@ -167,7 +177,7 @@
   function trapFocus(event: KeyboardEvent) {
     if (!dialogRef) return
     const focusable = dialogRef.querySelectorAll<HTMLElement>(
-      'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])',
+      'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
     )
     if (focusable.length === 0) return
     const first = focusable[0]
@@ -234,6 +244,7 @@
     type="button"
     data-testid="dialog-overlay"
     aria-label={resolvedCloseLabel}
+    aria-disabled={dismissDisabled || undefined}
     tabindex="-1"
     class="absolute inset-0 bg-slate-950/80 outline-none"
     onclick={handleCancelRequest}></button>
@@ -249,8 +260,11 @@
       <button
         type="button"
         aria-label={resolvedCloseLabel}
+        aria-disabled={dismissDisabled || undefined}
         onclick={handleCancelRequest}
-        class="absolute top-4 right-4 flex items-center justify-center p-1.5 text-slate-500 transition outline-none before:absolute before:-inset-1.5 before:content-[''] hover:text-slate-200 focus:text-slate-200 motion-reduce:transition-none">
+        class={`absolute top-4 right-4 flex items-center justify-center p-1.5 text-slate-500 transition outline-none before:absolute before:-inset-1.5 before:content-[''] focus:text-slate-200 motion-reduce:transition-none ${dismissDisabled
+          ? 'cursor-not-allowed opacity-40'
+          : 'hover:text-slate-200'}`}>
         <CloseIcon />
       </button>
       {#if header || title}

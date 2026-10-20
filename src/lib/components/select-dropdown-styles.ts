@@ -9,8 +9,8 @@
 export const SELECT_RATIOS = {
   font: 0.8125,
   line: 1.1875,
-  padX: 0.675,
-  padY: 0.39375,
+  padX: 0.75,
+  padY: 0.5,
   minW: 7,
   gap: 0.375,
   icon: 1,
@@ -55,5 +55,5 @@ export const DEFAULT_PANEL_CLASS =
 export const TRIGGER_BASE =
   'inline-flex cursor-pointer items-center justify-between gap-2 rounded-md border border-slate-700 bg-slate-950 text-left text-slate-100 outline-none transition motion-reduce:transition-none hover:border-cyan-500'
 export const OPTION_BASE =
-  'flex w-full cursor-pointer items-center justify-between gap-2 rounded-md text-left outline-none transition-none max-[27.999rem]:min-h-11'
+  'flex w-full cursor-pointer items-center justify-between gap-2 rounded-md text-left outline-none transition-none max-phone:min-h-11'
 export const EMPTY_BASE = 'text-slate-400'
