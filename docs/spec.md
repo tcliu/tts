@@ -87,7 +87,10 @@ speeds, text segmentation, and sequential segment playback behavior.
   a delayed server response cannot reinsert server-only rows. The server
   enforces the per-user document quota (`document_max_per_user`, admin-tunable)
   on writes: updates to existing ids remain
-  allowed at the limit, while new ids return `document_quota_exceeded`. SQLite
+  allowed at the limit, while new ids return `document_quota_exceeded`. The count
+  and the write run in one transaction serialized per user — a `for update` row
+  lock on Postgres, the single serialized SQLite connection locally, and D1's
+  single-statement form — so concurrent saves cannot exceed the quota. SQLite
   enables foreign-key enforcement so local cascades match Neon.
 - `use-document-editor` tracks the open document id and a baseline snapshot of
   the editor content; `isDirty` is the comparison between the baseline and the
@@ -257,6 +260,9 @@ speeds, text segmentation, and sequential segment playback behavior.
   characters. New users are created via `POST /api/auth/register`.
   Login and registration attempts share a database-backed per-IP bucket (5 per
   15 min; `rate_limited` at 429). Successful login does not clear the bucket.
+  The bucket key is always a non-empty address: an unresolved client falls back
+  to `unknown` (the adapters return a missing proxy header as `null`), so the
+  lookup cannot silently miss and disable the limit.
   Sign-in failures stay generic (`invalid_credentials`, surfaced as "Invalid
   username or password") and never disclose whether the identifier exists;
   registration failures likewise use generic stable codes. Short passwords

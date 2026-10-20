@@ -110,6 +110,10 @@ Project-specific development conventions for the TTS web app.
 - Persist shared authentication throttles in the configured database, not
   process-local memory, so limits hold across serverless instances. Do not
   clear a shared IP failure bucket after an unrelated successful login.
+- Resolve the client IP through `getRequestIp`, which always returns a non-empty
+  string (`unknown` when the runtime cannot resolve one); never key a throttle or
+  quota on a value that can be `null`/`''`, or the lookup silently misses and the
+  limit fails open.
 - Enforce authentication invariants in the domain model as well as HTTP routes:
   reject reserved identities and short passwords at `createUser`, and expose
   stable generic registration error codes so account existence cannot be
@@ -288,4 +292,9 @@ npm test
 - Run browser e2e with `npm run e2e` (Playwright smoke over the resolved dev port; reports land in `.tmp/e2e/`).
 - e2e specs live one-per-flow under `e2e/`, with cross-flow helpers in
   `e2e/helpers.ts` rather than one growing `smoke.spec.ts`; keep test titles
-  stable so `--grep` filters keep working.
+  stable so `--grep` filters keep working. The suite warms the dev server through
+  `e2e/global-setup.ts` (it waits for the editor), because Vite's first dependency
+  optimization reloads the page and would otherwise fail the first spec.
+- Route handler tests live beside the handler (`src/routes/**/*.test.ts`) and run
+  in the `routes` vitest project under node; the route modules are part of the
+  coverage surface, not an e2e-only exception.

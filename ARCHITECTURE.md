@@ -99,7 +99,9 @@ The development backend is SQLite and applies `sql/schema.sql` on boot. Producti
 is Neon selected through `DATABASE_URL`, or D1 when a D1 binding is present and no
 `DATABASE_URL` is configured; `src/lib/server/db/` owns backend resolution (one file
 per provider), the SQLite and D1 statements share one dependency-free translator
-(`src/lib/sql-rewrite.mjs`), and `hooks.server.ts` feeds it the platform bindings. The deploy flow
+(`src/lib/sql-rewrite.mjs`), and `hooks.server.ts` feeds it the platform bindings. The `Db`
+contract also carries the backend `kind`, so a caller that needs engine-specific
+SQL (the document quota's per-user lock) states it once instead of inferring it. The deploy flow
 resolves the same backend from configuration (`scripts/_deploy/backend.mjs`), never
 from the target. Production schema changes are applied explicitly with
 `npm run schema:apply` (Neon) or by the Cloudflare deploy flow (D1), never during
