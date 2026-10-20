@@ -4,21 +4,23 @@ build/
 archive/
 log/
 node_modules/
+.history/
 .worktrees/
 coverage/
 .svelte-kit/
+test-results/
 .tmp/
 .data/
+data/
 .opencode/
 .commandcode/
+.playwright-cli/
 .vercel/
 .env
 .env.*
 !.env.example
 !.env.*.example
 .sqlite
-.vercel
-.env*
 
 # Generated Cloudflare Pages config (npm run env:sync:cloudflare); never commit.
 wrangler.toml
