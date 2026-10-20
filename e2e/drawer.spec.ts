@@ -17,4 +17,18 @@ test('drawer: docked at desktop width, overlay on a narrow viewport', async ({ p
   await expect(newDocument).toBeHidden()
   await page.getByRole('button', { name: 'Documents' }).click()
   await expect(newDocument).toBeVisible()
+
+  // The floating pane paints above its backdrop: the drawer's own control is
+  // the topmost element at its centre once the slide settles, so a click there
+  // reaches the drawer instead of dismissing it through the backdrop.
+  await expect
+    .poll(async () => {
+      const box = await newDocument.boundingBox()
+      if (!box) return false
+      return newDocument.evaluate(
+        (el, point) => Boolean(el.contains(document.elementFromPoint(point.x, point.y))),
+        { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+      )
+    })
+    .toBe(true)
 })
