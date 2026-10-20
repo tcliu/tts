@@ -105,7 +105,7 @@ describe('positionPanel', () => {
     expect(node.style.maxWidth).toBe('')
   })
 
-  it('hides and restores the panel to its original place on destroy', async () => {
+  it('hides and removes the panel on destroy', async () => {
     const trigger = makeTrigger(rect(100, 50, 80, 30))
     const host = document.createElement('div')
     const next = document.createElement('span')
@@ -121,10 +121,10 @@ describe('positionPanel', () => {
     handle.destroy()
 
     expect(node.style.visibility).toBe('hidden')
-    expect(node.parentNode).toBe(host)
-    // Restored before the following sibling it was moved out of.
-    expect(host.children[0]).toBe(node)
-    expect(host.children[1]).toBe(next)
+    // The panel was portalled to the body, so the destroy removes it outright:
+    // re-inserting it would resurrect it as a hidden orphan.
+    expect(node.parentNode).toBe(null)
+    expect(host.children[0]).toBe(next)
   })
 
   it('leaves the panel hidden and unpositioned without a trigger', async () => {

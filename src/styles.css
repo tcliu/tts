@@ -1,11 +1,6 @@
 @import 'tailwindcss';
 
 @theme {
-  --text-xs: 0.6875rem; /* 11px */
-  --text-sm: 0.8125rem; /* 13px */
-  --text-md: 0.9375rem; /* 15px */
-  --text-lg: 1.125rem; /* 18px */
-
   /* Transient hint layer: above portalled z-40 dialogs (which paint after the
      layout host in body order) and below the z-50 dev tag. The `--z-index-*`
      namespace is what Tailwind v4 turns into the `z-tooltip` utility; a
@@ -27,13 +22,9 @@
      overridden per theme: dark ink stays readable on accent-500 backgrounds
      in both themes. */
   --color-onaccent: rgb(2 6 23);
-
-  /* Inline form-row grid: a fixed label column beside a flexible control.
-     Lives here so the template is a named utility, not an arbitrary value. */
-  --grid-template-columns-form-inline: 6rem minmax(0, 1fr);
 }
 
-@source inline("text-xs text-sm text-md text-lg");
+@source inline("text-xs text-sm text-md text-lg text-xl");
 
 :root {
   color-scheme: dark;
