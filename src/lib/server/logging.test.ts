@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RequestEvent } from '@sveltejs/kit'
 import { logAccess, logEvent } from './logging'
 
-function fakeEvent(overrides: { request: Request; getClientAddress: () => string }): RequestEvent {
+function fakeEvent(overrides: { request: Request; getClientAddress: () => string | null }): RequestEvent {
   return overrides as unknown as RequestEvent
 }
 
@@ -89,5 +89,32 @@ describe('logAccess', () => {
     expect(logged).toHaveLength(2)
     expect(logged[0]).toMatch(/ERROR ip=unknown action=client_ip_resolve_error error="unavailable" source="none"$/)
     expect(logged[1]).toMatch(/INFO ip=unknown action=tts_synthesize_start$/)
+  })
+
+  // The adapters type `getClientAddress` as `string` but return the raw proxy
+  // header, which is null when it is absent. A null/empty result must never leak
+  // to callers: an IP-keyed throttle lookup on it would never match.
+  it.each([
+    ['null', () => null],
+    ['an empty string', () => ''],
+    ['whitespace', () => '   '],
+  ])('treats %s as an unresolved client address', (_label, getClientAddress) => {
+    const event = fakeEvent({
+      request: new Request('https://example.test/api/tts/synthesize'),
+      getClientAddress,
+    })
+    logAccess({ event, action: 'tts_synthesize_start' })
+    expect(logged).toHaveLength(2)
+    expect(logged[0]).toMatch(/action=client_ip_resolve_error source="none"$/)
+    expect(logged[1]).toMatch(/INFO ip=unknown action=tts_synthesize_start$/)
+  })
+
+  it('trims a resolved address and does not log a resolution fallback', () => {
+    const event = fakeEvent({
+      request: new Request('https://example.test/api/tts/synthesize'),
+      getClientAddress: () => ' 203.0.113.9 ',
+    })
+    logAccess({ event, action: 'tts_synthesize_start' })
+    expect(logged).toEqual([expect.stringMatching(/INFO ip=203\.0\.113\.9 action=tts_synthesize_start$/)])
   })
 })

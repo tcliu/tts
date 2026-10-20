@@ -43,22 +43,29 @@ export function clientIp(getClientAddress: () => string): string {
   }
 }
 
-export function getRequestIp(event: { request: Request; getClientAddress: () => string }): string {
+// Callers key security and quota decisions on this value, so it must always be a
+// non-empty string. The adapters' `getClientAddress` returns the raw proxy header
+// — typed `string` by the framework but `null` when that header is absent — and an
+// IP-keyed lookup on `null`/`''` either misses (failing a throttle open) or
+// collapses every unresolved client into one shared bucket.
+export function getRequestIp(event: { request: Request; getClientAddress: () => string | null }): string {
+  let resolveError: unknown = null
   try {
-    return event.getClientAddress()
+    const address = event.getClientAddress()
+    if (typeof address === 'string' && address.trim()) {
+      return address.trim()
+    }
   } catch (error) {
-    const trustedProxy = process.env.VERCEL === '1' || process.env.TRUSTED_PROXY === '1'
-    const forwardedFor = trustedProxy ? (event.request.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? '') : ''
-    logEvent({
-      ip: forwardedFor || 'unknown',
-      action: 'client_ip_resolve_error',
-      details: {
-        error: error instanceof Error ? error.message : 'Unknown error',
-        source: forwardedFor ? 'x-forwarded-for' : 'none',
-      },
-    })
-    return forwardedFor
+    resolveError = error
   }
+  // Only a trusted proxy's forwarding header is authoritative; anything else is
+  // the documented `unknown` fallback.
+  const trustedProxy = process.env.VERCEL === '1' || process.env.TRUSTED_PROXY === '1'
+  const forwardedFor = trustedProxy ? (event.request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? '') : ''
+  const details: Record<string, unknown> = resolveError === null ? {} : { error: errorMessage(resolveError) }
+  details.source = forwardedFor ? 'x-forwarded-for' : 'none'
+  logEvent({ ip: forwardedFor || 'unknown', action: 'client_ip_resolve_error', details })
+  return forwardedFor || 'unknown'
 }
 
 /** Message from an unknown thrown value, for the `error` detail. */
