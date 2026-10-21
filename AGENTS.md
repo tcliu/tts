@@ -215,6 +215,10 @@ Project-specific development conventions for the TTS web app.
   text), and the icon-only box floors at 44px under 28rem. `Menu` renders its
   trigger with the shared icon-only `Button`, so menu triggers inherit that box
   and hit area; never hand-pad them through `triggerClass`.
+- Icons and buttons take the shared default size: a call site never restates
+  the size step, and an icon inside a `Button`'s `icon` snippet carries no
+  `size` because the button's box sizes the glyph. Per
+  `~/.agents/references/ui-patterns.md` (Shared components).
 - Dropdown/menu option panels show one shared hover/keyboard highlight; the
   committed value is `aria-selected`/`aria-checked` only. Panels hide only when
   their trigger is clipped or out of viewport after scroll, never on own-list
