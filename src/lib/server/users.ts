@@ -34,7 +34,7 @@ function toUser(row: UserRow): User {
     id: Number(row.id),
     username: row.username,
     email: row.email,
-    status: row.status === 'inactive' ? 'inactive' : 'active',
+    status: row.status === 'active' ? 'active' : 'inactive',
   }
 }
 
@@ -110,7 +110,7 @@ export async function findUserByCredentials(identifier: string, password: string
     [value, value],
   )
   const row = result.rows[0]
-  if (!row || row.status === 'inactive' || !(await verifyPassword(password, row.password_hash))) {
+  if (!row || row.status !== 'active' || !(await verifyPassword(password, row.password_hash))) {
     return null
   }
   return toUser(row)
