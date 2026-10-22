@@ -16,7 +16,8 @@
     "heartbeat": "node scripts/heartbeat.mjs",
     "env:sync:vercel": "node ./scripts/sync-vercel-env.mjs",
     "env:sync:cloudflare": "node ./scripts/sync-cloudflare-env.mjs",
-    "schema:apply": "node ./scripts/apply-schema.mjs"
+    "schema:apply": "node ./scripts/apply-schema.mjs",
+    "schema:recreate": "PROFILE=prod node ./scripts/recreate-schema.mjs"
   },
   "dependencies": {
     "@babel/runtime": "^8.0.5",
