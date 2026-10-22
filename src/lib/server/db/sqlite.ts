@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Database } from 'better-sqlite3'
-import { isRowsReturningSql, toSqliteQuery, toSqliteSql } from '../../sql-rewrite.mjs'
+import { isRowsReturningSql, toSqliteQuery, toSqliteSql } from '../sql-rewrite.mjs'
 import type { Db, DbQuery, DbResult } from './types'
 
 export const DEFAULT_SQLITE_PATH = '.data/dev.sqlite'

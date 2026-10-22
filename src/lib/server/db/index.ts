@@ -1,5 +1,5 @@
 import { isProdRuntime } from '../profile'
-import { D1_BINDING_NAME } from '../../d1-binding.mjs'
+import { D1_BINDING_NAME } from '../d1-binding.mjs'
 import { createD1Db, isD1Database, type D1DatabaseLike } from './d1'
 import { createNeonDb } from './neon'
 import { createSqliteDb } from './sqlite'

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { D1_BINDING_NAME } from '../../d1-binding.mjs'
+import { D1_BINDING_NAME } from '../d1-binding.mjs'
 import type { D1DatabaseLike } from './d1'
 import { setPlatformEnv, resolveDbConfig } from './index'
 

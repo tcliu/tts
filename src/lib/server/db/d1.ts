@@ -1,4 +1,4 @@
-import { isRowsReturningSql, toSqliteQuery } from '../../sql-rewrite.mjs'
+import { isRowsReturningSql, toSqliteQuery } from '../sql-rewrite.mjs'
 import type { Db, DbQuery, DbResult } from './types'
 
 // Cloudflare D1 provider (optional production backend; selected when a D1
