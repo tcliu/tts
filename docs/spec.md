@@ -230,7 +230,10 @@ speeds, text segmentation, and sequential segment playback behavior.
   `tts_cache_max_entries` → `TTS_CACHE_MAX_ENTRIES` → `500`,
   `tts_cache_max_bytes` → `TTS_CACHE_MAX_BYTES` → `209715200`,
   `edge_tts_timeout_ms` → `EDGE_TTS_TIMEOUT_MS` → `30000`,
-  `auth_password_min_length` → `AUTH_PASSWORD_MIN_LENGTH` → `8`.
+  `auth_password_min_length` → `AUTH_PASSWORD_MIN_LENGTH` → `8`,
+  `auth_login_max_attempts` → `AUTH_LOGIN_MAX_ATTEMPTS` → `5`,
+  `auth_login_window_ms` → `AUTH_LOGIN_WINDOW_MS` → `900000`,
+  `document_max_per_user` → `DOCUMENT_MAX_PER_USER` → `500`.
 - Synthesis consumers read effective values: per-IP rate limit window,
   request text cap, cache TTL/caps, Edge WebSocket timeout. Cache hits and
   `304` responses stay exempt from the rate limit.
@@ -297,10 +300,24 @@ speeds, text segmentation, and sequential segment playback behavior.
   `profile`, and `active`. `active` (default `true`) resolves from the
   `app_active` property / `APP_ACTIVE` env; a catalog scan skips the instance
   entirely when it is `false`.
-- `branch` resolves once per process from `VERCEL_GIT_COMMIT_REF` /
-  `GIT_BRANCH`, else the checkout's `git rev-parse --abbrev-ref HEAD`,
-  else null where git is unavailable. `profile` is the runtime
-  `PROFILE=dev|prod` value with `NODE_ENV` fallback.
+- `branch` is resolved per request: `DEV_TAG` (a worktree tag), else
+  `VERCEL_GIT_COMMIT_REF`, else null when neither is set. `profile` is the
+  runtime `PROFILE=dev|prod` value with `NODE_ENV` fallback.
+
+## Persistence
+
+- `sql/schema.sql` is the single schema source, Postgres-first and translated
+  for D1/SQLite. The tables use `create table if not exists` (plus one index),
+  so applying it is a no-op against an existing table: a changed constraint or
+  column reaches a deployed database only by rebuilding it.
+- Rebuild strategy: `npm run schema:recreate -- --yes` drops and reapplies the
+  Postgres schema named by `SCHEMA_NAME` (it refuses to drop `public`); in dev,
+  delete `.data/dev.sqlite` and restart (the schema is reapplied on open); on
+  D1, drop the app's tables before the deploy flow (or
+  `scripts/apply-d1-schema.mjs`) reruns.
+- The app also enforces the same invariants in code — an unknown user status
+  reads as inactive — so a database that predates a constraint never widens
+  access.
 
 ## Theming
 

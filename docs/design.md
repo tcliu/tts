@@ -77,8 +77,9 @@
   locale chip lists the locales available for the current language and the
   gender chip lists the genders for the current language and locale; each is
   hidden when only one option exists. The voice chip lists only voices in the
-  current locale. The language, locale, gender, and voice chips all work
-  during playback, retargeting to the playing segment.
+  current locale. The language chip is disabled while playback runs; the
+  locale, gender, and voice chips stay usable during playback, retargeting to
+  the playing segment, and are disabled while a voice switch is in flight.
 - Changing the voice model during playback stops at the current word,
   resynthesizes the current segment with the new voice, and resumes from the
   same word once synthesis is ready; the status line reports the switch while
@@ -86,6 +87,9 @@
   Play is inert until the resume starts. A Stop during the
   switch leaves playback stopped instead of resuming. When the stop lands at
   the spoken end of the segment, playback finishes instead of resuming.
+- A failed synthesis or playback run reports the failure on the status line:
+  the specific reason when the server supplies one, otherwise a generic
+  playback-failure message.
 
 ## Upload
 

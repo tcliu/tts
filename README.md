@@ -103,4 +103,8 @@ Beyond the keys in `.env.cloudflare`, the deploy needs `CLOUDFLARE_API_TOKEN`
 and, per `deploy.config.json`, `CLOUDFLARE_PROJECT` plus either
 `DATABASE_URL` or `CLOUDFLARE_D1_DATABASE`. The D1 schema is applied by the
 deploy flow (`scripts/apply-d1-schema.mjs`); the Neon schema is applied
-separately with `npm run schema:apply`. See `.env.example` for all knobs.
+separately with `npm run schema:apply`. Both apply only missing tables, so a
+changed constraint or column requires a rebuild: `npm run schema:recreate --
+--yes` (Postgres; needs `SCHEMA_NAME` and refuses `public`), deleting
+`.data/dev.sqlite` (dev), or dropping the D1 tables before the deploy flow
+reruns. See `.env.example` for all knobs.

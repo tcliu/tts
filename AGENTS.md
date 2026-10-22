@@ -69,8 +69,9 @@ Project-specific development conventions for the TTS web app.
   box on the dominant axis and written on the 0.01 unit grid, so no per-icon
   transform fit sits between the artwork and the grid; the caret pair keeps its
   non-square crop as the one triangle a quarter turn apart (up/down for the table
-  sort pair, left/right for navigation and disclosure), and the four chevrons
-  share one thin stroke weight. Reuse an existing icon component instead of
+  sort pair, left/right for navigation and disclosure), and the chevrons take a
+  `regular` (2.43) or `bold` (4.5) stroke from `chevron-stroke.ts`. Reuse an
+  existing icon component instead of
   inlining an SVG; `src/lib/icons/__tests__/icon-viewbox.test.ts` guards the
   convention.
 - Do not read or reuse any archived web implementation under `archive/`; it is
@@ -88,10 +89,11 @@ Project-specific development conventions for the TTS web app.
   `terminateProcessesInPath` (SIGTERM then SIGKILL on re-verified individual
   PIDs only, never the invoker's chain).
 - Dev-server probe scripts matching by `GET /api/info` must require a string app identity; the catalog service itself answers 200 with an identity-less envelope and otherwise surfaces as null-identity noise.
-- Z ladder: sticky content `z-10`, resize handles `z-40` (exception: they match
-  the overlay tier so a demo's own overlay/backdrop cannot cover the frame
-  handles and trap the pointer), overlays (drawer, dialogs, menus) `z-40`, dev
-  tag `z-50` — keep overlays at or below `z-40` so the tag is never covered.
+- Z ladder: sticky content `z-10`, the drawer backdrop `z-30`, resize handles
+  `z-40` (exception: they match the overlay tier so a demo's own
+  overlay/backdrop cannot cover the frame handles and trap the pointer),
+  overlays (drawer, dialogs, menus) `z-40`, dev tag `z-50` — keep overlays at or
+  below `z-40` so the tag is never covered.
   Exception: the transient `use:tooltip` hint host uses the `--z-index-tooltip`
   token (45), above portalled `z-40` dialogs that paint after it in body
   order, still below the dev tag.
@@ -105,8 +107,12 @@ Project-specific development conventions for the TTS web app.
 - Authenticate via self-registration at `/login` with HMAC-signed `httpOnly`
   `sameSite=strict` sessions; normalize usernames/emails, hash with scrypt,
   and reject the admin username.
-- Write Postgres-first schema in `sql/schema.sql`, applied to prod via
-  `npm run schema:apply`.
+- Write Postgres-first schema in `sql/schema.sql`; it is idempotent only
+  through `create table if not exists`, so a changed constraint or column
+  reaches an existing database only by rebuilding it: `npm run schema:recreate
+  -- --yes` (Postgres, needs `SCHEMA_NAME`, refuses `public`), deleting
+  `.data/dev.sqlite` (dev), or dropping the D1 tables before the deploy flow
+  reruns.
 - Persist shared authentication throttles in the configured database, not
   process-local memory, so limits hold across serverless instances. Do not
   clear a shared IP failure bucket after an unrelated successful login.

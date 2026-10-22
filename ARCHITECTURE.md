@@ -27,14 +27,13 @@ tts/
 │   │   ├── admin/
 │   │   │   ├── +layout.svelte    # Admin shell: header, tabs (thin orchestration)
 │   │   │   ├── +layout.server.ts # Redirects to /login without an admin session
-│   │   │   ├── +page.server.ts   # Redirects bare /admin to /admin/properties
 │   │   │   ├── +page.svelte      # Route placeholder (content via layout tabs)
 │   │   │   ├── properties/+page.svelte
 │   │   │   └── synthesis-cache/+page.svelte
 │   │   └── api/
 │   │       ├── admin/            # Session, login, logout, properties, synthesis-cache
 │   │       ├── auth/             # Register, login, session, logout (users + admin)
-│   │       ├── catalog/            # GET identity + branch (scanner/port discovery)
+│   │       ├── info/             # GET identity + branch (scanner/port discovery)
 │   │       ├── documents/        # GET/PUT/DELETE per-user documents
 │   │       └── tts/synthesize/
 │   │           └── +server.ts    # POST endpoint — validation, caching, TTS
@@ -105,7 +104,10 @@ SQL (the document quota's per-user lock) states it once instead of inferring it.
 resolves the same backend from configuration (`scripts/_deploy/backend.mjs`), never
 from the target. Production schema changes are applied explicitly with
 `npm run schema:apply` (Neon) or by the Cloudflare deploy flow (D1), never during
-request startup. SQLite foreign-key enforcement is enabled to match Neon.
+request startup. Both only create missing tables, so a changed constraint or
+column is applied by rebuilding: `npm run schema:recreate` (Neon), deleting the
+dev SQLite file, or dropping the D1 tables before the deploy flow reruns.
+SQLite foreign-key enforcement is enabled to match Neon.
 
 ## Layering
 
