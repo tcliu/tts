@@ -12,6 +12,9 @@
   let { className = '', size = 'md' }: Props = $props()
 </script>
 
+<!-- Head and shoulders: the head reaches the top edge and the shoulders the
+     bottom one, so the glyph fills the grid on two edges instead of floating
+     inside it. -->
 <svg
   viewBox="0 0 20 20"
   fill="currentColor"
