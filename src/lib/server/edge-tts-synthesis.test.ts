@@ -101,11 +101,20 @@ describe('synthesizeEdgeTts request', () => {
     const socket = lastSocket()
     socket.emit('open')
     expect(socket.url).toContain('TrustedClientToken=6A5AA1D4EAFF4E9FB37E23D68491D6F4')
-    expect(socket.url).toContain('Sec-MS-GEC-Version=1-143.0.3650.75')
+    expect(socket.url).toMatch(/Sec-MS-GEC=[0-9A-F]{16}-[0-9A-F]{64}/)
+    expect(socket.url).toContain('Sec-MS-GEC-Version=2-143.0.3650.75')
     expect(socket.url).toContain('ConnectionId=')
     expect(socket.options).toMatchObject({
-      headers: { Origin: 'chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold' },
+      headers: {
+        Origin: 'chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold',
+        'Accept-Encoding': 'gzip, deflate, br, zstd',
+        'Accept-Language': 'en-US,en;q=0.9',
+        Pragma: 'no-cache',
+        'Cache-Control': 'no-cache',
+      },
     })
+    const headers = (socket.options as { headers: Record<string, string> }).headers
+    expect(headers.Cookie).toMatch(/^muid=[0-9A-F]{32};$/)
     expect(socket.sent[0]).toContain('Path:speech.config')
     expect(socket.sent[0]).toContain('"sentenceBoundaryEnabled":true')
     expect(socket.sent[1]).toContain('Path:ssml')
