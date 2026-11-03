@@ -7,9 +7,10 @@ const authSource = readFileSync('src/lib/use-admin-auth.svelte.ts', 'utf-8')
 
 describe('login dialog routing contract', () => {
   it('auto-opens the login dialog on ?login and strips the param without navigating', () => {
-    expect(pageSource).toContain("new URLSearchParams(window.location.search).get('login')")
+    expect(pageSource).toContain("page.url.searchParams.get('login')")
     expect(pageSource).toContain('loginOpen = true')
-    expect(pageSource).toContain('window.history.replaceState')
+    expect(pageSource).toContain('void goto(url, { shallow: true, replace: true, state: page.state })')
+    expect(pageSource).not.toContain('window.history.replaceState')
   })
 
   it('sends /login visitors to the editor with the dialog flag instead of a form', () => {

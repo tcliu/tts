@@ -1,16 +1,16 @@
 <script lang="ts">
-  import Menu from '$lib/components/Menu.svelte'
-  import GlobeIcon from '$lib/icons/GlobeIcon.svelte'
-  import PaletteIcon from '$lib/icons/PaletteIcon.svelte'
-  import { THEME_ICONS, THEME_MENU_OPTIONS } from '$lib/page/theme'
-  import { LOCALES, getI18nContext, type Locale } from '$lib/i18n.svelte'
-  import { useSettings, type UiTheme } from '$lib/use-settings.svelte'
-  import Button from '$lib/components/Button.svelte'
-  import DocumentIcon from '$lib/icons/DocumentIcon.svelte'
+  import Menu from '@codepg/ui-lib/components/Menu.svelte'
+  import GlobeIcon from '@codepg/ui-lib/icons/GlobeIcon.svelte'
+  import PaletteIcon from '@codepg/ui-lib/icons/PaletteIcon.svelte'
+  import { THEME_ICONS, THEME_MENU_OPTIONS } from '#lib/page/theme.js'
+  import { LOCALES, getI18nContext, type Locale } from '#lib/i18n.svelte.js'
+  import { useSettings, type UiTheme } from '#lib/use-settings.svelte.js'
+  import Button from '@codepg/ui-lib/components/Button.svelte'
+  import DocumentIcon from '@codepg/ui-lib/icons/DocumentIcon.svelte'
   import { goto } from '$app/navigation'
   import { page } from '$app/state'
   import { onMount } from 'svelte'
-  import { lastDocUrl } from '$lib/document-history'
+  import { lastDocUrl } from '#lib/document-history.js'
 
   const settings = useSettings()
   const i18n = getI18nContext()

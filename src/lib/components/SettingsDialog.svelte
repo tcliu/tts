@@ -1,15 +1,15 @@
 <script lang="ts">
-  import BaseDialog from '$lib/components/BaseDialog.svelte'
-  import Button from '$lib/components/Button.svelte'
-  import Buttons from '$lib/components/Buttons.svelte'
-  import SearchInput from '$lib/components/SearchInput.svelte'
-  import SelectDropdown from '$lib/components/SelectDropdown.svelte'
-  import NumberInput from '$lib/components/NumberInput.svelte'
-  import Tabs from '$lib/components/Tabs.svelte'
-  import DeleteIcon from '$lib/icons/DeleteIcon.svelte'
-  import EyeIcon from '$lib/icons/EyeIcon.svelte'
-  import ResetIcon from '$lib/icons/ResetIcon.svelte'
-  import { getI18nContext } from '$lib/i18n.svelte'
+  import BaseDialog from '@codepg/ui-lib/components/BaseDialog.svelte'
+  import Button from '@codepg/ui-lib/components/Button.svelte'
+  import Buttons from '@codepg/ui-lib/components/Buttons.svelte'
+  import SearchInput from '@codepg/ui-lib/components/SearchInput.svelte'
+  import SelectDropdown from '@codepg/ui-lib/components/SelectDropdown.svelte'
+  import NumberInput from '@codepg/ui-lib/components/NumberInput.svelte'
+  import Tabs from '@codepg/ui-lib/components/Tabs.svelte'
+  import DeleteIcon from '@codepg/ui-lib/icons/DeleteIcon.svelte'
+  import EyeIcon from '@codepg/ui-lib/icons/EyeIcon.svelte'
+  import ResetIcon from '@codepg/ui-lib/icons/ResetIcon.svelte'
+  import { getI18nContext } from '#lib/i18n.svelte.js'
   import {
     REFERENCE_LANGUAGES,
     SPEEDS,
@@ -20,9 +20,9 @@
     getVoiceGroups,
     getVoiceOptions,
     voiceForSelection,
-  } from '$lib/tts-reference'
-  import { DEFAULT_CONCURRENCY, DEFAULT_SPEED } from '$lib/use-settings.svelte'
-  import { formatBytes } from '$lib/format-bytes'
+  } from '#lib/tts-reference.js'
+  import { DEFAULT_CONCURRENCY, DEFAULT_SPEED } from '#lib/use-settings.svelte.js'
+  import { formatBytes } from '#lib/format-bytes.js'
 
   interface Props {
     speed: number

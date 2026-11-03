@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, readdir, stat, writeFile, unlink } from 'node:fs/promises'
 import path from 'node:path'
-import { synthesisCacheKey as buildSynthesisCacheKey } from '$lib/tts-cache-key'
-import type { TtsBoundary } from '$lib/tts-reference'
+import { synthesisCacheKey as buildSynthesisCacheKey } from '#lib/tts-cache-key.js'
+import type { TtsBoundary } from '#lib/tts-reference.js'
 import { getCacheMaxBytes, getCacheMaxEntries, getCacheTtlMs } from './admin-properties'
 import { logEvent } from './logging'
 

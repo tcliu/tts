@@ -1,22 +1,22 @@
 <script module lang="ts">
-  import type { PanelAction } from '$lib/toolbar-ladder'
+  import type { PanelAction } from '#lib/toolbar-ladder.js'
 
   export type { PanelAction }
 </script>
 
 <script lang="ts">
-  import Menu, { type MenuItemState } from './Menu.svelte'
-  import KebabIcon from '$lib/icons/KebabIcon.svelte'
-  import SpeakerIcon from '$lib/icons/SpeakerIcon.svelte'
-  import StopIcon from '$lib/icons/StopIcon.svelte'
-  import RefreshIcon from '$lib/icons/RefreshIcon.svelte'
-  import SaveIcon from '$lib/icons/SaveIcon.svelte'
-  import DeleteIcon from '$lib/icons/DeleteIcon.svelte'
-  import InfoIcon from '$lib/icons/InfoIcon.svelte'
-  import CopyIcon from '$lib/icons/CopyIcon.svelte'
-  import DocumentIcon from '$lib/icons/DocumentIcon.svelte'
-  import UploadIcon from '$lib/icons/UploadIcon.svelte'
-  import { getI18nContext } from '$lib/i18n.svelte'
+  import Menu, { type MenuItemState } from '@codepg/ui-lib/components/Menu.svelte'
+  import KebabIcon from '@codepg/ui-lib/icons/KebabIcon.svelte'
+  import SpeakerIcon from '@codepg/ui-lib/icons/SpeakerIcon.svelte'
+  import StopIcon from '@codepg/ui-lib/icons/StopIcon.svelte'
+  import RefreshIcon from '@codepg/ui-lib/icons/RefreshIcon.svelte'
+  import SaveIcon from '@codepg/ui-lib/icons/SaveIcon.svelte'
+  import DeleteIcon from '@codepg/ui-lib/icons/DeleteIcon.svelte'
+  import InfoIcon from '@codepg/ui-lib/icons/InfoIcon.svelte'
+  import CopyIcon from '@codepg/ui-lib/icons/CopyIcon.svelte'
+  import DocumentIcon from '@codepg/ui-lib/icons/DocumentIcon.svelte'
+  import UploadIcon from '@codepg/ui-lib/icons/UploadIcon.svelte'
+  import { getI18nContext } from '#lib/i18n.svelte.js'
 
   interface Props {
     actions: PanelAction[]

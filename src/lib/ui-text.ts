@@ -1,5 +1,5 @@
 import { REFERENCE_LANGUAGES } from './tts-reference'
-import type { Locale } from './i18n.svelte'
+import type { Locale } from '#lib/i18n.svelte.js'
 
 export const LANGUAGE_DISPLAY_NAMES: Record<Locale, Record<string, string>> = {
   en: {

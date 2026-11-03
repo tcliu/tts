@@ -1,37 +1,37 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte'
-  import CodeEditor from '$lib/components/CodeEditor.svelte'
-  import Button from '$lib/components/Button.svelte'
-  import { type AuthPanelMode } from '$lib/components/UserAuthPanel.svelte'
-  import EditableText from '$lib/components/EditableText.svelte'
-  import SearchInput from '$lib/components/SearchInput.svelte'
-  import PanelMenu from '$lib/components/PanelMenu.svelte'
-  import { REVEAL_CLASS, TOOLBAR_BANDS, menuFor, type PanelAction, type ToolbarMode } from '$lib/toolbar-ladder'
-  import AppShell from '$lib/components/AppShell.svelte'
-  import { APP_SHELL_DEFAULT_WIDTH } from '$lib/app-shell'
-  import DocumentsDrawer from '$lib/components/DocumentsDrawer.svelte'
-  import Menu from '$lib/components/Menu.svelte'
-  import GlobeIcon from '$lib/icons/GlobeIcon.svelte'
-  import SettingsIcon from '$lib/icons/SettingsIcon.svelte'
-  import InfoIcon from '$lib/icons/InfoIcon.svelte'
+  import CodeEditor from '@codepg/ui-lib/components/CodeEditor.svelte'
+  import Button from '@codepg/ui-lib/components/Button.svelte'
+  import { type AuthPanelMode } from '#lib/components/UserAuthPanel.svelte'
+  import EditableText from '@codepg/ui-lib/components/EditableText.svelte'
+  import SearchInput from '@codepg/ui-lib/components/SearchInput.svelte'
+  import PanelMenu from '#lib/components/PanelMenu.svelte'
+  import { REVEAL_CLASS, TOOLBAR_BANDS, menuFor, type PanelAction, type ToolbarMode } from '#lib/toolbar-ladder.js'
+  import AppShell from '@codepg/ui-lib/components/AppShell.svelte'
+  import { APP_SHELL_DEFAULT_WIDTH } from '@codepg/ui-lib/app-shell'
+  import DocumentsDrawer from '#lib/components/DocumentsDrawer.svelte'
+  import Menu from '@codepg/ui-lib/components/Menu.svelte'
+  import GlobeIcon from '@codepg/ui-lib/icons/GlobeIcon.svelte'
+  import SettingsIcon from '@codepg/ui-lib/icons/SettingsIcon.svelte'
+  import InfoIcon from '@codepg/ui-lib/icons/InfoIcon.svelte'
 
-  import SpeakerIcon from '$lib/icons/SpeakerIcon.svelte'
-  import StopIcon from '$lib/icons/StopIcon.svelte'
-  import MenuIcon from '$lib/icons/MenuIcon.svelte'
-  import SaveIcon from '$lib/icons/SaveIcon.svelte'
-  import DocumentIcon from '$lib/icons/DocumentIcon.svelte'
-  import DeleteIcon from '$lib/icons/DeleteIcon.svelte'
-  import RefreshIcon from '$lib/icons/RefreshIcon.svelte'
-  import CopyIcon from '$lib/icons/CopyIcon.svelte'
-  import CheckIcon from '$lib/icons/CheckIcon.svelte'
-  import UploadIcon from '$lib/icons/UploadIcon.svelte'
-  import Spinner from '$lib/components/Spinner.svelte'
+  import SpeakerIcon from '@codepg/ui-lib/icons/SpeakerIcon.svelte'
+  import StopIcon from '@codepg/ui-lib/icons/StopIcon.svelte'
+  import MenuIcon from '@codepg/ui-lib/icons/MenuIcon.svelte'
+  import SaveIcon from '@codepg/ui-lib/icons/SaveIcon.svelte'
+  import DocumentIcon from '@codepg/ui-lib/icons/DocumentIcon.svelte'
+  import DeleteIcon from '@codepg/ui-lib/icons/DeleteIcon.svelte'
+  import RefreshIcon from '@codepg/ui-lib/icons/RefreshIcon.svelte'
+  import CopyIcon from '@codepg/ui-lib/icons/CopyIcon.svelte'
+  import CheckIcon from '@codepg/ui-lib/icons/CheckIcon.svelte'
+  import UploadIcon from '@codepg/ui-lib/icons/UploadIcon.svelte'
+  import Spinner from '@codepg/ui-lib/components/Spinner.svelte'
 
-  import { LOCALES, getI18nContext, type Locale } from '$lib/i18n.svelte'
-  import { SPEED_OPTIONS } from '$lib/tts-reference'
-  import ChipDropdown from '$lib/components/ChipDropdown.svelte'
-  import { THEME_ICONS, THEME_MENU_OPTIONS } from '$lib/page/theme'
-  import PaletteIcon from '$lib/icons/PaletteIcon.svelte'
+  import { LOCALES, getI18nContext, type Locale } from '#lib/i18n.svelte.js'
+  import { SPEED_OPTIONS } from '#lib/tts-reference.js'
+  import ChipDropdown from '@codepg/ui-lib/components/ChipDropdown.svelte'
+  import { THEME_ICONS, THEME_MENU_OPTIONS } from '#lib/page/theme.js'
+  import PaletteIcon from '@codepg/ui-lib/icons/PaletteIcon.svelte'
   import {
     buildChipLocaleOptions,
     buildChipGenderOptions,
@@ -45,27 +45,28 @@
     handleVoiceChipSelect as handleVoiceChipSelectImpl,
     handleVoiceResetSelect as handleVoiceResetSelectImpl,
     speedChipOptions,
-  } from '$lib/page/chips'
-  import { showSynthesisRow, synthesisProgressText } from '$lib/page/synthesis-progress'
-  import { createPlaybackArrowHandler as handlePlaybackArrowKeyImpl } from '$lib/page/toolbar'
-  import { panelActionDisabled as panelActionDisabledImpl, createPanelActionHandler } from '$lib/page/panel'
-  import { createWarmCacheController } from '$lib/page/warm-cache'
-  import { useKeyboardShortcuts } from '$lib/page/use-keyboard-shortcuts.svelte'
-  import { useBeforeUnloadGuard } from '$lib/page/use-beforeunload-guard.svelte'
-  import { goto, invalidateAll } from '$app/navigation'
-  import { useAdminPresence } from '$lib/use-admin-presence.svelte'
-  import ProfileIcon from '$lib/icons/ProfileIcon.svelte'
-  import { logout as logoutUser } from '$lib/user-auth'
-  import { usePlaybackSlider } from '$lib/page/use-playback-slider.svelte'
-  import { usePlayback, type CodeEditorHandle } from '$lib/use-playback.svelte'
-  import { useMetadata, RESYNC_DEBOUNCE_MS } from '$lib/use-metadata.svelte'
-  import { useSynthesisCache } from '$lib/use-synthesis-cache.svelte'
-  import PlaybackSlider from '$lib/components/PlaybackSlider.svelte'
-  import MetadataPanel from '$lib/components/MetadataPanel.svelte'
-  import { useSettings, type UiTheme } from '$lib/use-settings.svelte'
-  import { useDocuments } from '$lib/use-documents.svelte'
-  import { useDocumentEditor } from '$lib/use-document-editor.svelte'
-  import { useDocumentsDrawer } from '$lib/use-documents-drawer.svelte'
+  } from '#lib/page/chips.js'
+  import { showSynthesisRow, synthesisProgressText } from '#lib/page/synthesis-progress.js'
+  import { createPlaybackArrowHandler as handlePlaybackArrowKeyImpl } from '#lib/page/toolbar.js'
+  import { panelActionDisabled as panelActionDisabledImpl, createPanelActionHandler } from '#lib/page/panel.js'
+  import { createWarmCacheController } from '#lib/page/warm-cache.js'
+  import { useKeyboardShortcuts } from '#lib/page/use-keyboard-shortcuts.svelte.js'
+  import { useBeforeUnloadGuard } from '#lib/page/use-beforeunload-guard.svelte.js'
+  import { goto, refreshAll } from '$app/navigation'
+  import { page } from '$app/state'
+  import { useAdminPresence } from '#lib/use-admin-presence.svelte.js'
+  import ProfileIcon from '@codepg/ui-lib/icons/ProfileIcon.svelte'
+  import { logout as logoutUser } from '#lib/user-auth.js'
+  import { usePlaybackSlider } from '#lib/page/use-playback-slider.svelte.js'
+  import { usePlayback, type CodeEditorHandle } from '#lib/use-playback.svelte.js'
+  import { useMetadata, RESYNC_DEBOUNCE_MS } from '#lib/use-metadata.svelte.js'
+  import { useSynthesisCache } from '#lib/use-synthesis-cache.svelte.js'
+  import PlaybackSlider from '#lib/components/PlaybackSlider.svelte'
+  import MetadataPanel from '#lib/components/MetadataPanel.svelte'
+  import { useSettings, type UiTheme } from '#lib/use-settings.svelte.js'
+  import { useDocuments } from '#lib/use-documents.svelte.js'
+  import { useDocumentEditor } from '#lib/use-document-editor.svelte.js'
+  import { useDocumentsDrawer } from '#lib/use-documents-drawer.svelte.js'
   import PageDialogs from './PageDialogs.svelte'
   let { data }: { data: { user: { id: number; username: string; email: string } | null } } = $props()
   const settings = useSettings()
@@ -390,7 +391,7 @@
       accountOpen = false
       // Re-runs the layout load so `data.user` clears and the documents
       // sync toggle stops pushing mutations.
-      await invalidateAll()
+      await refreshAll()
     } catch {
       accountError = i18n.t('auth.signOut.failed')
     } finally {
@@ -402,16 +403,13 @@
     void adminPresence.refresh()
     documents.hydrate()
     // /login redirects here with ?login=1: auto-open the dialog once, then
-    // strip the param with replaceState so no navigation is involved.
-    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('login') !== null) {
+    // strip the param with a shallow navigation so no page load is involved
+    // and the router's own history state stays in sync.
+    if (page.url.searchParams.get('login') !== null) {
       loginOpen = true
-      const url = new URL(window.location.href)
+      const url = new URL(page.url.href)
       url.searchParams.delete('login')
-      window.history.replaceState(
-        window.history.state,
-        '',
-        url.pathname + (url.search ? `?${url.searchParams}` : '') + url.hash,
-      )
+      void goto(url, { shallow: true, replace: true, state: page.state })
     }
     // Restore the document referenced by the URL (deep link / reload); this
     // also settles the history baseline before any user navigation.
@@ -501,7 +499,7 @@
   {/if}
 {/snippet}
 
-{#snippet appHeader(_api: import('$lib/app-shell').AppShellHeaderApi)}
+{#snippet appHeader(_api: import('@codepg/ui-lib/app-shell').AppShellHeaderApi)}
   <div class="flex items-center gap-2">
     <Button
       bind:buttonEl={drawerButtonRef}
@@ -926,7 +924,7 @@
   onchange={handleFileChange} />
 
 {#if settingsOpen}
-  {#await import('$lib/components/SettingsDialog.svelte') then { default: SettingsDialog }}
+  {#await import('#lib/components/SettingsDialog.svelte') then { default: SettingsDialog }}
     <SettingsDialog
       speed={settings.speed}
       synthesisConcurrency={settings.synthesisConcurrency}
@@ -950,7 +948,7 @@
 {/if}
 
 {#if synthesisCache.dialogOpen}
-  {#await import('$lib/components/SynthesisCacheDialog.svelte') then { default: SynthesisCacheDialog }}
+  {#await import('#lib/components/SynthesisCacheDialog.svelte') then { default: SynthesisCacheDialog }}
     <SynthesisCacheDialog
       entries={synthesisCache.entries}
       loading={synthesisCache.dialogLoading}

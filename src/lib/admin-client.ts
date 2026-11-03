@@ -1,4 +1,4 @@
-import type { I18nStore } from './i18n.svelte'
+import type { I18nStore } from '#lib/i18n.svelte.js'
 
 export class AdminAuthError extends Error {
   constructor(message = 'Admin session expired') {

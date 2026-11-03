@@ -15,7 +15,7 @@ import { ensureSegments, sessionMatchesEditor } from './session-access'
 import { createEmptySession } from './session'
 import type { SegmentMeta } from './types'
 import type { TtsSegment, TtsVoice } from '../tts-reference'
-import type { I18nStore } from '../i18n.svelte'
+import type { I18nStore } from '#lib/i18n.svelte.js'
 
 const voice: TtsVoice = {
   name: 'Aria',

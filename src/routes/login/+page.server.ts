@@ -1,6 +1,6 @@
 import { redirect } from '@sveltejs/kit'
 import type { PageServerLoad } from './$types'
-import { isAdminSession } from '$lib/server/admin-auth'
+import { isAdminSession } from '#lib/server/admin-auth.js'
 
 // Authenticated admins never see the form. Regular users are bounced back to
 // the last-opened doc client-side (the active slug lives in localStorage,

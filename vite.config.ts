@@ -1,4 +1,6 @@
 import path from 'node:path'
+import adapterCloudflare from '@sveltejs/adapter-cloudflare'
+import adapterVercel from '@sveltejs/adapter-vercel'
 import { sveltekit } from '@sveltejs/kit/vite'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vitest/config'
@@ -42,8 +44,25 @@ export default defineConfig(async ({ command, mode }) => {
   if (command === 'serve' && mode === 'development') {
     loadDevEnv(mode)
   }
+  // Second deploy target: `CF_PAGES=1` selects the Cloudflare Pages adapter,
+  // otherwise the Vercel adapter stays the default. Deploys run through
+  // `scripts/deploy.mjs --target cloudflare`; the database backend is resolved
+  // from config at runtime, not from the adapter.
+  const useCloudflare = process.env.CF_PAGES === '1'
   return {
-    plugins: [sveltekit(), tailwindcss()],
+    plugins: [
+      sveltekit({
+        adapter: useCloudflare ? adapterCloudflare() : adapterVercel({ runtime: 'nodejs24.x' }),
+      }),
+      tailwindcss(),
+    ],
+    // The shared surface ships Svelte sources, which the dependency scanner
+    // cannot resolve through its virtual module ids (the scan aborts app-wide,
+    // so pre-bundling is skipped). Excluding the package keeps Vite from
+    // optimizing it on demand and full-reloading the page the first time a
+    // lazily imported dialog mounts. Restoring pre-bundling needs the package to
+    // publish JavaScript instead of `.svelte` sources.
+    optimizeDeps: { exclude: ['@codepg/ui-lib'] },
     server: {
       watch: {
         ignored: [
@@ -76,7 +95,6 @@ export default defineConfig(async ({ command, mode }) => {
               'src/lib/doc-route-drawer.test.ts',
               'src/lib/speed-parity.test.ts',
               'src/lib/segmentation-parity.test.ts',
-              'src/lib/tailwind-source.test.ts',
               'src/lib/theme-parity.test.ts',
               'src/lib/toolbar-ladder.test.ts',
               'src/routes/**/*.test.ts',
@@ -94,7 +112,6 @@ export default defineConfig(async ({ command, mode }) => {
               'src/lib/server/**/*.test.ts',
               'src/lib/server/**/*.spec.ts',
               'src/lib/doc-route-drawer.test.ts',
-              'src/lib/tailwind-source.test.ts',
               'src/lib/theme-parity.test.ts',
               'src/lib/speed-parity.test.ts',
               'src/lib/segmentation-parity.test.ts',

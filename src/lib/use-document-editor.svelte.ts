@@ -1,8 +1,8 @@
 import type { SettingsHandle } from './use-settings.svelte'
 import type { DocumentsHandle } from './use-documents.svelte'
-import type { I18nStore } from './i18n.svelte'
+import type { I18nStore } from '#lib/i18n.svelte.js'
 import { readTextFile } from './upload-text'
-import { browser } from '$app/environment'
+import { browser } from '$app/env'
 import {
   createDraftCacheId,
   nextAvailableDraftName as nextAvailableDraftNameImpl,

@@ -1,14 +1,13 @@
-import { json } from '@sveltejs/kit'
 import type { RequestHandler } from './$types'
-import { isAdminSession } from '$lib/server/admin-auth'
+import { isAdminSession } from '#lib/server/admin-auth.js'
 import {
   assertKnownPropertyKey,
   listProperties,
   PropertyValidationError,
   setPropertyValues,
   validatePropertyValue,
-} from '$lib/server/admin-properties'
-import { getRequestIp, logEvent } from '$lib/server/logging'
+} from '#lib/server/admin-properties.js'
+import { getRequestIp, logEvent } from '#lib/server/logging.js'
 
 function toWire(properties: ReturnType<typeof listProperties>) {
   return {
@@ -30,26 +29,26 @@ function toWire(properties: ReturnType<typeof listProperties>) {
 
 export const GET: RequestHandler = async ({ cookies }) => {
   if (!isAdminSession({ cookies })) {
-    return json({ error: 'session_required' }, { status: 401 })
+    return Response.json({ error: 'session_required' }, { status: 401 })
   }
-  return json(toWire(listProperties()))
+  return Response.json(toWire(listProperties()))
 }
 
 export const PUT: RequestHandler = async event => {
   const { cookies, request } = event
   if (!isAdminSession({ cookies })) {
-    return json({ error: 'session_required' }, { status: 401 })
+    return Response.json({ error: 'session_required' }, { status: 401 })
   }
   const body = await request.json().catch(() => null)
   if (!body || typeof body !== 'object' || !Array.isArray((body as { properties?: unknown }).properties)) {
-    return json({ error: 'invalid_request' }, { status: 400 })
+    return Response.json({ error: 'invalid_request' }, { status: 400 })
   }
 
   const before = new Map(listProperties().map(property => [property.key, property.value]))
   const updates: Array<{ key: string; value: number | string | boolean | null }> = []
   for (const item of (body as { properties: unknown[] }).properties) {
     if (!item || typeof item !== 'object' || typeof (item as { key?: unknown }).key !== 'string') {
-      return json({ error: 'invalid_property', key: null, reason: 'key' }, { status: 400 })
+      return Response.json({ error: 'invalid_property', key: null, reason: 'key' }, { status: 400 })
     }
     const record = item as { key: string; value?: unknown }
     if (record.value === null || record.value === undefined) {
@@ -57,7 +56,7 @@ export const PUT: RequestHandler = async event => {
         assertKnownPropertyKey(record.key)
         updates.push({ key: record.key, value: null })
       } catch {
-        return json({ error: 'invalid_property', key: record.key, reason: 'unknown' }, { status: 400 })
+        return Response.json({ error: 'invalid_property', key: record.key, reason: 'unknown' }, { status: 400 })
       }
       continue
     }
@@ -66,7 +65,7 @@ export const PUT: RequestHandler = async event => {
     } catch (error) {
       const reason = error instanceof PropertyValidationError ? error.reason : 'unknown'
       const key = error instanceof PropertyValidationError ? error.propertyKey : record.key
-      return json({ error: 'invalid_property', key, reason }, { status: 400 })
+      return Response.json({ error: 'invalid_property', key, reason }, { status: 400 })
     }
   }
 
@@ -88,7 +87,7 @@ export const PUT: RequestHandler = async event => {
         elapsed_ms: Date.now() - startedAt,
       },
     })
-    return json({ error: 'failed_to_update_properties' }, { status: 500 })
+    return Response.json({ error: 'failed_to_update_properties' }, { status: 500 })
   }
   logEvent({
     ip,
@@ -101,5 +100,5 @@ export const PUT: RequestHandler = async event => {
     },
   })
 
-  return json(toWire(after))
+  return Response.json(toWire(after))
 }

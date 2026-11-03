@@ -1,5 +1,5 @@
-import { createAppI18n } from '$lib/i18n.svelte'
-import { useSettings, type SettingsHandle } from '$lib/use-settings.svelte'
+import { createAppI18n } from '#lib/i18n.svelte.js'
+import { useSettings, type SettingsHandle } from '#lib/use-settings.svelte.js'
 
 export function createSettingsHost(): { settings: SettingsHandle; dispose: () => void } {
   // Fresh store per host: $effect.root runs outside component initialisation

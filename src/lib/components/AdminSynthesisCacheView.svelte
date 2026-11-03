@@ -1,15 +1,15 @@
 <script lang="ts">
   import { onDestroy } from 'svelte'
-  import Button from './Button.svelte'
-  import DataTable, { type DataTableColumn } from './DataTable.svelte'
-  import DeleteIcon from '$lib/icons/DeleteIcon.svelte'
-  import SpeakerIcon from '$lib/icons/SpeakerIcon.svelte'
-  import StopIcon from '$lib/icons/StopIcon.svelte'
-  import { adminErrorMessage } from '$lib/admin-client'
-  import { getI18nContext } from '$lib/i18n.svelte'
-  import { formatBytes } from '$lib/format-bytes'
-  import type { AdminServerCacheEntry } from '$lib/admin-client'
-  import type { useAdminSynthesisCache } from '$lib/use-admin-synthesis-cache.svelte'
+  import Button from '@codepg/ui-lib/components/Button.svelte'
+  import DataTable, { type DataTableColumn } from '@codepg/ui-lib/components/DataTable.svelte'
+  import DeleteIcon from '@codepg/ui-lib/icons/DeleteIcon.svelte'
+  import SpeakerIcon from '@codepg/ui-lib/icons/SpeakerIcon.svelte'
+  import StopIcon from '@codepg/ui-lib/icons/StopIcon.svelte'
+  import { adminErrorMessage } from '#lib/admin-client.js'
+  import { getI18nContext } from '#lib/i18n.svelte.js'
+  import { formatBytes } from '#lib/format-bytes.js'
+  import type { AdminServerCacheEntry } from '#lib/admin-client.js'
+  import type { useAdminSynthesisCache } from '#lib/use-admin-synthesis-cache.svelte.js'
 
   interface Props {
     cacheState: ReturnType<typeof useAdminSynthesisCache>
@@ -401,7 +401,7 @@
     bind:sortKey
     bind:sortDirection={sortDir}
     onSort={handleSort}
-    sortAriaLabel={(col, dir) => i18n.t(dir === 'asc' ? 'table.sortAsc' : 'table.sortDesc', { name: col.header })}
+    sortAriaLabel={(col, dir) => i18n.t(dir === 'asc' ? 'table.sortAsc' : 'table.sortDesc', { column: col.header })}
     resizeAriaLabel={col => i18n.t('table.resize', { name: col.header })}
     resizable
     storageKey="admin-synthesis-cache" />

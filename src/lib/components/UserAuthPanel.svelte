@@ -1,12 +1,12 @@
 <script lang="ts">
   import { tick } from 'svelte'
-  import { goto, invalidateAll } from '$app/navigation'
-  import Button from '$lib/components/Button.svelte'
-  import Checkbox from '$lib/components/Checkbox.svelte'
-  import PasswordInput from '$lib/components/PasswordInput.svelte'
-  import { getI18nContext } from '$lib/i18n.svelte'
-  import { login, register, UserAuthError } from '$lib/user-auth'
-  import { lastDocUrl } from '$lib/document-history'
+  import { goto, refreshAll } from '$app/navigation'
+  import Button from '@codepg/ui-lib/components/Button.svelte'
+  import Checkbox from '@codepg/ui-lib/components/Checkbox.svelte'
+  import PasswordInput from '@codepg/ui-lib/components/PasswordInput.svelte'
+  import { getI18nContext } from '#lib/i18n.svelte.js'
+  import { login, register, UserAuthError } from '#lib/user-auth.js'
+  import { lastDocUrl } from '#lib/document-history.js'
 
   export type AuthPanelMode = 'signin' | 'register'
 
@@ -95,7 +95,7 @@
       // `data.user` (and the header profile button) reflects the new session
       // even when the navigation reused cached load data. In-dialog sign-in
       // needs no navigation — the host closes the dialog via `onsuccess`.
-      await invalidateAll()
+      await refreshAll()
       if (result.kind !== 'admin') onsuccess?.()
     } catch (err) {
       error = mapSignInError(err)
@@ -117,7 +117,7 @@
         await goto(lastDocUrl())
       }
       // Same as sign-in: force fresh loads so the header shows the profile.
-      await invalidateAll()
+      await refreshAll()
       onsuccess?.()
     } catch (err) {
       error = mapRegisterError(err)

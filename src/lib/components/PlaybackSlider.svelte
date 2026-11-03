@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { formatClock } from '$lib/playback/timing'
+  import { formatClock } from '#lib/playback/timing.js'
 
   interface Props {
     displayValue: number

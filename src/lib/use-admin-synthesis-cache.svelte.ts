@@ -6,7 +6,7 @@ import {
   fetchAdminServerCacheAudio,
   type AdminServerCacheEntry,
   type AdminServerCacheStats,
-} from '$lib/admin-client'
+} from '#lib/admin-client.js'
 
 export function useAdminSynthesisCache(onSignedOut: () => void) {
   let stats = $state<AdminServerCacheStats | null>(null)

@@ -19,7 +19,7 @@ import {
   type SegmentMeta,
 } from './use-playback.svelte'
 import type { SettingsHandle } from './use-settings.svelte'
-import { createAppI18n } from './i18n.svelte'
+import { createAppI18n } from '#lib/i18n.svelte.js'
 import { splitHighlightRanges, splitTtsSegments, type TtsBoundary, type TtsSegment } from './tts-reference'
 import { createPlaybackHost } from '../test/create-playback.svelte'
 import { getCachedSynthesis, peekCachedSynthesis } from './tts-client'

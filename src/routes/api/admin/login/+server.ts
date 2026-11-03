@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit'
 import type { RequestHandler } from './$types'
 import {
   ADMIN_SESSION_COOKIE,
@@ -11,19 +10,19 @@ import {
   isLoginRateLimited,
   recordLoginAttempt,
   verifyAdminCredentials,
-} from '$lib/server/admin-auth'
-import { logEvent, getRequestIp } from '$lib/server/logging'
-import { isProdRuntime } from '$lib/server/profile'
+} from '#lib/server/admin-auth.js'
+import { logEvent, getRequestIp } from '#lib/server/logging.js'
+import { isProdRuntime } from '#lib/server/profile.js'
 
 export const POST: RequestHandler = async event => {
   const { request, cookies } = event
   const ip = getRequestIp(event)
   if (await isLoginRateLimited(ip)) {
     logEvent({ ip, action: 'admin_login_rate_limited', details: { level: 'WARN' } })
-    return json({ error: 'rate_limited' }, { status: 429 })
+    return Response.json({ error: 'rate_limited' }, { status: 429 })
   }
   const body = await request.json().catch(() => null)
-  if (!body || typeof body !== 'object') return json({ error: 'invalid_request' }, { status: 400 })
+  if (!body || typeof body !== 'object') return Response.json({ error: 'invalid_request' }, { status: 400 })
   const record = body as Record<string, unknown>
   const username = typeof record.username === 'string' ? record.username : ''
   const password = typeof record.password === 'string' ? record.password : ''
@@ -32,7 +31,7 @@ export const POST: RequestHandler = async event => {
   if (!(await verifyAdminCredentials(username, password))) {
     await recordLoginAttempt(ip)
     logEvent({ ip, action: 'admin_login_failed', details: { username: adminUsername } })
-    return json({ error: 'invalid_credentials' }, { status: 401 })
+    return Response.json({ error: 'invalid_credentials' }, { status: 401 })
   }
   const ttlMs = rememberMe ? ADMIN_SESSION_REMEMBER_TTL_MS : ADMIN_SESSION_TTL_MS
   cookies.set(ADMIN_SESSION_COOKIE, createSessionToken(ttlMs), {
@@ -43,5 +42,5 @@ export const POST: RequestHandler = async event => {
     maxAge: rememberMe ? ADMIN_SESSION_REMEMBER_MAX_AGE : ADMIN_SESSION_MAX_AGE,
   })
   logEvent({ ip, action: 'admin_login', details: { username: adminUsername, remember_me: rememberMe } })
-  return json({ ok: true })
+  return Response.json({ ok: true })
 }

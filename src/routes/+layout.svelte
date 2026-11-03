@@ -2,8 +2,8 @@
   import type { Snippet } from 'svelte'
   import '../styles.css'
   import type { LayoutData } from './$types'
-  import { createAppI18n, setI18nContext } from '$lib/i18n.svelte'
-  import { setTipBox, tipState } from '$lib/actions/tooltip.svelte'
+  import { createAppI18n, setI18nContext } from '#lib/i18n.svelte.js'
+  import { setTipBox, tipState } from '#lib/actions/tooltip.svelte.js'
 
   let { children, data }: { children: Snippet; data: LayoutData } = $props()
 

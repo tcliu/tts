@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
   "scripts": {
     "dev": "vite dev --host",
     "build": "svelte-kit sync && vite build",
@@ -33,23 +36,21 @@
     "@codemirror/search": "^6.7.1",
     "@codemirror/state": "^6.7.0",
     "@codemirror/view": "^6.43.4",
+    "@codepg/ui-lib": "^0.2.0",
     "@neondatabase/serverless": "^1.1.0",
     "@uiw/codemirror-theme-github": "^4.25.10",
     "better-sqlite3": "^13.0.3",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
     "fflate": "^0.8.3",
     "franc-min": "^6.2.0",
     "js-sha256": "^1.0.0",
     "svelte-sonner": "^1.1.1",
-    "tailwind-merge": "^3.7.0",
     "ws": "^8.18.3"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
-    "@sveltejs/adapter-cloudflare": "^7.2.9",
-    "@sveltejs/adapter-vercel": "^6.3.4",
-    "@sveltejs/kit": "^2.61.1",
+    "@sveltejs/adapter-cloudflare": "^8.0.2",
+    "@sveltejs/adapter-vercel": "^7.0.2",
+    "@sveltejs/kit": "^3.1.1",
     "@sveltejs/vite-plugin-svelte": "^7.1.2",
     "@tailwindcss/vite": "^4.3.1",
     "@types/better-sqlite3": "^9.6.0",
@@ -62,7 +63,7 @@
     "prettier": "^3.9.6",
     "prettier-plugin-svelte": "^4.1.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "svelte": "^5.55.9",
+    "svelte": "^5.57.2",
     "svelte-check": "^4.3.4",
     "tailwindcss": "^4.3.1",
     "typescript": "^6.0.3",
@@ -70,9 +71,12 @@
     "vitest": "^5.0.3"
   },
   "overrides": {
-    "cookie": "^0.7.2"
+    "glob": "^14.0.3"
   },
   "allowScripts": {
-    "esbuild@0.28.2": true
+    "better-sqlite3": true,
+    "esbuild": true,
+    "fsevents": true,
+    "workerd": true
   }
 }

@@ -1,10 +1,10 @@
-import type { Handle } from '@sveltejs/kit'
-import { setPlatformEnv } from '$lib/server/db'
-import { assertProdEnv } from '$lib/server/env'
-import { getRequestIp, logEvent } from '$lib/server/logging'
-import { isCrossSiteApiMutation } from '$lib/server/request-origin'
-import { getCurrentUserId } from '$lib/server/user-auth'
-import { findUserById } from '$lib/server/users'
+import type { Handle } from '@sveltejs/kit/hooks'
+import { setPlatformEnv } from '#lib/server/db/index.js'
+import { assertProdEnv } from '#lib/server/env.js'
+import { getRequestIp, logEvent } from '#lib/server/logging.js'
+import { isCrossSiteApiMutation } from '#lib/server/request-origin.js'
+import { getCurrentUserId } from '#lib/server/user-auth.js'
+import { findUserById } from '#lib/server/users.js'
 
 assertProdEnv()
 

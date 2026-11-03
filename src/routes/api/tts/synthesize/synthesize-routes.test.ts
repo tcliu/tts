@@ -2,9 +2,9 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { resetRateLimit } from '$lib/server/rate-limit'
+import { resetRateLimit } from '#lib/server/rate-limit.js'
 
-vi.mock('$lib/server/edge-tts', () => ({
+vi.mock('#lib/server/edge-tts.js', () => ({
   synthesizeEdgeTts: vi.fn(async (text: string) => ({
     audio: new Uint8Array([1, 2, 3]),
     boundaries: [{ offset: 0, at: 0, text }],
@@ -14,9 +14,9 @@ vi.mock('$lib/server/edge-tts', () => ({
   })),
 }))
 
-import { setCachedSynthesis, synthesisCacheKey, type CachedSynthesis } from '$lib/server/tts-cache'
-import { getCachedSynthesis } from '$lib/server/tts-cache'
-import { synthesizeEdgeTts } from '$lib/server/edge-tts'
+import { setCachedSynthesis, synthesisCacheKey, type CachedSynthesis } from '#lib/server/tts-cache.js'
+import { getCachedSynthesis } from '#lib/server/tts-cache.js'
+import { synthesizeEdgeTts } from '#lib/server/edge-tts.js'
 import { createRouteEvent, jsonBody, routeHandler } from '../../../../test/route-event'
 import { POST as synthesizeRoute } from './+server'
 

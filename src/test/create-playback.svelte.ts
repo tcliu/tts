@@ -1,4 +1,4 @@
-import { usePlayback, type PlaybackDeps, type PlaybackHandle } from '$lib/use-playback.svelte'
+import { usePlayback, type PlaybackDeps, type PlaybackHandle } from '#lib/use-playback.svelte.js'
 
 export function createPlaybackHost(deps: PlaybackDeps): { playback: PlaybackHandle; dispose: () => void } {
   let handle: PlaybackHandle | null = null

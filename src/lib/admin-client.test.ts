@@ -13,7 +13,7 @@ import {
   fetchAdminSession,
   updateAdminProperties,
 } from './admin-client'
-import type { I18nStore } from './i18n.svelte'
+import type { I18nStore } from '#lib/i18n.svelte.js'
 
 const i18n: I18nStore = { locale: 'en', setLocale: () => {}, t: key => key }
 

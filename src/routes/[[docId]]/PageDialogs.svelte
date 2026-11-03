@@ -1,10 +1,10 @@
 <script lang="ts">
-  import Button from '$lib/components/Button.svelte'
-  import Buttons from '$lib/components/Buttons.svelte'
-  import BaseDialog from '$lib/components/BaseDialog.svelte'
-  import UserAuthPanel, { type AuthPanelMode } from '$lib/components/UserAuthPanel.svelte'
-  import Toast from '$lib/components/Toast.svelte'
-  import type { I18nStore } from '$lib/i18n.svelte'
+  import Button from '@codepg/ui-lib/components/Button.svelte'
+  import Buttons from '@codepg/ui-lib/components/Buttons.svelte'
+  import BaseDialog from '@codepg/ui-lib/components/BaseDialog.svelte'
+  import UserAuthPanel, { type AuthPanelMode } from '#lib/components/UserAuthPanel.svelte'
+  import Toast from '@codepg/ui-lib/components/Toast.svelte'
+  import type { I18nStore } from '#lib/i18n.svelte.js'
 
   // Document/destructive confirmations, the account and auth dialogs, and the
   // session-expired toast. Extracted verbatim from the route so `+page.svelte`

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createAppI18n } from '../i18n.svelte'
+import { createAppI18n } from '#lib/i18n.svelte.js'
 import {
   isEpochPending,
   isSynthesisPending,

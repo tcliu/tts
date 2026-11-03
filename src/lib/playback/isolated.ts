@@ -1,5 +1,5 @@
 import { segmentLanguageName } from '../ui-text'
-import type { I18nStore } from '../i18n.svelte'
+import type { I18nStore } from '#lib/i18n.svelte.js'
 import { splitHighlightRanges } from '../tts-reference'
 import { trimWhitespaceRange, highlightBoundaries, activeBoundaryAt } from './boundaries'
 import { activeHighlightRange } from '../tts-reference'

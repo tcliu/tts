@@ -4,7 +4,13 @@ A responsive text-to-speech web app.
 
 ## Setup
 
-- Build the browser app at the project root; the web UI stack and component patterns stay in this repo.
+- Build the browser app at the project root; the shared UI surface — components,
+  icons, actions, global styles, and the shared locale dictionary — arrives as
+  the `@codepg/ui-lib` package rather than living in this repo, so `npm install`
+  pulls it from npm like any other dependency. Only the app's own components
+  stay under `src/lib/`. To change the shared surface, edit the sibling
+  `ui-lib` project, publish a new version from there, and bump the dependency
+  here.
 
 ## Environment variables
 
@@ -82,8 +88,9 @@ filesystem.
 
 ## Deployment (Cloudflare Pages)
 
-Second target: `CF_PAGES=1` selects `@sveltejs/adapter-cloudflare` (see
-`svelte.config.js`). The backend is configuration, not target identity:
+Second target: `CF_PAGES=1` selects `@sveltejs/adapter-cloudflare` (the
+`sveltekit()` plugin in `vite.config.ts`). The backend is configuration, not
+target identity:
 `DATABASE_URL` keeps the Neon database, while `CLOUDFLARE_D1_DATABASE`
 provisions and binds a D1 database the app reads through the `DB` binding.
 The two are mutually exclusive — D1 mode forbids a synced `DATABASE_URL`,

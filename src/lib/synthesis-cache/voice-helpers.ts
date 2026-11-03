@@ -1,6 +1,6 @@
 import { REFERENCE_LANGUAGES } from '../tts-reference'
 import { segmentLanguageName } from '../ui-text'
-import type { Locale } from '../i18n.svelte'
+import type { Locale } from '#lib/i18n.svelte.js'
 import type { SynthesisCacheEntry } from '../tts-client'
 
 export const VOICE_LOOKUP = new Map(

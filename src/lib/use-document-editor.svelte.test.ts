@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useDocumentEditor, type DocumentEditorHandle } from './use-document-editor.svelte'
 import type { DocumentsHandle } from './use-documents.svelte'
 import type { SettingsHandle } from './use-settings.svelte'
-import { createAppI18n } from './i18n.svelte'
+import { createAppI18n } from '#lib/i18n.svelte.js'
 import { MAX_UPLOAD_BYTES } from './upload-text'
 
 function createEditor(overrides: Partial<Parameters<typeof useDocumentEditor>[0]> = {}): {

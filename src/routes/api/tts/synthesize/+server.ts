@@ -1,12 +1,11 @@
-import { json } from '@sveltejs/kit'
 import type { RequestHandler } from './$types'
-import { logAccess, logEvent, getRequestIp } from '$lib/server/logging'
-import { synthesizeEdgeTts } from '$lib/server/edge-tts'
-import { synthesisCacheKey, getCachedSynthesis, setCachedSynthesis, matchesIfNoneMatch } from '$lib/server/tts-cache'
-import { isRateLimited, RETRY_AFTER_S } from '$lib/server/rate-limit'
-import { getMaxTextLength } from '$lib/server/admin-properties'
-import { CANONICAL_SYNTHESIS_RATE } from '$lib/tts-cache-key'
-import { REFERENCE_LANGUAGES, SPEEDS } from '$lib/tts-reference'
+import { logAccess, logEvent, getRequestIp } from '#lib/server/logging.js'
+import { synthesizeEdgeTts } from '#lib/server/edge-tts.js'
+import { synthesisCacheKey, getCachedSynthesis, setCachedSynthesis, matchesIfNoneMatch } from '#lib/server/tts-cache.js'
+import { isRateLimited, RETRY_AFTER_S } from '#lib/server/rate-limit.js'
+import { getMaxTextLength } from '#lib/server/admin-properties.js'
+import { CANONICAL_SYNTHESIS_RATE } from '#lib/tts-cache-key.js'
+import { REFERENCE_LANGUAGES, SPEEDS } from '#lib/tts-reference.js'
 
 const KNOWN_VOICES = new Set(REFERENCE_LANGUAGES.flatMap(language => language.voices.map(voice => voice.edge)))
 // Client segments are capped at 500 chars; allow headroom for direct API use.
@@ -22,7 +21,7 @@ function maxTextLength(): number {
 
 // Edge TTS synthesis can take several seconds; give the serverless function
 // enough headroom. Vercel caps this per plan (Hobby: 60s max). The runtime
-// itself is set once in svelte.config.js.
+// itself is set once in the `sveltekit()` plugin in vite.config.ts.
 export const config = {
   maxDuration: 60,
 }
@@ -32,7 +31,7 @@ export const POST: RequestHandler = async event => {
   const ip = getRequestIp(event)
   const body = await request.json().catch(() => null)
   if (!body || typeof body !== 'object') {
-    return json({ error: 'invalid_request' }, { status: 400 })
+    return Response.json({ error: 'invalid_request' }, { status: 400 })
   }
 
   const text = typeof body.text === 'string' ? body.text.trim() : ''
@@ -40,20 +39,20 @@ export const POST: RequestHandler = async event => {
   const rate = typeof body.rate === 'number' && Number.isFinite(body.rate) ? body.rate : 1
 
   if (!text) {
-    return json({ error: 'text_required' }, { status: 400 })
+    return Response.json({ error: 'text_required' }, { status: 400 })
   }
   const maxText = maxTextLength()
   if (text.length > maxText) {
-    return json({ error: 'text_too_long', max_length: maxText }, { status: 413 })
+    return Response.json({ error: 'text_too_long', max_length: maxText }, { status: 413 })
   }
   if (!voice) {
-    return json({ error: 'voice_required' }, { status: 400 })
+    return Response.json({ error: 'voice_required' }, { status: 400 })
   }
   if (!KNOWN_VOICES.has(voice)) {
-    return json({ error: 'unknown_voice' }, { status: 400 })
+    return Response.json({ error: 'unknown_voice' }, { status: 400 })
   }
   if (!(SPEEDS as readonly number[]).includes(rate)) {
-    return json({ error: 'invalid_rate' }, { status: 400 })
+    return Response.json({ error: 'invalid_rate' }, { status: 400 })
   }
 
   const synthesisRate = CANONICAL_SYNTHESIS_RATE
@@ -110,7 +109,7 @@ export const POST: RequestHandler = async event => {
         spoken_start: cached.value.spokenStart,
         spoken_end: cached.value.spokenEnd,
       }
-      return json(wireValue, { headers: { 'Cache-Control': 'no-store', ETag: cached.etag } })
+      return Response.json(wireValue, { headers: { 'Cache-Control': 'no-store', ETag: cached.etag } })
     }
 
     if (isRateLimited(ip)) {
@@ -119,11 +118,11 @@ export const POST: RequestHandler = async event => {
         action: 'tts_synthesize_rate_limited',
         details: { voice, rate, text_length: text.length, retry_after_s: RETRY_AFTER_S, level: 'WARN' },
       })
-      return json({ error: 'rate_limited' }, { status: 429, headers: { 'Retry-After': String(RETRY_AFTER_S) } })
+      return Response.json({ error: 'rate_limited' }, { status: 429, headers: { 'Retry-After': String(RETRY_AFTER_S) } })
     }
 
     const result = await synthesizeEdgeTts(text, voice, synthesisRate)
-    const stored: import('$lib/server/tts-cache').CachedSynthesis = {
+    const stored: import('#lib/server/tts-cache.js').CachedSynthesis = {
       audio: Buffer.from(result.audio).toString('base64'),
       boundaries: result.boundaries,
       wordBoundaries: result.wordBoundaries,
@@ -154,7 +153,7 @@ export const POST: RequestHandler = async event => {
         elapsed_ms: Date.now() - startedAt,
       },
     })
-    return json(payload, { headers: { 'Cache-Control': 'no-store', ETag: etag } })
+    return Response.json(payload, { headers: { 'Cache-Control': 'no-store', ETag: etag } })
   } catch (error) {
     logAccess({
       event,
@@ -169,6 +168,6 @@ export const POST: RequestHandler = async event => {
         elapsed_ms: Date.now() - startedAt,
       },
     })
-    return json({ error: 'synthesis_failed' }, { status: 502 })
+    return Response.json({ error: 'synthesis_failed' }, { status: 502 })
   }
 }

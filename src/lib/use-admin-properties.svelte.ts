@@ -5,8 +5,8 @@ import {
   resetAdminProperty,
   updateAdminProperties,
   type AdminProperty,
-} from '$lib/admin-client'
-import type { MessageKey, I18nStore } from '$lib/i18n.svelte'
+} from '#lib/admin-client.js'
+import type { MessageKey, I18nStore } from '#lib/i18n.svelte.js'
 
 export function useAdminProperties(onSignedOut: () => void) {
   let properties = $state<AdminProperty[]>([])

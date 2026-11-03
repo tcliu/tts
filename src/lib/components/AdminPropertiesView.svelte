@@ -1,15 +1,15 @@
 <script lang="ts">
-  import Button from './Button.svelte'
-  import Chip from './Chip.svelte'
-  import ResetIcon from '$lib/icons/ResetIcon.svelte'
-  import RefreshIcon from '$lib/icons/RefreshIcon.svelte'
-  import SaveIcon from '$lib/icons/SaveIcon.svelte'
-  import SearchInput from './SearchInput.svelte'
-  import CloseIcon from '$lib/icons/CloseIcon.svelte'
+  import Button from '@codepg/ui-lib/components/Button.svelte'
+  import Chip from '@codepg/ui-lib/components/Chip.svelte'
+  import ResetIcon from '@codepg/ui-lib/icons/ResetIcon.svelte'
+  import RefreshIcon from '@codepg/ui-lib/icons/RefreshIcon.svelte'
+  import SaveIcon from '@codepg/ui-lib/icons/SaveIcon.svelte'
+  import SearchInput from '@codepg/ui-lib/components/SearchInput.svelte'
+  import CloseIcon from '@codepg/ui-lib/icons/CloseIcon.svelte'
   import AdminPropertyRow from './AdminPropertyRow.svelte'
-  import { adminErrorMessage, type AdminProperty } from '$lib/admin-client'
-  import { getI18nContext, type MessageKey } from '$lib/i18n.svelte'
-  import type { useAdminProperties } from '$lib/use-admin-properties.svelte'
+  import { adminErrorMessage, type AdminProperty } from '#lib/admin-client.js'
+  import { getI18nContext, type MessageKey } from '#lib/i18n.svelte.js'
+  import type { useAdminProperties } from '#lib/use-admin-properties.svelte.js'
 
   interface Props {
     propertiesState: ReturnType<typeof useAdminProperties>

@@ -1,6 +1,6 @@
 import { SPEEDS } from '../tts-reference'
 import { toWrittenLang } from '../tts-reference'
-import type { I18nStore } from '../i18n.svelte'
+import type { I18nStore } from '#lib/i18n.svelte.js'
 import { getCachedSynthesis } from '../tts-client'
 import { readAudioDuration } from './audio-helpers'
 import { buildSegmentMeta } from '../playback/segment-meta'

@@ -1,5 +1,5 @@
 import { goto } from '$app/navigation'
-import { AdminAuthError, adminErrorCode, adminLogout, fetchAdminSession } from '$lib/admin-client'
+import { AdminAuthError, adminErrorCode, adminLogout, fetchAdminSession } from '#lib/admin-client.js'
 
 export type AdminAuthState = 'checking' | 'unauthenticated' | 'authenticated' | 'error'
 

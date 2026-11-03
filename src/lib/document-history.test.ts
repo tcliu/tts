@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('$app/environment', () => ({ browser: true }))
-vi.mock('$app/paths', () => ({ base: '' }))
+vi.mock('$app/env', () => ({ browser: true }))
+vi.mock('$app/paths', () => ({ resolve: (pathname: string) => `/${pathname}` }))
+vi.mock('$app/navigation', () => ({ goto: vi.fn(() => Promise.resolve()) }))
 
+import { goto } from '$app/navigation'
 import {
   buildDocUrl,
   lastDocUrl,
@@ -13,9 +15,11 @@ import {
   replaceDocHistory,
 } from './document-history'
 
+const gotoMock = vi.mocked(goto)
+
 describe('document-history', () => {
   afterEach(() => {
-    vi.restoreAllMocks()
+    vi.clearAllMocks()
     localStorage.clear()
     window.history.replaceState(null, '', '/')
   })
@@ -42,27 +46,32 @@ describe('document-history', () => {
     expect(parseDocId()).toBeNull()
   })
 
-  it('pushes a history entry when the url changes', () => {
+  it('pushes a history entry with a shallow navigation when the url changes', () => {
     window.history.replaceState(null, '', '/')
-    const spy = vi.spyOn(window.history, 'pushState')
     pushDocHistory('doc-1')
-    expect(spy).toHaveBeenCalledOnce()
-    expect(window.location.pathname).toBe('/doc-1')
+    expect(gotoMock).toHaveBeenCalledOnce()
+    expect(gotoMock).toHaveBeenCalledWith('/doc-1', {
+      shallow: true,
+      replace: false,
+      state: { docId: 'doc-1' },
+    })
   })
 
   it('does not push a duplicate entry for the current url', () => {
     window.history.replaceState(null, '', '/doc-1')
-    const spy = vi.spyOn(window.history, 'pushState')
     pushDocHistory('doc-1')
-    expect(spy).not.toHaveBeenCalled()
+    expect(gotoMock).not.toHaveBeenCalled()
   })
 
-  it('replaces state without adding a history entry', () => {
+  it('replaces the current entry with a shallow navigation', () => {
     window.history.replaceState(null, '', '/')
-    const spy = vi.spyOn(window.history, 'replaceState')
     replaceDocHistory('doc-2')
-    expect(spy).toHaveBeenCalledOnce()
-    expect(window.location.pathname).toBe('/doc-2')
+    expect(gotoMock).toHaveBeenCalledOnce()
+    expect(gotoMock).toHaveBeenCalledWith('/doc-2', {
+      shallow: true,
+      replace: true,
+      state: { docId: 'doc-2' },
+    })
   })
 
   it('strips a trailing slash from the docId', () => {

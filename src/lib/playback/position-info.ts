@@ -1,4 +1,4 @@
-import type { I18nStore } from '../i18n.svelte'
+import type { I18nStore } from '#lib/i18n.svelte.js'
 import type { StatusReason } from './types'
 
 // Status-strip facts for the segment at the slider position: resolve the

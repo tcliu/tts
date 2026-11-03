@@ -1,10 +1,10 @@
 <script lang="ts">
-  import Button from './Button.svelte'
-  import SearchInput from './SearchInput.svelte'
-  import DocumentIcon from '$lib/icons/DocumentIcon.svelte'
-  import PlusIcon from '$lib/icons/PlusIcon.svelte'
-  import { getI18nContext } from '$lib/i18n.svelte'
-  import type { StoredDocument } from '$lib/use-documents.svelte'
+  import Button from '@codepg/ui-lib/components/Button.svelte'
+  import SearchInput from '@codepg/ui-lib/components/SearchInput.svelte'
+  import DocumentIcon from '@codepg/ui-lib/icons/DocumentIcon.svelte'
+  import PlusIcon from '@codepg/ui-lib/icons/PlusIcon.svelte'
+  import { getI18nContext } from '#lib/i18n.svelte.js'
+  import type { StoredDocument } from '#lib/use-documents.svelte.js'
 
   interface Props {
     documents: StoredDocument[]

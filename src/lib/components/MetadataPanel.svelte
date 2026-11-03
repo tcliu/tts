@@ -1,16 +1,16 @@
 <script lang="ts">
   import { tick } from 'svelte'
-  import Button from './Button.svelte'
-  import SearchInput from './SearchInput.svelte'
-  import RefreshIcon from '$lib/icons/RefreshIcon.svelte'
-  import FollowIcon from '$lib/icons/FollowIcon.svelte'
-  import MaximizeIcon from '$lib/icons/MaximizeIcon.svelte'
-  import MinimizeIcon from '$lib/icons/MinimizeIcon.svelte'
-  import ChevronDownIcon from '$lib/icons/ChevronDownIcon.svelte'
-  import SpeakerIcon from '$lib/icons/SpeakerIcon.svelte'
-  import type { MetadataHandle } from '$lib/use-metadata.svelte'
-  import type { PlaybackHandle } from '$lib/use-playback.svelte'
-  import { getI18nContext } from '$lib/i18n.svelte'
+  import Button from '@codepg/ui-lib/components/Button.svelte'
+  import SearchInput from '@codepg/ui-lib/components/SearchInput.svelte'
+  import RefreshIcon from '@codepg/ui-lib/icons/RefreshIcon.svelte'
+  import FollowIcon from '@codepg/ui-lib/icons/FollowIcon.svelte'
+  import MaximizeIcon from '@codepg/ui-lib/icons/MaximizeIcon.svelte'
+  import MinimizeIcon from '@codepg/ui-lib/icons/MinimizeIcon.svelte'
+  import ChevronDownIcon from '@codepg/ui-lib/icons/ChevronDownIcon.svelte'
+  import SpeakerIcon from '@codepg/ui-lib/icons/SpeakerIcon.svelte'
+  import type { MetadataHandle } from '#lib/use-metadata.svelte.js'
+  import type { PlaybackHandle } from '#lib/use-playback.svelte.js'
+  import { getI18nContext } from '#lib/i18n.svelte.js'
 
   interface Props {
     metadata: MetadataHandle

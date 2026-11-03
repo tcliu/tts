@@ -1,4 +1,4 @@
-import { RESYNC_DEBOUNCE_MS } from '$lib/use-metadata.svelte'
+import { RESYNC_DEBOUNCE_MS } from '#lib/use-metadata.svelte.js'
 
 export function createWarmCacheController(deps: {
   getContent: () => string

@@ -105,7 +105,7 @@ speeds, text segmentation, and sequential segment playback behavior.
   dismissal both gated on the same `lg` breakpoint. Floating dismissal (Escape,
   backdrop tap) closes the drawer and returns focus to the trigger; a collapsed
   docked pane unmounts, so no hidden control stays keyboard focusable.
-- History: the page lives at `src/routes/[[docId]]/+page.svelte` (optional single segment) so `/{docId}` deep-links render the same shell and avoid a 404. Navigation is reflected as `{base}/{docId}` (base path for a fresh buffer) via `src/lib/document-history.ts`; Open, New, Save, Clone, and Delete-current push a new entry (`pushDocHistory`), pure content edits do not, `popstate` and initial load replay through the single guarded path `editor.handleHistoryNavigation` (which reverts with `replaceDocHistory` when the discard/playback gates trip).
+- History: the page lives at `src/routes/[[docId]]/+page.svelte` (optional single segment) so `/{docId}` deep-links render the same shell and avoid a 404. Navigation is reflected as `{base}/{docId}` (base path for a fresh buffer) via `src/lib/document-history.ts`; Open, New, Save, Clone, and Delete-current push a new entry (`pushDocHistory`), pure content edits do not, `popstate` and initial load replay through the single guarded path `editor.handleHistoryNavigation` (which reverts with `replaceDocHistory` when the discard/playback gates trip). The entries are created by a shallow `goto` (`{ shallow: true, state: { docId } }`), not by raw `history.pushState`/`replaceState`: kit 3 owns its history metadata, and keeping the editor mounted is the whole point of the single-page route. `$app/paths` no longer exports `base`; `document-history.ts` derives the root from `resolve('')`.
 - Playback toolbar: container-query ladder (`@container`, 9 bands `tiny→full`
   in `toolbar-ladder.ts`) with paired `TOOLBAR_BANDS`/`INLINE_AT_BAND`/
   `REVEAL_CLASS` literals; thresholds are calibrated at `--text-sm`
@@ -140,16 +140,17 @@ speeds, text segmentation, and sequential segment playback behavior.
    length, and returns base64 MP3 audio with sentence-boundary metadata as
    `snake_case` fields (`word_boundaries`, `spoken_start`, `spoken_end`) per
    `references/api-client.md`; the client maps to `camelCase` at the boundary
-   and accepts legacy `camelCase` during rollout, and `$lib/server/tts-cache`
+   and accepts legacy `camelCase` during rollout, and `#lib/server/tts-cache`
    normalizes both shapes on read.
-- `$lib/server/edge-tts` speaks to the Edge read-aloud WebSocket service with
-  an overall timeout; any close that bypasses the completion signal fails the
-  request rather than leaving it pending.
+- `#lib/server/edge-tts` speaks to the Edge read-aloud WebSocket service with
+  the current v2 `Sec-MS-GEC` token and MUID cookie, plus an overall timeout;
+  any close that bypasses the completion signal fails the request rather than
+  leaving it pending.
 - `POST /api/tts/synthesize` is rate-limited per IP (`TTS_RATE_LIMIT_MAX` per
   60s, default `60` via `src/lib/server/rate-limit.ts` `RETRY_AFTER_S`); cache
   hits / `304` are exempt and do not count toward the budget.
-- `$lib/server/tts-cache` persists synthesis results on disk under `.tts/`
-  behind an injectable directory, keyed by the shared `$lib/tts-cache-key`
+- `#lib/server/tts-cache` persists synthesis results on disk under `.tts/`
+  behind an injectable directory, keyed by the shared `#lib/tts-cache-key`
   builder, with a time-to-live envelope stamped with a content-hash ETag;
   a request carrying `If-None-Match` that matches answers `304` without body.
 - The client keeps a small LRU of decoded blobs for the session and mirrors
@@ -329,11 +330,12 @@ speeds, text segmentation, and sequential segment playback behavior.
 - A pre-paint inline script in `app.html` applies the stored theme before first
   paint; its allowlist must stay in lockstep with the theme union and its
   validation in `use-settings`.
-- Components keep literal default-theme utility classes. `src/styles.css`
-  re-themes centrally by overriding Tailwind palette variables per
-  `[data-theme='…']` block; the mapping rules are documented there. Ink on
-  vivid accent fills uses the fixed `text-onaccent` token, never a remapped
-  slate grade.
+- Components keep literal default-theme utility classes. The
+  `@codepg/ui-lib` stylesheet re-themes centrally by overriding Tailwind
+  palette variables per `[data-theme='…']` block; the mapping rules are
+  documented there. `src/styles.css` imports that sheet and adds only app
+  tokens (the CodeMirror chrome per theme). Ink on vivid accent fills uses the
+  fixed `text-onaccent` token, never a remapped slate grade.
 - The editor swaps its CodeMirror base theme and chrome colors through a
   compartment driven by the same theme value.
 - The theme menu's option list, localized labels, and per-option icon map

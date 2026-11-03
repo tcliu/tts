@@ -1,9 +1,8 @@
-import { json } from '@sveltejs/kit'
 import type { RequestHandler } from './$types'
-import { isAdminSession } from '$lib/server/admin-auth'
-import { clearServerCache, deleteServerCacheEntries, loadServerCacheOverview } from '$lib/server/tts-cache'
-import { getRequestIp, logEvent } from '$lib/server/logging'
-import type { ServerCacheEntry, ServerCacheStats } from '$lib/server/tts-cache'
+import { isAdminSession } from '#lib/server/admin-auth.js'
+import { clearServerCache, deleteServerCacheEntries, loadServerCacheOverview } from '#lib/server/tts-cache.js'
+import { getRequestIp, logEvent } from '#lib/server/logging.js'
+import type { ServerCacheEntry, ServerCacheStats } from '#lib/server/tts-cache.js'
 
 function toWire(entries: ServerCacheEntry[], stats: ServerCacheStats) {
   return {
@@ -20,16 +19,16 @@ function toWire(entries: ServerCacheEntry[], stats: ServerCacheStats) {
 
 export const GET: RequestHandler = async ({ cookies }) => {
   if (!isAdminSession({ cookies })) {
-    return json({ error: 'session_required' }, { status: 401 })
+    return Response.json({ error: 'session_required' }, { status: 401 })
   }
   const overview = await loadServerCacheOverview()
-  return json(toWire(overview.entries, overview.stats))
+  return Response.json(toWire(overview.entries, overview.stats))
 }
 
 export const DELETE: RequestHandler = async event => {
   const { cookies, request, url } = event
   if (!isAdminSession({ cookies })) {
-    return json({ error: 'session_required' }, { status: 401 })
+    return Response.json({ error: 'session_required' }, { status: 401 })
   }
   const startedAt = Date.now()
   const ip = getRequestIp(event)
@@ -50,7 +49,7 @@ export const DELETE: RequestHandler = async event => {
     const { deleted } = await clearServerCache()
     const overview = await loadServerCacheOverview()
     logEvent({ ip, action: 'admin_cache_clear_end', details: { deleted, elapsed_ms: Date.now() - startedAt } })
-    return json(toWire(overview.entries, overview.stats))
+    return Response.json(toWire(overview.entries, overview.stats))
   }
 
   logEvent({ ip, action: 'admin_cache_clear_entries_start', details: { requested: keys.length } })
@@ -75,5 +74,5 @@ export const DELETE: RequestHandler = async event => {
     action: 'admin_cache_clear_entries_end',
     details: { requested: keys.length, deleted, elapsed_ms: Date.now() - startedAt },
   })
-  return json(toWire(freshEntries, freshStats))
+  return Response.json(toWire(freshEntries, freshStats))
 }

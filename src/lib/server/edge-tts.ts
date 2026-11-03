@@ -1,13 +1,18 @@
-import { createHash, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import WebSocket from 'ws'
 import type { RawData } from 'ws'
-import { parseEdgeMetadata, type TtsBoundary } from '$lib/tts-reference'
+import { parseEdgeMetadata, type TtsBoundary } from '#lib/tts-reference.js'
 import { getEdgeTtsTimeoutMs } from './admin-properties'
+import { generateMuid, generateSecMsGecToken } from './edge-drm'
 
 const EDGE_TOKEN = '6A5AA1D4EAFF4E9FB37E23D68491D6F4'
 const EDGE_CHROMIUM = '143.0.3650.75'
-const WINDOWS_FILE_TIME_EPOCH = 11644473600n
+const EDGE_GEC_VERSION = `2-${EDGE_CHROMIUM}`
 const DEFAULT_SYNTHESIS_TIMEOUT_MS = 30_000
+const EDGE_BASE_HEADERS = {
+  'Accept-Encoding': 'gzip, deflate, br, zstd',
+  'Accept-Language': 'en-US,en;q=0.9',
+}
 
 function synthesisTimeoutMs(): number {
   try {
@@ -18,12 +23,6 @@ function synthesisTimeoutMs(): number {
 }
 const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0'
-
-function edgeSecMsGecToken() {
-  const ticks = BigInt(Math.floor(Date.now() / 1000 + Number(WINDOWS_FILE_TIME_EPOCH))) * 10000000n
-  const roundedTicks = ticks - (ticks % 3000000000n)
-  return createHash('sha256').update(`${roundedTicks}${EDGE_TOKEN}`, 'ascii').digest('hex').toUpperCase()
-}
 
 function escapeXml(value: string) {
   return value
@@ -58,13 +57,17 @@ export async function synthesizeEdgeTts(
   const spokenText = edgeVoice.startsWith('zh') ? normalizeForChineseVoice(text) : text
   const url =
     'wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1' +
-    `?TrustedClientToken=${EDGE_TOKEN}&Sec-MS-GEC=${edgeSecMsGecToken()}&Sec-MS-GEC-Version=1-${EDGE_CHROMIUM}` +
+    `?TrustedClientToken=${EDGE_TOKEN}&Sec-MS-GEC=${generateSecMsGecToken()}&Sec-MS-GEC-Version=${EDGE_GEC_VERSION}` +
     `&ConnectionId=${randomUUID().replaceAll('-', '')}`
 
   const ws = new WebSocket(url, {
     headers: {
+      ...EDGE_BASE_HEADERS,
       'User-Agent': USER_AGENT,
+      Pragma: 'no-cache',
+      'Cache-Control': 'no-cache',
       Origin: 'chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold',
+      Cookie: `muid=${generateMuid()};`,
     },
   })
 

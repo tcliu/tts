@@ -7,7 +7,7 @@ import {
   toWrittenLang,
   voiceForSelection,
 } from './tts-reference'
-import { getI18nContext, type Locale, type I18nStore } from './i18n.svelte'
+import { getI18nContext, type Locale, type I18nStore } from '#lib/i18n.svelte.js'
 
 const STORAGE_KEY = 'tts:web-settings'
 const SAVE_DEBOUNCE_MS = 300

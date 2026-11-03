@@ -11,7 +11,7 @@ import {
 } from './tts-reference'
 import { getCachedSynthesis, peekCachedSynthesis } from './tts-client'
 import { CANONICAL_SYNTHESIS_RATE, canonicalRate } from './tts-cache-key'
-import type { I18nStore } from './i18n.svelte'
+import type { I18nStore } from '#lib/i18n.svelte.js'
 import {
   hasNonEmptySelection,
   trimmedContentRange,

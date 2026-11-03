@@ -1,4 +1,4 @@
-import type { I18nStore } from '../i18n.svelte'
+import type { I18nStore } from '#lib/i18n.svelte.js'
 import type { DocumentsHandle } from '../use-documents.svelte'
 
 export type DiscardKind = 'new' | 'open' | 'delete' | 'clone' | 'upload' | 'reset'

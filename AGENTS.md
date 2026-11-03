@@ -40,14 +40,31 @@ Project-specific development conventions for the TTS web app.
   guarded by `src/lib/segmentation-parity.test.ts` over a shared corpus; keep
   both implementations in step (the reference script exports its segmentation
   helpers behind a direct-execution guard so tests can import it).
-- The canonical source for the shared UI primitives, icons, actions, and generic
-  scripts is the sibling `ui-lib` project. Vendor them through the `unify` skill
-  and port a shared-component fix back there in the same change; `ui-lib`'s
-  parity gate fails otherwise.
-- Vendor a parity-gated component's non-gated global rule from ui-lib alongside
-  the component (the portaled `Tooltip` needs `src/styles.css`'s `.st-tooltip`);
-  without it the component silently loses its styling — no `position: fixed`
-  drops the portaled box into normal flow and adds a page scrollbar.
+- The shared UI primitives, icons, actions, and their generic modules arrive as
+  the `@codepg/ui-lib` package, not as a vendored copy: import them by name
+  (`@codepg/ui-lib/components/Button.svelte`) and keep only the app's own
+  components under `src/lib/`. A shared fix belongs in the sibling `ui-lib`
+  project, which republishes the package and the app then bumps; never fork a
+  shared module here. That package also ships the shared global rules, so
+  `src/styles.css` only imports its stylesheet and adds app tokens, and the
+  app's i18n dictionary merges over the shared one through
+  `src/lib/i18n.svelte.ts`.
+- A contract the package owns internally (for example `TEXT_SIZE` ↔ the
+  stylesheet's `@source inline` list) is tested in `ui-lib`; the app's suite
+  tests app behavior plus the cross-boundary contract it depends on (theme ids ↔
+  the package palettes).
+- The generic `scripts/` helpers are still vendored from the sibling `ui-lib`
+  project: sync them through the `unify` skill and port a fix back there in the
+  same change; `ui-lib`'s parity gate fails otherwise.
+- The app's own modules are imported through the `#lib/*` subpath alias
+  (SvelteKit 3 removed `$lib`), declared twice: `imports` in `package.json` for
+  the runtime and `paths` in `tsconfig.json` for the type layer. `paths` is not
+  redundant — without it TypeScript only reaches the ambient `*.svelte`
+  wildcard, so component props silently stop being checked. Specifiers carry
+  the emitted extension (`#lib/foo.js`, `#lib/Foo.svelte`).
+- SvelteKit configuration lives in the `sveltekit()` plugin in `vite.config.ts`
+  (kit 3 no longer reads `svelte.config.js`); the `CF_PAGES=1` dual-adapter
+  switch is resolved inside the config function so a dotenv value is honored.
 - Component attributes stay camelCase.
 - Plain-text hints on the shared controls use the `tooltip` prop, rendered
   through the shared `Tooltip` component; a disabled `Button`'s tooltip rides
@@ -62,18 +79,11 @@ Project-specific development conventions for the TTS web app.
   `~/.agents/references/ui-patterns.md` (Shared components), never a raw
   `<button>`; skin-carrying buttons keep raw markup per that reference's
   documented exceptions.
-- Icons are single-purpose components in `src/lib/icons/`, one per glyph, each
-  taking optional `className` and `size` props and sized by the shared
-  `resolveIconPx(size)`. Every square glyph is authored directly in the one
-  square viewBox (`0 0 20 20`) with its artwork already normalized to fill the
-  box on the dominant axis and written on the 0.01 unit grid, so no per-icon
-  transform fit sits between the artwork and the grid; the caret pair keeps its
-  non-square crop as the one triangle a quarter turn apart (up/down for the table
-  sort pair, left/right for navigation and disclosure), and the chevrons take a
-  `regular` (2.43) or `bold` (4.5) stroke from `chevron-stroke.ts`. Reuse an
-  existing icon component instead of
-  inlining an SVG; `src/lib/icons/__tests__/icon-viewbox.test.ts` guards the
-  convention.
+- Icons come from `@codepg/ui-lib/icons/*` like the other shared primitives; the
+  app keeps no glyphs of its own. Import the glyph by name and reuse it instead
+  of inlining an SVG; an icon inside a `Button`'s `icon` snippet carries no
+  `size` because the button's box sizes it. Adding a glyph is a `ui-lib` change
+  that arrives with the next package version.
 - Do not read or reuse any archived web implementation under `archive/`; it is
   out of scope for this project.
 - Apply code changes in a separate git branch and worktree under `.worktrees/`
@@ -100,9 +110,9 @@ Project-specific development conventions for the TTS web app.
 - Log server-side state-changing actions through `src/lib/server/logging` per
   `logging.md` (structured `ip=<ip> action=<action> ...`, `_start`/`_end` with
   `elapsed_ms` for async ops); never log secrets, tokens, or document contents.
-  The line format is owned by the dependency-free `src/lib/log-format.mjs`,
-  imported by both `src/lib/server/logging.ts` and `scripts/log-event.mjs`, so
-  the server and CLI runtimes cannot drift.
+  The line format is owned by the dependency-free
+  `src/lib/server/log-format.mjs`, imported by both `src/lib/server/logging.ts`
+  and `scripts/log-event.mjs`, so the server and CLI runtimes cannot drift.
 - Validate required prod env at startup and fail fast on missing credentials.
 - Authenticate via self-registration at `/login` with HMAC-signed `httpOnly`
   `sameSite=strict` sessions; normalize usernames/emails, hash with scrypt,
@@ -161,18 +171,25 @@ Project-specific development conventions for the TTS web app.
   selection may scope the controls and Info panel before playback but must not
   pre-highlight until Play is clicked.
 - Document navigation is reflected in the URL as `{base}/{docId}` and
-  history-backed so Back/Forward moves between documents.
+  history-backed so Back/Forward moves between documents. The entries are
+  created with a shallow `goto(url, { shallow: true, state: { docId } })` from
+  `src/lib/document-history.ts`, never a raw `history.pushState`/
+  `replaceState`, so the kit router's own history state stays consistent.
 - All user-facing strings go through the context i18n store (`src/lib/i18n.svelte.ts`):
   components call `getI18nContext()` once and render `i18n.t('dotted.key')`;
   plain `.ts` helpers receive the store explicitly instead of calling
-  `getContext`. Locale dictionaries are nested `as const` trees grouped by
-  feature (`src/lib/locales/{en,zh-CN,zh-TW}.ts`): `en` defines the key set
-  (`MessageKey` is its recursive dotted-path union) and every other locale is
-  typed `LocaleMessages<typeof en>`, so a missing key fails the build. Add each
-  new string to every locale (`en`, `zh-TW`, `zh-CN`).
+  `getContext`. Locale dictionaries are nested trees grouped by feature
+  (`src/lib/locales/{en,zh-CN,zh-TW}.ts`): `en` defines the app's own key set
+  and every other locale is typed `LocaleMessages<typeof en>`, so a missing key
+  fails the build. Never re-declare a key the package's shared dictionary
+  already defines — only define it, at the call site's locale, when the app's
+  wording deliberately differs (with a one-line rationale beside it). Add each
+  new app string to every locale (`en`, `zh-TW`, `zh-CN`).
   Keys are namespaced by area (`auth.signIn.failed`, `cache.clearAll`,
   `table.text`); `admin.*` stays flat because the server resolves those keys
-  dynamically. The store factory/type are the generic `createAppI18n()`/`I18nStore`.
+  dynamically. `MessageKey` is the dotted-path union of the merged dictionary,
+  so a shared key and an app key are both valid; the store factory/type are the
+  generic `createAppI18n()`/`I18nStore`.
   Surface server failures as stable wire codes mapped to
   localized strings; never surface raw English literals or technical detail
   as user-facing errors. Locale persistence stays in the `tts:web-settings`
@@ -240,9 +257,10 @@ Project-specific development conventions for the TTS web app.
 
 ## Theming
 
-- Theme palettes live only in `src/styles.css` as `[data-theme]` overrides of
-  the Tailwind palette variables; do not add per-component theme conditionals
-  or duplicate palette values.
+- Theme palettes live only in the package stylesheet as `[data-theme]` overrides
+  of the Tailwind palette variables; do not add per-component theme conditionals
+  or duplicate palette values locally. `src/styles.css` carries only app tokens
+  (the playback-toolbar container rungs and the per-theme CodeMirror chrome).
 - Ink on vivid accent fills uses the fixed `text-onaccent` token, never a
   remapped slate grade.
 - Adding or renaming a theme means updating every sync point in one change;
