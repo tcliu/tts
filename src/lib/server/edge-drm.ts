@@ -17,8 +17,9 @@ const TICKS_PER_SECOND = 1e7
 const WINDOW_SECONDS = 300
 const UINT32_MASK = 0xffffffffn
 
-// Bytes of the digest input that seed the variant: the token input has a fixed
-// 7-byte salt prefix, and the padding length below is computed from it.
+// Bytes of the digest input that seed the variant: the token input carries a
+// fixed 7-byte salt prefix, and both the padding length and `sha256Init`'s
+// 3-byte + 4-byte split assume exactly this layout. Change them together.
 const SALT_LENGTH = 7
 
 // Standard FIPS 180-4 initial hash values, used as the variant's output offset.
@@ -342,8 +343,9 @@ function sha256Init(salt: readonly number[]): bigint[] {
 }
 
 // Fixed term of the variant's padding length (`offset + input.length` is the
-// byte length it encodes). It is part of the token format, not derived from the
-// input, so it must stay in step with the reference implementation.
+// byte length it encodes): `57 = 64 - SALT_LENGTH`, because the length field
+// counts a whole salt block. It is part of the token format, not derived from
+// the input, so it must stay in step with the reference implementation.
 const PADDING_LENGTH_OFFSET = 57
 
 function sha256Digest(saltAndMessage: readonly number[]): Buffer {
