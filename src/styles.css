@@ -1,24 +1,11 @@
-@import 'tailwindcss';
+/* The shared surface's stylesheet carries the Tailwind entry, the size-scale
+   tokens, the shared palette and theme overrides, the toast tokens, the base
+   document chrome and the portaled `.st-tooltip` rule. The app contributes
+   only its own tokens: the playback-toolbar container rungs and the CodeMirror
+   chrome. */
+@import '@codepg/ui-lib/styles.css';
 
 @theme {
-  /* The shared text scale names the steps the size stack does not cover:
-     `text-md` is the middle step between Tailwind's `text-sm` and `text-lg`,
-     and the shared `TEXT_SIZE` map (kept byte-identical with ui-lib) still
-     emits it. Without this variable `text-md` would generate no utility and
-     silently fall back to the inherited size. */
-  --text-md: 1rem; /* 16px */
-
-  /* Phone cutoff shared with PHONE_SHEET_MAX in dropdown-chrome (matchMedia).
-     Named so the touch-row height floors use `max-phone:` instead of an
-     arbitrary media value. */
-  --breakpoint-phone: 27.999rem;
-
-  /* Transient hint layer: above portalled z-40 dialogs (which paint after the
-     layout host in body order) and below the z-50 dev tag. The `--z-index-*`
-     namespace is what Tailwind v4 turns into the `z-tooltip` utility; a
-     `--z-*` name would emit an unused variable and silently drop the class. */
-  --z-index-tooltip: 45;
-
   /* Playback-toolbar reveal rungs, calibrated to measured button widths
       (labels at --text-sm, worst-case Latin metrics) at the toolbar's container
       width (viewport minus the 12px main padding each side). Do not reuse the
@@ -29,34 +16,13 @@
   --container-tts-copy: 27rem; /* 432px: 5 buttons + menu fits at 457px viewport (433px container) with ~9px slack */
   --container-tts-six: 31.75rem; /* 508px: 6 buttons + menu fits at 535px viewport (511px container) with ~4px slack */
   --container-tts-full: 44rem; /* 704px: full saved-doc row without menu */
-
-  /* Ink used on vivid accent fills (primary/danger buttons). Deliberately not
-     overridden per theme: dark ink stays readable on accent-500 backgrounds
-     in both themes. */
-  --color-onaccent: rgb(2 6 23);
 }
 
-@source inline("text-xs text-sm text-md text-lg text-xl");
-
 :root {
-  color-scheme: dark;
-  --toast-success-bg: #27ae49;
-  --toast-success-fg: #ffffff;
-  --toast-success-border: #168337;
-  --toast-info-bg: #18a4b8;
-  --toast-info-fg: #ffffff;
-  --toast-info-border: #0d7180;
-  --toast-warning-bg: #f0b800d1;
-  --toast-warning-fg: #ffffff;
-  --toast-warning-border: #b38300c6;
-  --toast-error-bg: #df3046;
-  --toast-error-fg: #ffffff;
-  --toast-error-border: #a91d2f;
-
-
-  /* CodeMirror chrome — see src/lib/components/CodeEditor.svelte. Values are
-     consumed via var(--cm-*) inside EditorView.theme so the palette lives
-     only here alongside the Tailwind remaps. */
+  /* CodeMirror chrome: the shared CodeEditor reads these through var(--cm-*)
+     inside its EditorView theme, so the palette lives only here alongside the
+     shared Tailwind remaps. These are the dark default; each theme overrides
+     them below. */
   --cm-caret: rgb(103 232 249);
   --cm-gutterColor: rgb(100 116 139);
   --cm-gutterBorder: rgb(51 65 85);
@@ -68,98 +34,7 @@
   --cm-playbackHighlightSelected: rgba(52, 211, 153, 0.32);
 }
 
-/*
- * Alternate themes.
- *
- * Components keep their literal default-theme utility classes; because
- * Tailwind v4 compiles every palette utility to a `var(--color-<name>-<grade>)`
- * reference, overriding those variables under [data-theme='…'] re-themes the
- * whole app centrally. Mapping rules per theme:
- *   - Light themes ('light', 'sepia', 'sky', 'mint', 'lavender') mirror the
- *     slate scale around its midpoint so surface/border/text roles invert
- *     (slate-900 becomes white so panels read raised on the canvas), and
- *     darken accent grades 100–400 so text/hover roles keep AA contrast on
- *     light surfaces.
- *   - Dark variants ('ember', 'nebula', 'forest', 'midnight') shift surface
- *     and text hues; text grades stay light and hover fills brighten past
- *     the base.
- *   - 'sepia' and 'ember' remap cyan to amber so the accent family matches
- *     their warm palettes; 'nebula' and 'lavender' remap cyan to violet;
- *     'forest' and 'mint' remap cyan to emerald; 'midnight' remaps it to
- *     sky-blue.
- * Grade 500+ accents are otherwise untouched: vivid accent fills work on both
- * dark and light surfaces. When introducing new colors, prefer grades these
- * mappings already cover so components theme automatically. Colored shadows
- * (shadow-slate-950/*) intentionally flatten to faint glows on light canvases;
- * panels rely on borders for definition there.
- */
-[data-theme='light'],
-[data-theme='sepia'],
-[data-theme='sky'],
-[data-theme='mint'],
-[data-theme='lavender'] {
-  --toast-success-bg: #27ae49;
-  --toast-success-fg: #ffffff;
-  --toast-success-border: #168337;
-  --toast-info-bg: #18a4b8;
-  --toast-info-fg: #ffffff;
-  --toast-info-border: #0d7180;
-  --toast-warning-bg: #f0b900;
-  --toast-warning-fg: #ffffff;
-  --toast-warning-border: #b38300;
-  --toast-error-bg: #df3046;
-  --toast-error-fg: #ffffff;
-  --toast-error-border: #a91d2f;
-
-  color-scheme: light;
-
-  --color-cyan-100: #164e63;
-  --color-cyan-200: #155e75;
-  --color-cyan-300: #0e7490;
-  --color-cyan-400: #0891b2;
-
-  --color-rose-100: #881337;
-  --color-rose-200: #9f1239;
-  --color-rose-300: #be123c;
-  --color-rose-400: #e11d48;
-
-  --color-emerald-100: #064e3b;
-  --color-emerald-200: #065f46;
-  --color-emerald-400: #059669;
-
-  --color-amber-100: #78350f;
-  --color-amber-200: #92400e;
-  --color-amber-400: #d97706;
-
-  --color-violet-100: #4c1d95;
-  --color-violet-200: #5b21b6;
-  --color-violet-400: #6d28d9;
-}
-
 [data-theme='light'] {
-  --color-slate-100: #0f172a;
-  --color-slate-200: #1e293b;
-  --color-slate-300: #334155;
-  --color-slate-400: #475569;
-  --color-slate-500: #64748b;
-  --color-slate-600: #94a3b8;
-  --color-slate-700: #cbd5e1;
-  --color-slate-800: #e2e8f0;
-  --color-slate-900: #ffffff;
-  --color-slate-950: #f8fafc;
-  --toast-success-bg: #27ae49;
-  --toast-success-fg: #ffffff;
-  --toast-success-border: #168337;
-  --toast-info-bg: #18a4b8;
-  --toast-info-fg: #ffffff;
-  --toast-info-border: #0d7180;
-  --toast-warning-bg: #f0b900;
-  --toast-warning-fg: #ffffff;
-  --toast-warning-border: #b38300;
-  --toast-error-bg: #df3046;
-  --toast-error-fg: #ffffff;
-  --toast-error-border: #a91d2f;
-
   --cm-caret: #0e7490;
   --cm-gutterColor: #64748b;
   --cm-gutterBorder: #e2e8f0;
@@ -172,25 +47,6 @@
 }
 
 [data-theme='sepia'] {
-  /* Warm stone ramp mirroring the slate roles. */
-  --color-slate-100: #2c2416;
-  --color-slate-200: #40372a;
-  --color-slate-300: #574c36;
-  --color-slate-400: #6f6249;
-  --color-slate-500: #7d7159;
-  --color-slate-600: #a89a7e;
-  --color-slate-700: #d6caab;
-  --color-slate-800: #e5dcc6;
-  --color-slate-900: #fffcf5;
-  --color-slate-950: #f6f1e7;
-
-  /* Accent family shifts from cyan to amber. */
-  --color-cyan-100: #78350f;
-  --color-cyan-200: #92400e;
-  --color-cyan-300: #b45309;
-  --color-cyan-400: #d97706;
-  --color-cyan-500: #f59e0b;
-
   --cm-caret: #b45309;
   --cm-gutterColor: #7d7159;
   --cm-gutterBorder: #d6caab;
@@ -203,26 +59,6 @@
 }
 
 [data-theme='ember'] {
-  /* Warm hearth-dark ramp: red-brown surfaces and warm text neutrals. */
-  --color-slate-100: #f5efe9;
-  --color-slate-200: #eae0d6;
-  --color-slate-300: #d6c8bb;
-  --color-slate-400: #a99f93;
-  --color-slate-500: #857769;
-  --color-slate-600: #5f5348;
-  --color-slate-700: #452f27;
-  --color-slate-800: #33241f;
-  --color-slate-900: #211714;
-  --color-slate-950: #180f0d;
-
-  /* Accent family shifts from cyan to amber, keeping the dark-theme grade
-     direction: text grades stay light, hover fills brighten past the base. */
-  --color-cyan-100: #fef3c7;
-  --color-cyan-200: #fde68a;
-  --color-cyan-300: #fcd34d;
-  --color-cyan-400: #fbbf24;
-  --color-cyan-500: #f59e0b;
-
   --cm-caret: #fcd34d;
   --cm-gutterColor: #a08c7d;
   --cm-gutterBorder: #452f27;
@@ -235,26 +71,6 @@
 }
 
 [data-theme='nebula'] {
-  /* Violet-charcoal ramp with lavender text neutrals. */
-  --color-slate-100: #f3f1fa;
-  --color-slate-200: #e7e3f2;
-  --color-slate-300: #cdc6e2;
-  --color-slate-400: #a79ec4;
-  --color-slate-500: #857ba6;
-  --color-slate-600: #5d5378;
-  --color-slate-700: #322751;
-  --color-slate-800: #241c38;
-  --color-slate-900: #171223;
-  --color-slate-950: #100c18;
-
-  /* Accent family shifts from cyan to violet, keeping the dark-theme grade
-     direction. */
-  --color-cyan-100: #ede9fe;
-  --color-cyan-200: #ddd6fe;
-  --color-cyan-300: #c4b5fd;
-  --color-cyan-400: #a78bfa;
-  --color-cyan-500: #8b5cf6;
-
   --cm-caret: #c4b5fd;
   --cm-gutterColor: #9a90bd;
   --cm-gutterBorder: #322751;
@@ -267,19 +83,6 @@
 }
 
 [data-theme='sky'] {
-  /* Cool blue-white ramp mirroring the light roles; the shared light-family
-      rule already darkens the cyan accents. */
-  --color-slate-100: #14263c;
-  --color-slate-200: #24374f;
-  --color-slate-300: #3c516b;
-  --color-slate-400: #4d647c;
-  --color-slate-500: #556a80;
-  --color-slate-600: #93a7bb;
-  --color-slate-700: #bcd0e0;
-  --color-slate-800: #d3e2ee;
-  --color-slate-900: #ffffff;
-  --color-slate-950: #eff5fa;
-
   --cm-caret: #0369a1;
   --cm-gutterColor: #556a80;
   --cm-gutterBorder: #bcd0e0;
@@ -292,24 +95,6 @@
 }
 
 [data-theme='mint'] {
-  /* Fresh mint ramp mirroring the light roles; cyan shifts to emerald. */
-  --color-slate-100: #152a1f;
-  --color-slate-200: #1e3a2e;
-  --color-slate-300: #355244;
-  --color-slate-400: #4d6b5c;
-  --color-slate-500: #587269;
-  --color-slate-600: #8da99b;
-  --color-slate-700: #b9d1c3;
-  --color-slate-800: #d5e8dd;
-  --color-slate-900: #ffffff;
-  --color-slate-950: #effaf3;
-
-  --color-cyan-100: #064e3b;
-  --color-cyan-200: #065f46;
-  --color-cyan-300: #047857;
-  --color-cyan-400: #059669;
-  --color-cyan-500: #10b981;
-
   --cm-caret: #047857;
   --cm-gutterColor: #587269;
   --cm-gutterBorder: #b9d1c3;
@@ -322,24 +107,6 @@
 }
 
 [data-theme='lavender'] {
-  /* Soft lavender ramp mirroring the light roles; cyan shifts to violet. */
-  --color-slate-100: #201a33;
-  --color-slate-200: #322b4a;
-  --color-slate-300: #4a4066;
-  --color-slate-400: #645c83;
-  --color-slate-500: #706a84;
-  --color-slate-600: #9e96ba;
-  --color-slate-700: #c4bdd9;
-  --color-slate-800: #ddd8ea;
-  --color-slate-900: #ffffff;
-  --color-slate-950: #f5f3ff;
-
-  --color-cyan-100: #4c1d95;
-  --color-cyan-200: #5b21b6;
-  --color-cyan-300: #6d28d9;
-  --color-cyan-400: #7c3aed;
-  --color-cyan-500: #8b5cf6;
-
   --cm-caret: #6d28d9;
   --cm-gutterColor: #706a84;
   --cm-gutterBorder: #c4bdd9;
@@ -352,25 +119,6 @@
 }
 
 [data-theme='forest'] {
-  /* Deep forest dark ramp: green-black surfaces and sage text neutrals. */
-  --color-slate-100: #eef5ef;
-  --color-slate-200: #d6e3d6;
-  --color-slate-300: #b8cabb;
-  --color-slate-400: #92a69a;
-  --color-slate-500: #75847a;
-  --color-slate-600: #55635a;
-  --color-slate-700: #2f3d33;
-  --color-slate-800: #233028;
-  --color-slate-900: #17201c;
-  --color-slate-950: #0f1812;
-
-  /* Accent family shifts from cyan to emerald, keeping the dark-theme grade direction. */
-  --color-cyan-100: #d1fae5;
-  --color-cyan-200: #a7f3d0;
-  --color-cyan-300: #6ee7b7;
-  --color-cyan-400: #34d399;
-  --color-cyan-500: #10b981;
-
   --cm-caret: #6ee7b7;
   --cm-gutterColor: #92a69a;
   --cm-gutterBorder: #2f3d33;
@@ -383,25 +131,6 @@
 }
 
 [data-theme='midnight'] {
-  /* Deep midnight dark ramp: blue-black surfaces and cool text neutrals. */
-  --color-slate-100: #eef2ff;
-  --color-slate-200: #d6ddf5;
-  --color-slate-300: #b9c2e2;
-  --color-slate-400: #94a0c2;
-  --color-slate-500: #7a86a6;
-  --color-slate-600: #555e7a;
-  --color-slate-700: #2b324d;
-  --color-slate-800: #1d2439;
-  --color-slate-900: #151a2b;
-  --color-slate-950: #0e1120;
-
-  /* Accent family shifts from cyan to sky-blue, keeping the dark-theme grade direction. */
-  --color-cyan-100: #dbeafe;
-  --color-cyan-200: #bfdbfe;
-  --color-cyan-300: #93c5fd;
-  --color-cyan-400: #60a5fa;
-  --color-cyan-500: #3b82f6;
-
   --cm-caret: #93c5fd;
   --cm-gutterColor: #94a0c2;
   --cm-gutterBorder: #2b324d;
@@ -411,31 +140,4 @@
   --cm-playbackHighlight: rgba(147, 197, 253, 0.22);
   --cm-playbackHighlightStrong: rgba(147, 197, 253, 0.9);
   --cm-playbackHighlightSelected: rgba(52, 211, 153, 0.32);
-}
-
-html,
-body {
-  margin: 0;
-  min-height: 100%;
-  background: var(--color-slate-950);
-  color: var(--color-slate-100);
-}
-
-body {
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-}
-
-button,
-[role="button"],
-a {
-  cursor: pointer;
-}
-
-button:disabled {
-  cursor: not-allowed;
-}
-
-.st-tooltip {
-  @apply pointer-events-none fixed z-40 whitespace-nowrap rounded border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-slate-200 shadow-lg transition-opacity duration-150 motion-reduce:transition-none;
-  opacity: 0;
 }
