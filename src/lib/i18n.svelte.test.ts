@@ -24,6 +24,9 @@ describe('createAppI18n', () => {
 
     i18n.setLocale('zh-CN')
     expect(i18n.t('metadata.stale')).toBe('编辑后已清除句子信息。')
+    // The app defines no `common` group, so this is the shared dictionary's
+    // zh-CN asset — a mis-wired merge would leave shared labels in English.
+    expect(i18n.t('common.close')).toBe('关闭')
   })
 })
 
