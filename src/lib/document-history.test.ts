@@ -1,7 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('$app/env', () => ({ browser: true }))
-vi.mock('$app/paths', () => ({ resolve: (pathname: string) => `/${pathname}` }))
+vi.mock('$app/env', () => ({ browser: true, dev: true }))
+// The base path is switchable per test so the `{base}/{docId}` handling is
+// exercised both at the site root (`resolve('')` → `/`) and under a base
+// (`resolve('')` → `/base/`), which is the case the trailing-slash strip in
+// `parseDocId` exists for.
+const pathState = vi.hoisted(() => ({ base: '/' }))
+vi.mock('$app/paths', () => ({ resolve: (pathname: string) => `${pathState.base}${pathname}` }))
 vi.mock('$app/navigation', () => ({ goto: vi.fn(() => Promise.resolve()) }))
 
 import { goto } from '$app/navigation'
@@ -21,6 +26,7 @@ describe('document-history', () => {
   afterEach(() => {
     vi.clearAllMocks()
     localStorage.clear()
+    pathState.base = '/'
     window.history.replaceState(null, '', '/')
   })
 
@@ -77,6 +83,31 @@ describe('document-history', () => {
   it('strips a trailing slash from the docId', () => {
     window.history.replaceState(null, '', '/Ab3xZ9/')
     expect(parseDocId()).toBe('Ab3xZ9')
+  })
+
+  it('handles a document url under a configured base path', () => {
+    // `resolve('')` keeps the base path's trailing slash (`/base/`), so both
+    // the url builder and the parser have to converge on the same prefix.
+    pathState.base = '/base/'
+    expect(buildDocUrl(null)).toBe('/base/')
+    expect(buildDocUrl('abc-123')).toBe('/base/abc-123')
+
+    window.history.replaceState(null, '', '/base/abc-123')
+    expect(parseDocId()).toBe('abc-123')
+    window.history.replaceState(null, '', '/base/')
+    expect(parseDocId()).toBeNull()
+  })
+
+  it('warns instead of dropping a rejected shallow navigation', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      gotoMock.mockRejectedValueOnce(new Error('navigation aborted'))
+      window.history.replaceState(null, '', '/')
+      pushDocHistory('doc-1')
+      await vi.waitFor(() => expect(warn).toHaveBeenCalledWith(expect.stringContaining('/doc-1'), expect.any(Error)))
+    } finally {
+      warn.mockRestore()
+    }
   })
 
   it('returns the raw id when decodeURIComponent would throw', () => {
