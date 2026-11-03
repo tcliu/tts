@@ -1,6 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('$app/env', () => ({ browser: true, dev: true }))
+// `dev` is a compile-time literal in kit, so it has to be switchable here for
+// the suite to cover both the dev warning and the silent production path.
+const envState = vi.hoisted(() => ({ browser: true, dev: true }))
+vi.mock('$app/env', () => ({
+  get browser() {
+    return envState.browser
+  },
+  get dev() {
+    return envState.dev
+  },
+}))
 // The base path is switchable per test so the `{base}/{docId}` handling is
 // exercised both at the site root (`resolve('')` → `/`) and under a base
 // (`resolve('')` → `/base/`), which is the case the trailing-slash strip in
@@ -26,6 +36,7 @@ describe('document-history', () => {
   afterEach(() => {
     vi.clearAllMocks()
     localStorage.clear()
+    envState.dev = true
     pathState.base = '/'
     window.history.replaceState(null, '', '/')
   })
@@ -105,6 +116,22 @@ describe('document-history', () => {
       window.history.replaceState(null, '', '/')
       pushDocHistory('doc-1')
       await vi.waitFor(() => expect(warn).toHaveBeenCalledWith(expect.stringContaining('/doc-1'), expect.any(Error)))
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
+  it('stays silent when a shallow navigation is rejected in a production build', async () => {
+    envState.dev = false
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      gotoMock.mockRejectedValueOnce(new Error('navigation aborted'))
+      window.history.replaceState(null, '', '/')
+      pushDocHistory('doc-1')
+      // Let the rejection settle before asserting the absence of a warning.
+      await new Promise(resolve => setTimeout(resolve, 0))
+      expect(gotoMock).toHaveBeenCalled()
+      expect(warn).not.toHaveBeenCalled()
     } finally {
       warn.mockRestore()
     }
