@@ -18,7 +18,7 @@ for how to write code in this project, see `AGENTS.md`.
 tts/
 ├── src/
 │   ├── app.html                  # HTML shell, pre-paint theme script
-│   ├── styles.css                # Tailwind entry, theme palette overrides
+│   ├── styles.css                # Package-style import + app tokens (toolbar rungs, CodeMirror chrome)
 │   ├── routes/
 │   │   ├── +layout.svelte        # Root layout (renders children + dev tag)
 │   │   ├── +layout.server.ts     # Passes DEV_TAG env and current user to layout
@@ -39,17 +39,16 @@ tts/
 │   │           └── +server.ts    # POST endpoint — validation, caching, TTS
 │   └── lib/
 │       ├── use-*.svelte.ts       # Composable factories (domain state)
-│       ├── components/           # Presentational UI components
+│       ├── components/           # The app's own presentational components
 │       ├── playback/             # Playback engine internals
 │       ├── server/               # Server-only modules (edge-tts, cache)
 │       ├── metadata/             # Info panel row builders
 │       ├── document-editor/      # Editor helpers (draft names, navigation gating)
 │       ├── tts/                  # Language detection, segmentation
 │       ├── synthesis-cache/      # Cache export helpers (voice, audio bounds, index template)
-│       ├── data-table/           # Column resize helpers
-│       ├── actions/              # Reusable DOM actions (dropdown, drag-close, list selection)
-│       ├── locales/              # Per-locale UI strings (en, zh-TW, zh-CN)
-│       ├── i18n.svelte.ts        # Locale list, dictionary wiring, context store
+│       ├── actions/              # App-private DOM actions (the per-element tooltip engine)
+│       ├── locales/              # The app's own UI strings (en, zh-TW, zh-CN); shared keys come from the package
+│       ├── i18n.svelte.ts        # The app's store over the package's shared one
 │       ├── page/                 # Page-level helpers (chips, toolbar, theme menu, page composables)
 │       └── reference-languages.json  # Written/spoken language + voice data
 ├── tts.mjs                       # Reference script (voices, speeds, segmentation)
@@ -57,6 +56,35 @@ tts/
     ├── design.md                 # User-facing behavior
     └── spec.md                   # Behavioral contracts, API specs, constraints
 ```
+
+## The shared surface arrives as a package
+
+The shared UI surface is not vendored here: it is the `@codepg/ui-lib`
+package, installed from npm like any other dependency — a release is published
+from the sibling `ui-lib` project and this app bumps the version. A component
+is imported by name — `@codepg/ui-lib/components/Button.svelte` — and only the
+app's own components stay under `src/lib/components/`.
+
+Three consequences shape the app's code:
+
+- **The i18n store** — the app keeps `src/lib/i18n.svelte.ts`, a thin adapter
+  over the package's store: its own dictionary merges *deeply* over the shared
+  one (a shallow merge would drop the shared keys inside a group the app also
+  defines), and the app sets that store through the package's
+  `setI18nContext`. The store's key union covers both dictionaries, so a
+  shared component's key and the app's own key are both valid. The app's
+  locales carry only the app's own strings; a key the package defines is not
+  re-declared here.
+- **The stylesheet** — `src/styles.css` imports the package's stylesheet, which
+  carries the Tailwind entry, the shared tokens, the palettes, and the shared
+  global rules; the app adds only its own tokens (the playback-toolbar
+  container rungs and the per-theme CodeMirror chrome).
+- **The version** — the package is a snapshot: after a change to the shared
+  surface, publish it from `ui-lib` and bump the dependency here, which
+  installs the new version.
+
+The generic `scripts/` helpers are the exception: they are still vendored from
+`ui-lib` and kept byte-identical by its parity gate.
 
 ## Entry points to trace
 
@@ -83,7 +111,9 @@ tts/
 
 4. **`src/lib/tts-client.ts`** — synthesis API client with LRU cache.
 
-5. **`src/lib/server/edge-tts.ts`** — server-side WebSocket TTS client.
+5. **`src/lib/server/edge-tts.ts`** — server-side WebSocket TTS client;
+   `src/lib/server/edge-drm.ts` builds the current v2 `Sec-MS-GEC` token and
+   MUID cookie the Edge read-aloud endpoint requires.
 
 6. **`src/lib/server/admin-auth.ts`** — admin credentials, HMAC session
   tokens, and the database-backed per-IP login-attempt window.
@@ -154,9 +184,11 @@ Server endpoints (+server.ts) ──► edge-tts.ts, server/tts-cache.ts
   (`GET /api/info`: app identity + serving branch + `active` opt-out for the
   scanner and e2e port discovery). The admin client (`admin-client.ts`) talks to
   `/api/admin/*` under a session cookie.
-- **Theme system** — themes are CSS variable overrides in `src/styles.css`
-  under `[data-theme='…']`. A pre-paint inline script in `app.html` applies
-  the stored theme before first paint.
+- **Theme system** — themes are CSS variable overrides in the `@codepg/ui-lib`
+  stylesheet under `[data-theme='…']`; `src/styles.css` imports that sheet and
+  adds only app tokens (the toolbar container rungs and the CodeMirror chrome).
+  A pre-paint inline script in `app.html` applies the stored theme before first
+  paint.
 - **Reference data** — `tts.mjs` and `src/lib/reference-languages.json` are the
   source of truth for voices, speeds, and segmentation rules. The app
   mirrors their behavior.
