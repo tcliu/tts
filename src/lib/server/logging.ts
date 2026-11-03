@@ -7,7 +7,7 @@
 // Never pass connection strings, secrets, passwords, or session contents — only
 // identifiers, counts, and error messages.
 import type { RequestEvent } from '@sveltejs/kit'
-import { formatLogLine as baseFormatLogLine } from './log-format.mjs'
+import { errorMessage, formatLogLine as baseFormatLogLine } from './log-format.mjs'
 
 export type LogLevel = 'INFO' | 'WARN' | 'ERROR'
 
@@ -66,13 +66,4 @@ export function getRequestIp(event: { request: Request; getClientAddress: () => 
   details.source = forwardedFor ? 'x-forwarded-for' : 'none'
   logEvent({ ip: forwardedFor || 'unknown', action: 'client_ip_resolve_error', details })
   return forwardedFor || 'unknown'
-}
-
-/** Message from an unknown thrown value, for the `error` detail. */
-export function errorMessage(error: unknown): string {
-  if (error instanceof Error && error.message) {
-    return error.message
-  }
-  const message = (error as { message?: unknown } | null)?.message
-  return typeof message === 'string' && message ? message : String(error)
 }

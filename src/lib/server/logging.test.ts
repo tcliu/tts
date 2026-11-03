@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RequestEvent } from '@sveltejs/kit'
 import { logAccess, logEvent } from './logging'
+import { errorMessage } from './log-format.mjs'
 
 function fakeEvent(overrides: { request: Request; getClientAddress: () => string | null }): RequestEvent {
   return overrides as unknown as RequestEvent
@@ -116,5 +117,14 @@ describe('logAccess', () => {
     })
     logAccess({ event, action: 'tts_synthesize_start' })
     expect(logged).toEqual([expect.stringMatching(/INFO ip=203\.0\.113\.9 action=tts_synthesize_start$/)])
+  })
+})
+
+describe('errorMessage', () => {
+  it('maps an Error, a message-carrying object, and any other value to text', () => {
+    expect(errorMessage(new Error('boom'))).toBe('boom')
+    expect(errorMessage({ message: 'from object' })).toBe('from object')
+    expect(errorMessage('plain')).toBe('plain')
+    expect(errorMessage(null)).toBe('null')
   })
 })
