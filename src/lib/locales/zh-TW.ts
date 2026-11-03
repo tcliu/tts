@@ -1,4 +1,7 @@
-export const zhTW = {
+import type { LocaleMessages } from '../i18n.svelte'
+import type { en } from './en'
+
+export const zhTW: LocaleMessages<typeof en> = {
   auth: {
     login: '登入',
     account: '帳號',
@@ -49,34 +52,6 @@ export const zhTW = {
   },
   editor: {
     label: '編輯器',
-    toast: {
-      copied: '已複製到剪貼簿',
-      copyFailed: '複製失敗',
-    },
-    content: '內容',
-    loading: '正在載入編輯器...',
-    loadFailed: '編輯器載入失敗',
-  },
-  edit: {
-    editText: '編輯文字',
-    doubleClickToEdit: '按兩下編輯',
-    edit: '編輯',
-  },
-  copy: {
-    toClipboard: '複製到剪貼簿',
-  },
-  common: {
-    copy: '複製',
-    closeDialog: '關閉對話框',
-    close: '關閉',
-    dialog: '對話框',
-    ok: '確定',
-    clear: '清除',
-    reset: '重設',
-    discardTitle: '捨棄未儲存的變更？',
-    discardMessage: '你有未儲存的變更，將會遺失。',
-    discard: '捨棄',
-    invalidJson: 'JSON 無效。',
   },
   info: {
     label: '資訊',
@@ -201,73 +176,10 @@ export const zhTW = {
     saved: '儲存時間',
     play: '',
     word: '詞',
-    sortAsc: '按 {name} 升冪排序',
-    sortDesc: '按 {name} 降冪排序',
     resize: '調整 {name} 欄寬',
   },
   pagination: {
-    previous: '上一頁',
-    next: '下一頁',
-    pageSize: '每頁筆數',
     page: '頁',
-    current: '目前頁',
-    label: '分頁',
-  },
-  tabs: {
-    label: '頁籤',
-  },
-  search: {
-    placeholder: '搜尋...',
-  },
-  password: {
-    show: '顯示密碼',
-    hide: '隱藏密碼',
-  },
-  number: {
-    increment: '增加',
-    decrement: '減少',
-  },
-  dropdown: {
-    noOptions: '沒有選項',
-  },
-  splitter: {
-    resize: '調整大小',
-  },
-  resizable: {
-    resizeWidth: '調整寬度',
-    resizeHeight: '調整高度',
-    resizeBoth: '調整寬度和高度',
-    resizeValue: '寬 {width} × 高 {height} 像素',
-  },
-  appShell: {
-    closePane: '關閉面板',
-    leftPane: '左側面板',
-    rightPane: '右側面板',
-    resize: '調整面板大小',
-    resizeRight: '調整右側面板大小',
-  },
-  chip: {
-    remove: '移除 {name}',
-  },
-  range: {
-    from: '開始',
-    to: '結束',
-  },
-  date: {
-    select: '選擇日期',
-    selectTime: '選擇日期與時間',
-    calendar: '選擇日期',
-    prevMonth: '上個月',
-    nextMonth: '下個月',
-    clear: '清除日期',
-  },
-  time: {
-    hour: '小時',
-    minute: '分鐘',
-    second: '秒',
-  },
-  chart: {
-    label: '圖表',
   },
   theme: {
     label: '主題',
@@ -346,37 +258,4 @@ export const zhTW = {
   increment: '增加',
   decrement: '減少',
   noOptions: '沒有選項',
-  tagInput: {
-    suggestions: '標籤建議',
-    remove: '移除 {name}',
-  },
-  grid: {
-    toggleHeader: '切換表頭',
-    insertRowAbove: '在上方插入列',
-    insertRowBelow: '在下方插入列',
-    insertColumnBefore: '在左側插入欄',
-    insertColumnAfter: '在右側插入欄',
-    deleteRows: '刪除列',
-    deleteColumns: '刪除欄',
-    trimTrailing: '移除末尾空列/欄',
-    undo: '復原',
-    redo: '重做',
-    spreadsheet: '試算表',
-    selectAll: '全選',
-    noContent: '暫無可預覽內容',
-    addRow: '新增列',
-    sortAsc: '依 {name} 升冪排序',
-    sortDesc: '依 {name} 降冪排序',
-    resizeColumn: '調整第 {index} 欄大小',
-    rowColCount: '{rows} 列 · {columns} 欄',
-  },
-  structure: {
-    copyValue: '複製 {name}',
-    collapse: '摺疊 {name}',
-    expand: '展開 {name}',
-    editKey: '編輯 {name}',
-    format: '格式化',
-    renameHint: '按兩下重新命名',
-    noContent: '沒有可預覽的內容',
-  },
-} as const
+}

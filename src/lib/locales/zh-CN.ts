@@ -1,4 +1,7 @@
-export const zhCN = {
+import type { LocaleMessages } from '../i18n.svelte'
+import type { en } from './en'
+
+export const zhCN: LocaleMessages<typeof en> = {
   auth: {
     login: '登录',
     account: '账号',
@@ -49,34 +52,6 @@ export const zhCN = {
   },
   editor: {
     label: '编辑器',
-    toast: {
-      copied: '已复制到剪贴板',
-      copyFailed: '复制失败',
-    },
-    content: '内容',
-    loading: '正在加载编辑器...',
-    loadFailed: '编辑器加载失败',
-  },
-  edit: {
-    editText: '编辑文本',
-    doubleClickToEdit: '双击编辑',
-    edit: '编辑',
-  },
-  copy: {
-    toClipboard: '复制到剪贴板',
-  },
-  common: {
-    copy: '复制',
-    closeDialog: '关闭对话框',
-    close: '关闭',
-    dialog: '对话框',
-    ok: '确定',
-    clear: '清除',
-    reset: '重置',
-    discardTitle: '放弃未保存的更改？',
-    discardMessage: '你有未保存的更改，将会丢失。',
-    discard: '放弃',
-    invalidJson: 'JSON 无效。',
   },
   info: {
     label: '信息',
@@ -201,73 +176,10 @@ export const zhCN = {
     saved: '保存时间',
     play: '',
     word: '词汇',
-    sortAsc: '按 {name} 升序排序',
-    sortDesc: '按 {name} 降序排序',
     resize: '调整 {name} 列宽',
   },
   pagination: {
-    previous: '上一页',
-    next: '下一页',
-    pageSize: '每页条数',
     page: '页',
-    current: '当前页',
-    label: '分页',
-  },
-  tabs: {
-    label: '标签页',
-  },
-  search: {
-    placeholder: '搜索...',
-  },
-  password: {
-    show: '显示密码',
-    hide: '隐藏密码',
-  },
-  number: {
-    increment: '增加',
-    decrement: '减少',
-  },
-  dropdown: {
-    noOptions: '没有选项',
-  },
-  splitter: {
-    resize: '调整大小',
-  },
-  resizable: {
-    resizeWidth: '调整宽度',
-    resizeHeight: '调整高度',
-    resizeBoth: '调整宽度和高度',
-    resizeValue: '宽 {width} × 高 {height} 像素',
-  },
-  appShell: {
-    closePane: '关闭面板',
-    leftPane: '左侧面板',
-    rightPane: '右侧面板',
-    resize: '调整面板大小',
-    resizeRight: '调整右侧面板大小',
-  },
-  chip: {
-    remove: '移除 {name}',
-  },
-  range: {
-    from: '开始',
-    to: '结束',
-  },
-  date: {
-    select: '选择日期',
-    selectTime: '选择日期和时间',
-    calendar: '选择日期',
-    prevMonth: '上个月',
-    nextMonth: '下个月',
-    clear: '清除日期',
-  },
-  time: {
-    hour: '小时',
-    minute: '分钟',
-    second: '秒',
-  },
-  chart: {
-    label: '图表',
   },
   theme: {
     label: '主题',
@@ -346,37 +258,4 @@ export const zhCN = {
   increment: '增加',
   decrement: '减少',
   noOptions: '没有选项',
-  tagInput: {
-    suggestions: '标签建议',
-    remove: '移除 {name}',
-  },
-  grid: {
-    toggleHeader: '切换表头',
-    insertRowAbove: '在上方插入行',
-    insertRowBelow: '在下方插入行',
-    insertColumnBefore: '在左侧插入列',
-    insertColumnAfter: '在右侧插入列',
-    deleteRows: '删除行',
-    deleteColumns: '删除列',
-    trimTrailing: '移除末尾空行/列',
-    undo: '撤销',
-    redo: '重做',
-    spreadsheet: '电子表格',
-    selectAll: '全选',
-    noContent: '暂无可预览内容',
-    addRow: '添加行',
-    sortAsc: '按 {name} 升序排序',
-    sortDesc: '按 {name} 降序排序',
-    resizeColumn: '调整第 {index} 列大小',
-    rowColCount: '{rows} 行 · {columns} 列',
-  },
-  structure: {
-    copyValue: '复制 {name}',
-    collapse: '折叠 {name}',
-    expand: '展开 {name}',
-    editKey: '编辑 {name}',
-    format: '格式化',
-    renameHint: '双击重命名',
-    noContent: '没有可预览的内容',
-  },
-} as const
+}
