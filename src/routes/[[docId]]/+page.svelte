@@ -499,12 +499,12 @@
   {/if}
 {/snippet}
 
-{#snippet appHeader(_api: import('@codepg/ui-lib/app-shell').AppShellHeaderApi)}
-  <div class="flex items-center gap-2">
+{#snippet appHeader(api: import('@codepg/ui-lib/app-shell').AppShellHeaderApi)}
+  <div class="flex items-center gap-[var(--shell-title-gap)]">
     <Button
       bind:buttonEl={drawerButtonRef}
       variant="secondary"
-      className="-ml-1"
+      size={api.size}
       ariaLabel={i18n.t('documents.label')}
       ariaExpanded={drawerVisible}
       tooltip={i18n.t('documents.label')}
@@ -513,7 +513,7 @@
         <MenuIcon />
       {/snippet}
     </Button>
-    <h1 class="text-base font-semibold tracking-tight whitespace-nowrap text-slate-200 sm:text-lg">
+    <h1 class="text-[length:var(--shell-title)] font-semibold tracking-tight whitespace-nowrap text-slate-200">
       {i18n.t('app.appShortTitle')}
     </h1>
   </div>

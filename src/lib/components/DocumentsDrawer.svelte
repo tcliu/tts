@@ -36,7 +36,7 @@
 <!-- Rendered bare inside AppShell's aside, which owns positioning, docking,
      the splitter, the backdrop, and dismissal. -->
 <div bind:this={panelRef} class="flex h-full min-h-0 w-full flex-col gap-2 py-2">
-  <div class="flex flex-none flex-col gap-2 px-3 sm:px-4">
+  <div class="flex flex-none flex-col gap-2 px-3">
     <Button variant="outline" accent="cyan" onClick={onNew} className="justify-center">
       {#snippet icon()}
         <PlusIcon />
@@ -49,7 +49,7 @@
       ariaLabel={i18n.t('documents.search')}
       placeholder={i18n.t('documents.search')} />
   </div>
-  <div tabindex="-1" class="min-h-0 flex-1 overflow-y-auto px-3 outline-none sm:px-4">
+  <div tabindex="-1" class="min-h-0 flex-1 overflow-y-auto px-3 outline-none">
     {#if syncErrorText}
       <p class="mb-2 text-xs text-amber-200/90" role="status">{syncErrorText}</p>
     {/if}

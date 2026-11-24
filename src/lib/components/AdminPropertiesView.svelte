@@ -5,7 +5,7 @@
   import RefreshIcon from '@codepg/ui-lib/icons/RefreshIcon.svelte'
   import SaveIcon from '@codepg/ui-lib/icons/SaveIcon.svelte'
   import SearchInput from '@codepg/ui-lib/components/SearchInput.svelte'
-  import CloseIcon from '@codepg/ui-lib/icons/CloseIcon.svelte'
+  import ClearButton from '@codepg/ui-lib/components/ClearButton.svelte'
   import AdminPropertyRow from './AdminPropertyRow.svelte'
   import { adminErrorMessage, type AdminProperty } from '#lib/admin-client.js'
   import { getI18nContext, type MessageKey } from '#lib/i18n.svelte.js'
@@ -134,11 +134,7 @@
             onclick={() => toggleTag(tag)} />
         {/each}
         {#if selectedTags.size > 0}
-          <Button ariaLabel={i18n.t('admin.clearTagFilters')} onClick={() => (selectedTags = new Set())}>
-            {#snippet icon()}
-              <CloseIcon />
-            {/snippet}
-          </Button>
+          <ClearButton ariaLabel={i18n.t('admin.clearTagFilters')} onClick={() => (selectedTags = new Set())} />
         {/if}
       </div>
     {/if}
