@@ -1,9 +1,23 @@
 import { randomUUID } from 'node:crypto'
-import WebSocket from 'ws'
-import type { RawData } from 'ws'
+import { connectTtsSocket } from './tts-socket'
 import { parseEdgeMetadata, type TtsBoundary } from '#lib/tts-reference.js'
 import { getEdgeTtsTimeoutMs } from './admin-properties'
 import { generateMuid, generateSecMsGecToken } from './edge-drm'
+
+const UTF8 = new TextDecoder()
+const AUDIO_PATH_BYTES = new TextEncoder().encode('Path:audio\r\n')
+
+// Locate a byte sequence without Node's `Buffer` helpers, so the Cloudflare
+// worker build (which has no Node buffer search) shares this path.
+function indexOfBytes(haystack: Uint8Array, needle: Uint8Array): number {
+  outer: for (let i = 0; i <= haystack.length - needle.length; i += 1) {
+    for (let j = 0; j < needle.length; j += 1) {
+      if (haystack[i + j] !== needle[j]) continue outer
+    }
+    return i
+  }
+  return -1
+}
 
 const EDGE_TOKEN = '6A5AA1D4EAFF4E9FB37E23D68491D6F4'
 const EDGE_CHROMIUM = '143.0.3650.75'
@@ -60,15 +74,13 @@ export async function synthesizeEdgeTts(
     `?TrustedClientToken=${EDGE_TOKEN}&Sec-MS-GEC=${generateSecMsGecToken()}&Sec-MS-GEC-Version=${EDGE_GEC_VERSION}` +
     `&ConnectionId=${randomUUID().replaceAll('-', '')}`
 
-  const ws = new WebSocket(url, {
-    headers: {
-      ...EDGE_BASE_HEADERS,
-      'User-Agent': USER_AGENT,
-      Pragma: 'no-cache',
-      'Cache-Control': 'no-cache',
-      Origin: 'chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold',
-      Cookie: `muid=${generateMuid()};`,
-    },
+  const socket = connectTtsSocket(url, {
+    ...EDGE_BASE_HEADERS,
+    'User-Agent': USER_AGENT,
+    Pragma: 'no-cache',
+    'Cache-Control': 'no-cache',
+    Origin: 'chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold',
+    Cookie: `muid=${generateMuid()};`,
   })
 
   return new Promise<{
@@ -90,7 +102,7 @@ export async function synthesizeEdgeTts(
     const timeout = setTimeout(() => {
       if (closed) return
       closed = true
-      ws.terminate()
+      socket.terminate()
       reject(new Error('Edge TTS synthesis timed out'))
     }, synthesisTimeoutMs())
 
@@ -99,35 +111,9 @@ export async function synthesizeEdgeTts(
       fn()
     }
 
-    ws.on('open', () => {
-      const config = JSON.stringify({
-        context: {
-          synthesis: {
-            audio: {
-              metadataoptions: { sentenceBoundaryEnabled: true, wordBoundaryEnabled: true },
-              outputFormat: 'audio-24khz-48kbitrate-mono-mp3',
-            },
-          },
-        },
-      })
-
-      ws.send(
-        `X-Timestamp:${new Date().toString()}\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n${config}`,
-      )
-
-      const ssml =
-        `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'>` +
-        `<voice name='${escapeXml(edgeVoice)}'><prosody pitch='+0Hz' rate='${ratePercent}' volume='+0%'>` +
-        `${escapeXml(spokenText)}</prosody></voice></speak>`
-
-      ws.send(
-        `X-RequestId:${randomUUID().replaceAll('-', '')}\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:${new Date().toISOString()}\r\nPath:ssml\r\n\r\n${ssml}`,
-      )
-    })
-
-    ws.on('message', (data: RawData) => {
-      const buffer = Buffer.isBuffer(data) ? data : Buffer.from(data as ArrayBuffer)
-      const str = buffer.toString('utf-8')
+    socket.onMessage(data => {
+      const buffer = data
+      const str = UTF8.decode(buffer)
 
       if (str.includes('audio.metadata')) {
         for (const event of parseEdgeMetadata(str)) {
@@ -167,18 +153,15 @@ export async function synthesizeEdgeTts(
         return
       }
 
-      if (buffer.includes(Buffer.from('Path:audio\r\n'))) {
-        const separator = Buffer.from('Path:audio\r\n')
-        const index = buffer.indexOf(separator)
-        if (index >= 0) {
-          audioChunks.push(buffer.subarray(index + separator.length))
-        }
+      const audioIndex = indexOfBytes(buffer, AUDIO_PATH_BYTES)
+      if (audioIndex >= 0) {
+        audioChunks.push(buffer.subarray(audioIndex + AUDIO_PATH_BYTES.length))
         return
       }
 
       if (str.includes('turn.end')) {
         closed = true
-        ws.close()
+        socket.close()
         const totalLength = audioChunks.reduce((sum, chunk) => sum + chunk.length, 0)
         const output = new Uint8Array(totalLength)
         let offset = 0
@@ -196,7 +179,7 @@ export async function synthesizeEdgeTts(
       }
     })
 
-    ws.on('error', (error: Error) => {
+    socket.onError(error => {
       if (!closed) {
         closed = true
         settle(() => reject(new Error(error.message || 'Edge WebSocket error')))
@@ -205,10 +188,42 @@ export async function synthesizeEdgeTts(
 
     // Any close that did not go through turn.end is abnormal for this flow;
     // reject so callers never wait on a pending promise.
-    ws.on('close', (code: number) => {
+    socket.onClose(code => {
       if (!closed) {
         closed = true
         settle(() => reject(new Error(`Edge WebSocket closed unexpectedly (code ${code})`)))
+      }
+    })
+
+    socket.onOpen(() => {
+      const config = JSON.stringify({
+        context: {
+          synthesis: {
+            audio: {
+              metadataoptions: { sentenceBoundaryEnabled: true, wordBoundaryEnabled: true },
+              outputFormat: 'audio-24khz-48kbitrate-mono-mp3',
+            },
+          },
+        },
+      })
+
+      const ssml =
+        `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'>` +
+        `<voice name='${escapeXml(edgeVoice)}'><prosody pitch='+0Hz' rate='${ratePercent}' volume='+0%'>` +
+        `${escapeXml(spokenText)}</prosody></voice></speak>`
+
+      try {
+        socket.send(
+          `X-Timestamp:${new Date().toString()}\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n${config}`,
+        )
+        socket.send(
+          `X-RequestId:${randomUUID().replaceAll('-', '')}\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:${new Date().toISOString()}\r\nPath:ssml\r\n\r\n${ssml}`,
+        )
+      } catch (error) {
+        if (!closed) {
+          closed = true
+          settle(() => reject(error instanceof Error ? error : new Error('Edge WebSocket send failed')))
+        }
       }
     })
   })
