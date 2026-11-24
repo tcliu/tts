@@ -63,7 +63,7 @@ Project-specific development conventions for the TTS web app.
   wildcard, so component props silently stop being checked. Specifiers carry
   the emitted extension (`#lib/foo.js`, `#lib/Foo.svelte`).
 - SvelteKit configuration lives in the `sveltekit()` plugin in `vite.config.ts`
-  (kit 3 no longer reads `svelte.config.js`); the `CF_PAGES=1` dual-adapter
+  (kit 3 no longer reads `svelte.config.js`); the `CF_WORKERS=1` dual-adapter
   switch is resolved inside the config function so a dotenv value is honored.
 - Component attributes stay camelCase.
 - Plain-text hints on the shared controls use the `tooltip` prop, rendered
@@ -221,6 +221,10 @@ Project-specific development conventions for the TTS web app.
   duration stays zero until the first pointer/key interaction, so the initial
   paint (including the docked pane that mounts once the container measures
   desktop) appears in place instead of sweeping in on page load.
+- The top row's documents toggle is the standard bordered icon button, and the
+  drawer's toolbar, search field, and rows share the header's `px-3` inset, so
+  the toggle sits flush with the drawer content at every width with no negative
+  margin.
 - The documents route defaults its docked state on so the docked left pane is
   present in the server/first paint on desktop instead of appearing after
   hydration; a page-scoped `@media (max-width: 63.999rem)` guard hides that
@@ -253,7 +257,7 @@ Project-specific development conventions for the TTS web app.
   `height` preset with the table `fillHeight` filling the remaining space and
   pagination pinned; the dialog itself never scrolls.
 - Keep pane/drawer horizontal gutters symmetric per `~/.agents/references/tailwind.md`
-  (Symmetric gutters) and aligned with the shell `px-3 sm:px-4` gutter.
+  (Symmetric gutters) and aligned with the shell `p-3` gutter.
 
 ## Theming
 

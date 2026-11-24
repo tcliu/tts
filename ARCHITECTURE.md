@@ -10,7 +10,7 @@ for how to write code in this project, see `AGENTS.md`.
 - **Svelte 5** (runes) + **SvelteKit** (routing, server endpoints)
 - **Tailwind CSS v4** (utility-first styling, theme via CSS variable overrides)
 - **CodeMirror 6** (editor)
-- **Vercel** deployment by default (`@sveltejs/adapter-vercel`, Node.js runtime), or **Cloudflare Pages** (`@sveltejs/adapter-cloudflare`, selected by `CF_PAGES=1`)
+- **Vercel** deployment by default (`@sveltejs/adapter-vercel`, Node.js runtime), or **Cloudflare Workers** (`@sveltejs/adapter-cloudflare`, selected by `CF_WORKERS=1`)
 
 ## Project structure
 

@@ -86,9 +86,9 @@ endpoint runs on the Node.js runtime with a 60s `maxDuration` to cover Edge TTS
 latency, and the cache falls back to `/tmp/.tts` on Vercel's read-only
 filesystem.
 
-## Deployment (Cloudflare Pages)
+## Deployment (Cloudflare Workers)
 
-Second target: `CF_PAGES=1` selects `@sveltejs/adapter-cloudflare` (the
+Second target: `CF_WORKERS=1` selects `@sveltejs/adapter-cloudflare` (the
 `sveltekit()` plugin in `vite.config.ts`). The backend is configuration, not
 target identity:
 `DATABASE_URL` keeps the Neon database, while `CLOUDFLARE_D1_DATABASE`
