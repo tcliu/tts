@@ -88,7 +88,7 @@ describe('useSettings persistence', () => {
   it('applies and clears the data-theme attribute when switching themes', async () => {
     const { settings, dispose } = createSettingsHost()
     settings.hydrate()
-    for (const theme of ['light', 'ember', 'sepia', 'nebula', 'sky'] as const) {
+    for (const theme of ['light', 'ember', 'sepia', 'nebula', 'olive', 'graphite', 'plum'] as const) {
       settings.setTheme(theme)
       await Promise.resolve()
       expect(document.documentElement.dataset.theme).toBe(theme)

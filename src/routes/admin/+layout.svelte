@@ -40,13 +40,14 @@
     dark: i18n.t('theme.dark'),
     ember: i18n.t('theme.ember'),
     forest: i18n.t('theme.forest'),
-    midnight: i18n.t('theme.midnight'),
+    graphite: i18n.t('theme.graphite'),
+    plum: i18n.t('theme.plum'),
     nebula: i18n.t('theme.nebula'),
     light: i18n.t('theme.light'),
     mint: i18n.t('theme.mint'),
     sepia: i18n.t('theme.sepia'),
     lavender: i18n.t('theme.lavender'),
-    sky: i18n.t('theme.sky'),
+    olive: i18n.t('theme.olive'),
   })
 
   const themeOptions = $derived(

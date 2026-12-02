@@ -18,8 +18,8 @@
   in their respective languages.
 - Activating the theme button opens a color-theme panel; on phone-class
   viewports it opens as a bottom sheet instead of an anchored popover.
-- The theme panel lists Dark, Ember, Forest, Midnight, Nebula, Light, Mint,
-  Sepia, Lavender, and Sky; the active theme shows a selected marker and each
+- The theme panel lists Dark, Ember, Forest, Graphite, Plum, Nebula, Light,
+  Mint, Sepia, Lavender, and Olive; the active theme shows a selected marker and each
   option carries its own icon, while the trigger uses a static palette icon.
 - Dark is the default theme, and the choice persists across reloads.
 - Activating the settings button opens the settings dialog.

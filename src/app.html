@@ -9,7 +9,7 @@
       // for non-default-theme users; must stay in sync with use-settings.
       try {
         var stored = JSON.parse(localStorage.getItem('tts:web-settings') || '{}').theme
-        var themes = ['light', 'ember', 'sepia', 'nebula', 'sky', 'forest', 'midnight', 'mint', 'lavender']
+        var themes = ['light', 'ember', 'sepia', 'nebula', 'olive', 'forest', 'graphite', 'plum', 'mint', 'lavender']
         if (themes.indexOf(stored) !== -1) {
           document.documentElement.dataset.theme = stored
         }

@@ -17,7 +17,7 @@ export const DEFAULT_SPEED = 1
 export const DEFAULT_CONCURRENCY = 4
 
 export type UiTheme =
-  'dark' | 'light' | 'ember' | 'sepia' | 'nebula' | 'sky' | 'forest' | 'midnight' | 'mint' | 'lavender'
+  'dark' | 'light' | 'ember' | 'sepia' | 'nebula' | 'olive' | 'forest' | 'graphite' | 'plum' | 'mint' | 'lavender'
 
 export interface SettingsHandle {
   readonly locale: Locale
@@ -140,9 +140,10 @@ export function useSettings(provided?: I18nStore): SettingsHandle {
             parsed.theme === 'ember' ||
             parsed.theme === 'sepia' ||
             parsed.theme === 'nebula' ||
-            parsed.theme === 'sky' ||
+            parsed.theme === 'olive' ||
             parsed.theme === 'forest' ||
-            parsed.theme === 'midnight' ||
+            parsed.theme === 'graphite' ||
+            parsed.theme === 'plum' ||
             parsed.theme === 'mint' ||
             parsed.theme === 'lavender'
           ) {
