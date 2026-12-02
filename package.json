@@ -36,7 +36,7 @@
     "@codemirror/search": "^6.7.2",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.43.15",
-    "@codepg/ui-lib": "^0.4.2",
+    "@codepg/ui-lib": "0.4.2",
     "@neondatabase/serverless": "^1.2.1",
     "@uiw/codemirror-theme-github": "^4.25.12",
     "better-sqlite3": "^13.2.0",
@@ -44,7 +44,7 @@
     "franc-min": "^6.2.0",
     "js-sha256": "^1.1.0",
     "svelte-sonner": "^1.2.3",
-    "ws": "^8.23.0"
+    "ws": "^8.23.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
@@ -71,7 +71,10 @@
     "vitest": "^5.1.1"
   },
   "overrides": {
-    "glob": "^14.0.3"
+    "glob": "^14.0.7",
+    "minimatch": "^11.0.10",
+    "tar": "^8.0.5",
+    "ws": "$ws"
   },
   "allowScripts": {
     "better-sqlite3": true,

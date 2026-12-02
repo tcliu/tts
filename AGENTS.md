@@ -269,6 +269,9 @@ Project-specific development conventions for the TTS web app.
   remapped slate grade.
 - Adding or renaming a theme means updating every sync point in one change;
   missed sync points silently fall back to the default palette.
+- `@codepg/ui-lib` stays pinned to `0.4.2` until the theme roster migrates:
+  0.4.3 replaces `sky`/`midnight` with `olive`/`graphite`/`plum`, so the app's
+  theme ids (`use-settings`, `app.html`, and the menu) must move together.
 
 ## References
 
